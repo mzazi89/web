@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const server = findServer('intasend');
   return NextResponse.json({
-    available: isIntaSendConfigured(),
+    available: await isIntaSendConfigured(),
     label: server?.label || 'Server Three — IntaSend',
   });
 }
@@ -31,7 +31,7 @@ export async function POST(request) {
   const viewer = await optionalUser();
   if (!viewer) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-  if (!isIntaSendConfigured()) {
+  if (!(await isIntaSendConfigured())) {
     return NextResponse.json({ error: 'IntaSend is not available right now.' }, { status: 503 });
   }
 

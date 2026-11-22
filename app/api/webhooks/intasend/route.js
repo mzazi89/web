@@ -16,6 +16,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { creditWalletOnce, getTransactionByReference, markTransactionFailed } from '@/lib/wallet';
 import { invoiceStatus } from '@/lib/intasend';
+import { setting } from '@/lib/appSettings';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,9 @@ const challengeMatches = (received, expected) => {
 };
 
 export async function POST(request) {
-  const expected = String(process.env.INTASEND_WEBHOOK_CHALLENGE || '').trim();
+  // Admin panel first: the challenge is something you paste once, and it should
+  // not require a redeploy to rotate.
+  const expected = (await setting('intasend_webhook_challenge', 'INTASEND_WEBHOOK_CHALLENGE')).trim();
   if (!expected) {
     // Fail closed. Without a configured challenge this endpoint must not be
     // able to credit anything, and it must say so in the dashboard's event log.

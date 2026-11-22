@@ -27,7 +27,7 @@ export async function POST(request) {
   const rawBody = await request.text();
   const signature = request.headers.get('x-paystack-signature') || '';
 
-  if (!isValidWebhookSignature(rawBody, signature)) {
+  if (!(await isValidWebhookSignature(rawBody, signature))) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
   }
 

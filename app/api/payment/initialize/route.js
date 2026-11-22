@@ -3,14 +3,16 @@ import https from 'https';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { neon } from '@neondatabase/serverless';
+import { setting } from '@/lib/appSettings';
 
 export const dynamic = 'force-dynamic';
 
 const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
-const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
+// Resolved per request: admin panel first, then environment (lib/appSettings.js).
 
 export async function POST(request) {
   try {
+    const PAYSTACK_SECRET_KEY = await setting('paystack_secret_key', 'PAYSTACK_SECRET_KEY');
     const cookieStore = cookies();
     const token = cookieStore.get('token');
     

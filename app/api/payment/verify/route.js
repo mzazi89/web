@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import https from 'https';
 import { neon } from '@neondatabase/serverless';
+import { setting } from '@/lib/appSettings';
 import { creditReferralCommission } from '@/lib/api/referral';
 import { pteroConfig } from '@/lib/ptero';
 
@@ -8,10 +9,11 @@ import { pteroConfig } from '@/lib/ptero';
 export const dynamic = 'force-dynamic';
 
 const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
-const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
+// Resolved per request: admin panel first, then environment (lib/appSettings.js).
 
 export async function GET(request) {
   try {
+    const PAYSTACK_SECRET_KEY = await setting('paystack_secret_key', 'PAYSTACK_SECRET_KEY');
     const { searchParams } = new URL(request.url);
     const reference = searchParams.get('reference');
 
