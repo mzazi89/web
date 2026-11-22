@@ -67,6 +67,9 @@ const PAYMENT_METHODS = [
   { id: 'mpesa', name: 'M-PESA (Paystack)', desc: 'Fallback rail through Paystack', icon: <Icons.Phone size={22} /> },
   { id: 'airtel', name: 'Airtel Money', desc: 'Pay from your Airtel Money wallet', icon: <Icons.Phone size={22} /> },
   { id: 'mpesa_till', name: 'M-PESA Till', desc: 'Pay from a registered M-PESA Till', icon: <Icons.CreditCard size={22} /> },
+  // Server Three: IntaSend's hosted page picks the rail for the customer, so
+  // this is one tile rather than a card/mobile split.
+  { id: 'intasend', name: 'IntaSend checkout', desc: 'Card, M-PESA, Apple Pay & Google Pay on IntaSend', icon: <Icons.CreditCard size={22} /> },
 ];
 
 function MethodIcon({ m }) {
@@ -111,6 +114,11 @@ function WalletInner() {
   // Whether Safaricom's direct rail is configured on this deployment. Unknown
   // until asked; the tile is hidden rather than offered and then refused.
   const [mpesaReady, setMpesaReady] = useState(null);
+  // The three payment rails, and which one the customer is paying through.
+  // `servers` is null until asked; until then every method is shown, so a
+  // blocked request can never hide a working way to pay.
+  const [servers, setServers] = useState(null);
+  const [serverId, setServerId] = useState(null);
   const [failureMsg, setFailureMsg] = useState('');
   const [creditedAmount, setCreditedAmount] = useState(0);
   const [offer, setOffer] = useState(null);
@@ -173,6 +181,18 @@ function WalletInner() {
       .then((r) => (r.ok ? r.json() : { available: false }))
       .then((d) => setMpesaReady(Boolean(d.available)))
       .catch(() => setMpesaReady(false));
+
+    // Which rails can take money right now. The first ready one becomes the
+    // default, so the sheet opens on something that actually works.
+    fetch('/api/payment/servers')
+      .then((r) => (r.ok ? r.json() : { servers: [] }))
+      .then((d) => {
+        const list = Array.isArray(d.servers) ? d.servers : [];
+        setServers(list);
+        const firstReady = list.find((s) => s.ready);
+        if (firstReady) setServerId(firstReady.id);
+      })
+      .catch(() => setServers([]));
   }, []);
 
   // ── Poll payment status while the user authorizes on their phone ──
@@ -232,6 +252,12 @@ function WalletInner() {
 
   // ── Deposit handlers ────────────────────────────────────────────────────────
   const selectMethod = (id) => {
+    // Keep the choice coherent: a method from another rail would be refused by
+    // the API, so switching method also switches the server to its owner.
+    if (servers && servers.length) {
+      const owner = servers.find((sv) => (sv.methods || []).includes(id));
+      if (owner) setServerId(owner.id);
+    }
     setMethod(id);
     setPhone('');
     setTill('');
@@ -297,6 +323,26 @@ function WalletInner() {
           return;
         }
         setFailureMsg(humaniseError(data.error || 'M-PESA could not send the prompt. Please try again.'));
+        setStep('failed');
+        return;
+      }
+
+      // Server Three: IntaSend's hosted checkout. The redirect is where the
+      // customer pays; the wallet is credited from their webhook, never from the
+      // redirect coming back.
+      if (method === 'intasend') {
+        const res = await fetch('/api/wallet/deposit/intasend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+          setStep('redirecting');
+          window.location.href = data.url;
+          return;
+        }
+        setFailureMsg(humaniseError(data.error || 'IntaSend could not start the checkout. Please try again.'));
         setStep('failed');
         return;
       }
@@ -544,7 +590,39 @@ function WalletInner() {
         {/* STEP 1 — method */}
         {step === 'method' && (
           <div style={{ display: 'grid', gap: 10 }}>
-            {PAYMENT_METHODS.filter((m) => m.id !== 'mpesa_stk' || mpesaReady !== false).map((m) => (
+            {/* ── PAYMENT SERVER ───────────────────────────────────────────
+                Which rail this deposit goes through, in the owner's own
+                numbering. A server that is not configured stays visible but
+                disabled: hiding it would make a missing key look like a missing
+                feature, and offering it would fail after the customer commits. */}
+            {servers && servers.length > 0 && (
+              <div style={{ display: 'grid', gap: 8, marginBottom: 4 }}>
+                <span className="label" style={{ marginBottom: 0 }}>Payment server</span>
+                <div className="server-row">
+                  {servers.map((sv) => {
+                    const active = serverId === sv.id;
+                    return (
+                      <button
+                        key={sv.id}
+                        type="button"
+                        disabled={!sv.ready}
+                        onClick={() => setServerId(sv.id)}
+                        aria-pressed={active}
+                        title={sv.ready ? sv.blurb : `Not configured${sv.missing?.length ? `: ${sv.missing.join(', ')}` : ''}`}
+                        className={`server-card${active ? ' is-active' : ''}${sv.ready ? '' : ' is-off'}`}
+                      >
+                        <span className="server-name">{sv.short}</span>
+                        <span className="server-blurb">{sv.ready ? sv.blurb : 'Not configured'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {PAYMENT_METHODS.filter((m) => (servers && servers.length && serverId
+              ? (servers.find((sv) => sv.id === serverId)?.methods || []).includes(m.id)
+              : (m.id !== 'mpesa_stk' || mpesaReady !== false))).map((m) => (
               <button
                 key={m.id}
                 type="button"
@@ -561,7 +639,11 @@ function WalletInner() {
               </button>
             ))}
             <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--dim)', lineHeight: 1.6 }}>
-              Deposits are processed securely by Paystack. Your wallet is credited only after the payment is confirmed.
+              {serverId === 'daraja'
+                ? 'Processed by Safaricom Daraja. Your wallet is credited only after the payment is confirmed.'
+                : serverId === 'intasend'
+                  ? 'Processed by IntaSend. Your wallet is credited only after IntaSend confirms the payment.'
+                  : 'Processed by Paystack. Your wallet is credited only after the payment is confirmed.'}
             </p>
           </div>
         )}

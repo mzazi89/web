@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { CHARGE_TTL_MS } from '@/lib/paystack';
 import { reconcileMpesa } from '@/lib/mpesaSettle';
+import { invoiceStatus } from '@/lib/intasend';
+import { creditWalletOnce } from '@/lib/wallet';
 import {
   getTransactionByReference,
   verifyAndCreditWalletDeposit,
@@ -55,6 +57,47 @@ export async function GET(request) {
       if (result.status === 'success') return NextResponse.json({ status: 'success', ...base });
       if (result.status === 'failed') {
         return NextResponse.json({ status: 'failed', failureReason: result.message || null, ...base });
+      }
+      return NextResponse.json({ status: 'pending', ...base });
+    }
+
+    // IntaSend settles on its own rail too. The checkout id is stored in
+    // provider_ref; asking IntaSend is the only authority on whether the money
+    // arrived — a redirect back to the site proves nothing.
+    if (tx.provider === 'intasend') {
+      if (!tx.provider_ref) {
+        return NextResponse.json({ status: 'pending', ...base });
+      }
+      let invoice = null;
+      try {
+        invoice = await invoiceStatus(tx.provider_ref);
+      } catch (e) {
+        // A status outage is not a failure — report pending and let the webhook
+        // (or the next poll) settle it.
+        return NextResponse.json({ status: 'pending', ...base });
+      }
+      const state = String(invoice?.state || '').toUpperCase();
+      if (state === 'COMPLETE') {
+        const paid = Number(invoice?.value ?? 0);
+        // Never credit a payment for the wrong amount: IntaSend echoes the value
+        // it collected, and a mismatch means someone edited the checkout.
+        if (Number.isFinite(paid) && Math.abs(paid - Number(tx.amount)) > 0.99) {
+          await markTransactionFailed(reference, 'Amount did not match the checkout');
+          return NextResponse.json({ status: 'failed', failureReason: 'Amount mismatch', ...base });
+        }
+        const credited = await creditWalletOnce({ reference, paidAt: new Date() });
+        if (credited?.credited || credited?.reason === 'already_success') {
+          return NextResponse.json({ status: 'success', ...base });
+        }
+        return NextResponse.json({ status: 'pending', ...base });
+      }
+      if (state === 'FAILED' || state === 'CANCELED') {
+        await markTransactionFailed(reference, invoice?.failed_reason || 'Payment was not completed');
+        return NextResponse.json({
+          status: 'failed',
+          failureReason: invoice?.failed_reason || 'Payment was not completed',
+          ...base,
+        });
       }
       return NextResponse.json({ status: 'pending', ...base });
     }
