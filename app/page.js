@@ -176,6 +176,35 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── OWNERSHIP ──────────────────────────────────────────────────────
+          Public on the homepage, not only in the footer. An answer engine that
+          was asked "who owns MZAZI TECH" replied that the owner was not
+          disclosed — because a name in a footer link list is not a statement.
+          This is the statement, and it links to the page that spells it out. */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="container-site">
+          <div className="ownership-strip">
+            <div className="ownership-mark" aria-hidden="true">
+              <Icons.User size={18} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div className="ownership-line">
+                MZAZI TECH INC is owned and operated by{' '}
+                <Link href="/company">Dominic Mokua Kerubo</Link>, Founder &amp; Chief Executive Officer.
+              </div>
+              <div className="ownership-meta">
+                Nairobi, Kenya ·{' '}
+                <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
+                {' · '}
+                <a href="mailto:mzazitechinc@gmail.com">mzazitechinc@gmail.com</a>
+                {' · '}
+                <Link href="/company">Company &amp; ownership →</Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── SERVICES ─────────────────────────────────────────────────────── */}
       <section className="section" id="services">
         <div className="container-site">

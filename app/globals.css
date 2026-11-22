@@ -926,6 +926,124 @@ h3 { font-size: var(--text-xl); }
   .founder-name { color: var(--blue); }
 }
 
+/* ── /company: ownership page ───────────────────────────────────────────────
+   Same portrait treatment as the founder card, tighter type. The facts table is
+   a definition list in spirit: label above value, one pair per row on a phone,
+   two columns from 640px so the page does not become a long scroll of short
+   lines. */
+.company-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 14px;
+  padding: 22px;
+  align-items: start;
+}
+.company-photo { grid-column: 1; width: 104px; }
+.company-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #05070D;
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.22);
+}
+.company-role {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.company-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.company-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.company-links a:hover { color: var(--blue); border-color: var(--brand-soft); }
+.company-facts {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 16px;
+}
+@media (min-width: 640px) { .company-facts { grid-template-columns: 1fr 1fr; } }
+.company-fact { padding: 4px 0; }
+.company-fact-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 3px;
+}
+.company-fact-value { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+@media (max-width: 420px) {
+  .company-card { column-gap: 14px; padding: 18px; }
+  .company-photo { width: 84px; }
+}
+
+/* ── Homepage ownership strip ───────────────────────────────────────────────
+   One sentence, one row. Sized so it reads as a statement of fact rather than a
+   banner: no fill, a hairline, and the name carries the blue. */
+.ownership-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.ownership-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--blue);
+  border: 1px solid var(--line);
+}
+.ownership-line {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.ownership-line a { color: var(--blue); text-decoration: none; }
+.ownership-line a:hover { text-decoration: underline; }
+.ownership-meta {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.ownership-meta a { color: var(--muted); text-decoration: none; }
+.ownership-meta a:hover { color: var(--blue); }
+
 /* ── Site footer ────────────────────────────────────────────────────────────
    Ownership and contact details, on every page, in plain HTML. It clears the
    fixed mobile dock (.dock, 68px tall, hidden from 768px) with padding rather

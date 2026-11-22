@@ -35,8 +35,8 @@ export default function SiteFooter() {
               <strong>{CONTACT.owner}</strong>, {CONTACT.role}.
             </p>
             <p className="site-footer-note">
-              Registered in Kenya · Nairobi. Every product on this site is built and
-              operated by him.
+              Based in Nairobi, Kenya. Every product on this site is built and operated
+              by him.
             </p>
           </div>
 
@@ -64,6 +64,7 @@ export default function SiteFooter() {
           <div>
             <div className="site-footer-head">Company</div>
             <ul className="site-footer-links">
+              <li><Link href="/company">Company &amp; ownership</Link></li>
               <li><Link href="/about">About &amp; founder</Link></li>
               <li><Link href="/contact">Contact &amp; support</Link></li>
               <li><Link href="/terms">Terms</Link></li>

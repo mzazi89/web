@@ -26,7 +26,9 @@ const STORY_STATS = [
 
 export const metadata = {
   title: 'About Us — MZAZI TECH',
-  description: 'The journey of Dominic Mokua Kerubo and the vision behind MZAZI TECH.',
+  description:
+    'The journey of Dominic Mokua Kerubo, founder and CEO of MZAZI TECH INC — the person who owns and runs the company. WhatsApp +254 741 388 986 · mzazitechinc@gmail.com.',
+  alternates: { canonical: 'https://www.mzazi.shop/about' },
 };
 
 export default function AboutPage() {
