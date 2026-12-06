@@ -5146,7 +5146,10 @@ html[data-season='christmas'] .xmas-ribbon {
   gap: 10px;
   position: relative;
   z-index: 41;
-  padding: 7px 14px;
+  /* Extra top padding is a lane for the fixed strand: at scroll 0 the bulbs
+     hang over the ribbon's top edge, so the greeting reads as a lit banner
+     instead of being covered by the lights. */
+  padding: 26px 14px 8px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
