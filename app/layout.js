@@ -6,6 +6,8 @@ import TechBackground from '../components/TechBackground';
 import PwaProvider from '../components/PwaProvider';
 import AdSenseScript from '../components/AdSenseScript';
 import SiteFooter from '../components/SiteFooter';
+import ChristmasLayer, { ChristmasRibbon } from '../components/ChristmasLayer';
+import { SEASON_BOOT_SCRIPT } from '../lib/season';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from '../components/ui/ThemeProvider';
 import { ToastProvider } from '../components/ui/Toast';
 import './globals.css';
@@ -143,6 +145,9 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Seasonal decoration gate — runs before paint so the Christmas layer
+            never flashes in after hydration. See lib/season.js. */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* AdSense ownership verification (in addition to /ads.txt) */}
@@ -157,7 +162,9 @@ export default function RootLayout({ children }) {
             <PwaProvider>
               <IntroSplash />
               <TechBackground />
+              <ChristmasLayer />
               <a href="#main-content" className="skip-link">Skip to content</a>
+              <ChristmasRibbon />
               <Navbar />
               <main id="main-content" className="flex-grow app-content relative z-10">
                 {children}

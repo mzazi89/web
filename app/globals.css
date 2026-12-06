@@ -4788,3 +4788,419 @@ main#main-content > * { animation: pageIn .26s ease both; }
   0%, 100% { opacity: 1; transform: scale(1); }
   50%      { opacity: 0.35; transform: scale(0.82); }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   13. CHRISTMAS  ── seasonal layer
+   ───────────────────────────────────────────────────────────────────────────
+   Everything here is inert until <html data-season="christmas">, which the
+   boot script in lib/season.js sets before first paint. Two house rules are
+   kept:
+
+     1. No image request and no per-frame JS — gradients and CSS keyframes
+        only, so the page stays as fast in December as in July.
+     2. Decoration never enters the flow. Every layer is fixed or absolute and
+        pointer-events:none, so nothing shifts and nothing stops being tappable.
+
+   The palette is a token override, so every page restyles with no page edits —
+   the same contract the rest of this file is built on.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────── 13.1 Palette — light ─────────────────────────────
+   Pine green takes the brand slot, crimson the secondary, gold the highlight.
+   Values are checked against white at AA for body text: #0E7A4E ≈ 4.9:1,
+   #B3261E ≈ 5.9:1, #A16207 ≈ 5.0:1. */
+html[data-season='christmas'] {
+  --bg: #FCFAF7;
+  --page-tint: rgba(252, 250, 247, 0.34);
+  --star: rgba(14, 122, 78, 0.20);
+
+  --brand: #0E7A4E;
+  --brand-bright: #12A165;
+  --brand-deep: #0A5C3B;
+  --brand-soft: #A7E0C4;
+  --brand-tint: rgba(14, 122, 78, 0.10);
+  --brand-a04: rgba(14, 122, 78, 0.04);
+  --brand-a06: rgba(14, 122, 78, 0.06);
+  --brand-a08: rgba(14, 122, 78, 0.08);
+  --brand-a10: rgba(14, 122, 78, 0.10);
+  --brand-a12: rgba(14, 122, 78, 0.12);
+  --brand-a15: rgba(14, 122, 78, 0.15);
+  --brand-a25: rgba(14, 122, 78, 0.25);
+  --brand-a35: rgba(14, 122, 78, 0.35);
+  --brand-a45: rgba(14, 122, 78, 0.45);
+
+  --blue: #B3261E;            /* crimson accent (was sky blue) */
+  --blue-bright: #DC2626;
+  --blue-deep: #8E1B15;
+  --blue-soft: #F3B7B3;
+  --blue-tint: rgba(179, 38, 30, 0.10);
+
+  --pink: #A16207;            /* gold (was accent blue) */
+  --pink-bright: #CA8A04;
+  --pink-deep: #854D0E;
+  --pink-soft: #FDE68A;
+  --pink-tint: rgba(161, 98, 7, 0.10);
+
+  --yellow: #B45309;
+  --yellow-bright: #F59E0B;
+  --yellow-deep: #92400E;
+  --yellow-soft: #FEF3C7;
+  --yellow-tint: rgba(180, 83, 9, 0.12);
+
+  --shadow-brand: 0 10px 28px rgba(14, 122, 78, 0.26);
+
+  /* Decoration-only knobs. */
+  --flake-a: rgba(14, 122, 78, 0.30);
+  --flake-b: rgba(180, 83, 9, 0.24);
+  --wire: #2F4A3C;
+  --xmas-glow-a: rgba(16, 150, 96, 0.30);
+  --xmas-glow-b: rgba(190, 30, 45, 0.22);
+  --ribbon-a: #0E7A4E;
+  --ribbon-b: #B3261E;
+  --ribbon-c: #A16207;
+}
+
+/* ─────────────────────── 13.2 Palette — dark ──────────────────────────────
+   Kept in sync deliberately: an explicit dark choice wins by specificity, and
+   the media query covers "system" (no data-theme attribute). Same values in
+   both blocks. */
+html[data-season='christmas'][data-theme='dark'] {
+  --bg: #04110C;
+  --bg-2: rgba(7, 20, 15, 0.74);
+  --surface: rgba(12, 27, 21, 0.72);
+  --surface-2: rgba(18, 36, 28, 0.60);
+  --surface-3: rgba(24, 45, 35, 0.48);
+  --page-tint: rgba(4, 17, 12, 0.30);
+  --header-bg: rgba(4, 14, 10, 0.94);
+
+  --brand: #4ADE80;
+  --brand-bright: #86EFAC;
+  --brand-deep: #22C55E;
+  --brand-soft: #BBF7D0;
+  --brand-tint: rgba(74, 222, 128, 0.16);
+  --brand-a04: rgba(74, 222, 128, 0.04);
+  --brand-a06: rgba(74, 222, 128, 0.06);
+  --brand-a08: rgba(74, 222, 128, 0.08);
+  --brand-a10: rgba(74, 222, 128, 0.10);
+  --brand-a12: rgba(74, 222, 128, 0.12);
+  --brand-a15: rgba(74, 222, 128, 0.15);
+  --brand-a25: rgba(74, 222, 128, 0.25);
+  --brand-a35: rgba(74, 222, 128, 0.35);
+  --brand-a45: rgba(74, 222, 128, 0.45);
+
+  --blue: #F87171;
+  --blue-bright: #FCA5A5;
+  --blue-deep: #EF4444;
+  --blue-soft: #FECACA;
+  --blue-tint: rgba(248, 113, 113, 0.16);
+
+  --pink: #FCD34D;
+  --pink-bright: #FDE68A;
+  --pink-deep: #F59E0B;
+  --pink-soft: #FEF3C7;
+  --pink-tint: rgba(252, 211, 77, 0.16);
+
+  --yellow: #FCD34D;
+  --yellow-bright: #FDE68A;
+  --yellow-deep: #F59E0B;
+  --yellow-soft: #FFFBEB;
+  --yellow-tint: rgba(252, 211, 77, 0.16);
+
+  --shadow-brand: 0 10px 28px rgba(74, 222, 128, 0.28);
+
+  --flake-a: rgba(255, 255, 255, 0.88);
+  --flake-b: rgba(252, 211, 77, 0.55);
+  --wire: #4B6B58;
+  --xmas-glow-a: rgba(34, 197, 94, 0.22);
+  --xmas-glow-b: rgba(239, 68, 68, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-season='christmas']:not([data-theme]) {
+    --bg: #04110C;
+    --bg-2: rgba(7, 20, 15, 0.74);
+    --surface: rgba(12, 27, 21, 0.72);
+    --surface-2: rgba(18, 36, 28, 0.60);
+    --surface-3: rgba(24, 45, 35, 0.48);
+    --page-tint: rgba(4, 17, 12, 0.30);
+    --header-bg: rgba(4, 14, 10, 0.94);
+
+    --brand: #4ADE80;
+    --brand-bright: #86EFAC;
+    --brand-deep: #22C55E;
+    --brand-soft: #BBF7D0;
+    --brand-tint: rgba(74, 222, 128, 0.16);
+    --brand-a04: rgba(74, 222, 128, 0.04);
+    --brand-a06: rgba(74, 222, 128, 0.06);
+    --brand-a08: rgba(74, 222, 128, 0.08);
+    --brand-a10: rgba(74, 222, 128, 0.10);
+    --brand-a12: rgba(74, 222, 128, 0.12);
+    --brand-a15: rgba(74, 222, 128, 0.15);
+    --brand-a25: rgba(74, 222, 128, 0.25);
+    --brand-a35: rgba(74, 222, 128, 0.35);
+    --brand-a45: rgba(74, 222, 128, 0.45);
+
+    --blue: #F87171;
+    --blue-bright: #FCA5A5;
+    --blue-deep: #EF4444;
+    --blue-soft: #FECACA;
+    --blue-tint: rgba(248, 113, 113, 0.16);
+
+    --pink: #FCD34D;
+    --pink-bright: #FDE68A;
+    --pink-deep: #F59E0B;
+    --pink-soft: #FEF3C7;
+    --pink-tint: rgba(252, 211, 77, 0.16);
+
+    --yellow: #FCD34D;
+    --yellow-bright: #FDE68A;
+    --yellow-deep: #F59E0B;
+    --yellow-soft: #FFFBEB;
+    --yellow-tint: rgba(252, 211, 77, 0.16);
+
+    --shadow-brand: 0 10px 28px rgba(74, 222, 128, 0.28);
+
+    --flake-a: rgba(255, 255, 255, 0.88);
+    --flake-b: rgba(252, 211, 77, 0.55);
+    --wire: #4B6B58;
+    --xmas-glow-a: rgba(34, 197, 94, 0.22);
+    --xmas-glow-b: rgba(239, 68, 68, 0.18);
+  }
+}
+
+/* ─────────────────────── 13.3 Backdrop: wash + snow ───────────────────────
+   z-index 2 puts the wash over the tech background (z-0) and under the content
+   (z-10), so cards keep their glass and the flakes read through it. */
+.xmas-backdrop { display: none; }
+
+html[data-season='christmas'] .xmas-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Two soft coloured pools instead of a blur filter: a radial-gradient is
+   already diffuse, and `filter: blur()` on a 60vmax element is the single most
+   expensive thing you can put on a mid-range phone. */
+.xmas-glow {
+  position: absolute;
+  border-radius: 50%;
+  display: block;
+}
+.xmas-glow--green {
+  width: 62vmax;
+  height: 62vmax;
+  top: -26vmax;
+  left: -20vmax;
+  background: radial-gradient(circle, var(--xmas-glow-a) 0%, transparent 66%);
+}
+.xmas-glow--red {
+  width: 54vmax;
+  height: 54vmax;
+  bottom: -26vmax;
+  right: -16vmax;
+  background: radial-gradient(circle, var(--xmas-glow-b) 0%, transparent 66%);
+}
+
+/* Snow. Each layer is ONE element whose background is a repeating tile of
+   gradient dots; the fall is a translate3d of exactly one tile, so the loop is
+   seamless and the work is a single composited transform. The layer is grown by
+   one tile above and below the viewport, otherwise the shifted copy leaves an
+   unpainted band at the bottom. */
+.xmas-snow {
+  position: absolute;
+  inset: -340px 0;
+  background-repeat: repeat;
+  background-size: 340px 340px;
+  will-change: transform;
+}
+
+.xmas-snow--far {
+  opacity: 0.55;
+  animation: xmas-fall 34s linear infinite;
+  background-image:
+    radial-gradient(1.8px 1.8px at 24px 38px,  var(--flake-a) 45%, transparent 46%),
+    radial-gradient(1.4px 1.4px at 118px 92px, var(--flake-a) 45%, transparent 46%),
+    radial-gradient(2px 2px     at 202px 24px, var(--flake-b) 45%, transparent 46%),
+    radial-gradient(1.4px 1.4px at 56px 164px, var(--flake-a) 45%, transparent 46%),
+    radial-gradient(1.8px 1.8px at 268px 198px, var(--flake-a) 45%, transparent 46%),
+    radial-gradient(1.2px 1.2px at 156px 262px, var(--flake-b) 45%, transparent 46%),
+    radial-gradient(1.6px 1.6px at 314px 302px, var(--flake-a) 45%, transparent 46%),
+    radial-gradient(1.2px 1.2px at 88px 318px, var(--flake-a) 45%, transparent 46%);
+}
+
+.xmas-snow--near {
+  opacity: 0.8;
+  animation: xmas-fall 19s linear infinite;
+  background-image:
+    radial-gradient(2.6px 2.6px at 42px 66px,  var(--flake-a) 45%, transparent 46%),
+    radial-gradient(2.2px 2.2px at 174px 148px, var(--flake-b) 45%, transparent 46%),
+    radial-gradient(2.8px 2.8px at 292px 62px,  var(--flake-a) 45%, transparent 46%),
+    radial-gradient(2.2px 2.2px at 96px 238px, var(--flake-a) 45%, transparent 46%),
+    radial-gradient(2.6px 2.6px at 246px 288px, var(--flake-b) 45%, transparent 46%);
+}
+
+@keyframes xmas-fall {
+  from { transform: translate3d(0, -340px, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+/* ─────────────────────── 13.4 String lights ───────────────────────────────
+   z-index 45 sits above the sticky header (40) so the strand reads as something
+   hung on the front of the page rather than behind its glass. */
+.xmas-lights { display: none; }
+
+html[data-season='christmas'] .xmas-lights {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The strand needs its own lane. Without this the bulbs would sit on top of the
+   logo; 24px of header padding buys exactly the 22px the lights occupy, so the
+   strand reads as hung above the nav rather than dropped on it. */
+html[data-season='christmas'] .app-header {
+  padding-top: 24px;
+}
+
+/* The wire: one 120×22 sag repeated across the viewport, so the curve fits any
+   width without measuring anything in JS. */
+.xmas-wire {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 3 Q60 25 120 3' fill='none' stroke='%232F4A3C' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 120px 22px;
+  opacity: 0.85;
+}
+
+html[data-theme='dark'] .xmas-wire {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 3 Q60 25 120 3' fill='none' stroke='%234B6B58' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+
+.xmas-bulbs {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.xmas-bulb {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 13px;
+  flex: 0 0 auto;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: var(--bulb, #f59e0b);
+  transform-origin: 50% -4px;
+  animation: xmas-twinkle 3.2s ease-in-out infinite, xmas-sway 4.8s ease-in-out infinite;
+  box-shadow: 0 0 7px 1px var(--bulb, #f59e0b);
+}
+
+/* The cap that joins bulb to wire. */
+.xmas-bulb::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  background: var(--wire);
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.5; box-shadow: 0 0 5px 0 var(--bulb, #f59e0b); }
+  50%      { opacity: 1;   box-shadow: 0 0 10px 2px var(--bulb, #f59e0b), 0 0 22px 6px var(--bulb, #f59e0b); }
+}
+
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50%      { transform: rotate(3.5deg); }
+}
+
+/* ─────────────────────── 13.5 Greeting ribbon ─────────────────────────────
+   A real element in the flow, above the navbar: it scrolls away and leaves the
+   header sticky underneath. Hidden outside the season, so nothing shifts. */
+.xmas-ribbon { display: none; }
+
+html[data-season='christmas'] .xmas-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  z-index: 41;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--ribbon-a), var(--ribbon-b) 34%, var(--ribbon-c) 62%, var(--ribbon-a));
+  background-size: 220% 100%;
+  animation: xmas-sheen 16s linear infinite;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes xmas-sheen {
+  from { background-position: 0% 50%; }
+  to   { background-position: 220% 50%; }
+}
+
+/* ─────────────────────── 13.6 Footer garland ──────────────────────────────
+   The lights stop at the top of the page, so the footer gets a single strung
+   border instead — enough to close the theme without another animation. */
+html[data-season='christmas'] .site-footer {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
+html[data-season='christmas'] .site-footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-image: linear-gradient(90deg, var(--ribbon-a), var(--ribbon-c), var(--ribbon-b), var(--ribbon-c), var(--ribbon-a));
+  opacity: 0.85;
+}
+
+/* ─────────────────────── 13.7 Restraint ───────────────────────────────────
+   Decoration is the one thing on the page that must never fight a user setting
+   or fight the printer. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season='christmas'] .xmas-snow,
+  html[data-season='christmas'] .xmas-bulb,
+  html[data-season='christmas'] .xmas-ribbon {
+    animation: none !important;
+  }
+  html[data-season='christmas'] .xmas-bulb {
+    opacity: 1;
+  }
+}
+
+@media print {
+  .xmas-backdrop,
+  .xmas-lights,
+  .xmas-ribbon {
+    display: none !important;
+  }
+}
