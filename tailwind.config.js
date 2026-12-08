@@ -86,10 +86,12 @@ module.exports = {
         warn: 'var(--warn)',
       },
 
+      // Point at the CSS variables rather than at family names, so a utility
+      // and a hand-written rule can never drift apart again.
       fontFamily: {
-        display: ['Space Grotesk', 'Manrope', 'sans-serif'],
-        body: ['Manrope', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+        display: ['var(--font-display)'],
+        body: ['var(--font-body)'],
+        mono: ['var(--font-mono)'],
       },
 
       fontSize: {

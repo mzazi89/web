@@ -144,9 +144,14 @@
   --shadow-brand: 0 10px 26px rgba(37, 99, 235, 0.26);
 
   /* ── Type ───────────────────────────────────────────────────────────── */
-  --font-display: 'Space Grotesk', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body:    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono:    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* One family, everywhere: Roboto, self-hosted by next/font (app/fonts.js).
+     The previous stack named 'Space Grotesk', which page one never loaded and
+     page two did, so the two apps did not match each other or themselves
+     across devices. --font-app is injected on <html>, so the value is a real
+     stack with a metric-matched fallback baked in. */
+  --font-display: var(--font-app), 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body:    var(--font-app), 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    var(--font-mono-app), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-xs:   0.6875rem;
   --text-sm:   0.75rem;
@@ -5206,4 +5211,34 @@ html[data-season='christmas'] .site-footer::before {
   .xmas-ribbon {
     display: none !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   14. TYPOGRAPHY  ── adjustments that only exist because one family now
+   renders the whole site (Roboto, self-hosted in app/fonts.js)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Roboto is narrower than the face it replaced, so the tightest tracking in
+   this file would pinch at display sizes. -0.02em restores the same optical
+   spacing instead of the mechanical one. */
+h1,
+h2,
+h3,
+h4,
+.display,
+.hero-title,
+.section-title {
+  letter-spacing: -0.02em;
+}
+
+/* Roboto's digits are proportional. A pool total that ticks every second, or a
+   column of prices, shimmers sideways as the glyph widths change — tabular
+   figures pin each digit to the same slot. Scoped to numeric UI, not body copy,
+   where the proportional widths read better. */
+.stat-num,
+.kpi-value,
+.row-num,
+table,
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

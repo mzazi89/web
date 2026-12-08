@@ -8,6 +8,7 @@ import AdSenseScript from '../components/AdSenseScript';
 import SiteFooter from '../components/SiteFooter';
 import ChristmasLayer, { ChristmasRibbon } from '../components/ChristmasLayer';
 import { SEASON_BOOT_SCRIPT } from '../lib/season';
+import { fontClassNames } from './fonts';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from '../components/ui/ThemeProvider';
 import { ToastProvider } from '../components/ui/Toast';
 import './globals.css';
@@ -136,14 +137,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontClassNames}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
+        {/* Fonts are self-hosted by next/font — see app/fonts.js. The external
+            Google Fonts <link> is gone on purpose: it was one more connection
+            on a slow mobile link, and half the families it named were never
+            actually used. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* Seasonal decoration gate — runs before paint so the Christmas layer
             never flashes in after hydration. See lib/season.js. */}
