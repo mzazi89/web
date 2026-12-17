@@ -232,7 +232,7 @@ export default function PrivacyPage() {
       <section className="relative overflow-hidden" style={{ paddingTop: 24, paddingBottom: 24 }}>
         <div className="container-site relative">
           <div className="max-w-3xl">
-            <Link href="/" className="mono text-[11px] uppercase tracking-[0.14em]" style={{ color: 'var(--muted)', textDecoration: 'none' }}>← Back to home</Link>
+            <div><Link href="/" className="mono text-[11px] uppercase tracking-[0.14em]" style={{ color: 'var(--muted)', textDecoration: 'none' }}>← Back to home</Link></div>
             <p className="eyebrow mt-5">Legal</p>
             <h1 className="headline mt-4" style={{ fontSize: 'clamp(2rem, 4.4vw, 3.2rem)' }}>
               Privacy policy<span className="accent">.</span>
