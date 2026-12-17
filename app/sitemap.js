@@ -28,6 +28,7 @@ export default function sitemap() {
     ['/download-center', 0.4, 'monthly'],
     ['/temp-number', 0.4, 'monthly'],
     ['/temp-mail', 0.4, 'monthly'],
+    ['/wallpapers', 0.4, 'monthly'],
     ['/ludo', 0.3, 'monthly'],
     ['/terms', 0.3, 'yearly'],
     ['/privacy', 0.3, 'yearly'],

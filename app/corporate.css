@@ -1759,3 +1759,143 @@ select.input, textarea.input {
   content: '— ';
   color: var(--brand-bright);
 }
+
+/* ───────────────────────── 16. WALLPAPERS & PAGE BACKDROPS ──────────────── */
+
+/* A quiet photographic band sits behind the top of every page that doesn't
+   carry its own hero. The gradient keeps headings readable; the fibre photo
+   only shows through as texture. */
+.corp-main { position: relative; isolation: isolate; }
+.corp-main::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 620px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(8, 9, 11, 0.5) 0%, rgba(8, 9, 11, 0.8) 46%, #08090b 96%),
+    url('/images/fiber-blue.webp') center 34% / cover no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Pages with their own opening composition keep a solid canvas so the two
+   images never fight each other. */
+.sp-head,
+.ab-head,
+.auth-corp { background: var(--bg); }
+
+/* Homepage closing band — the desk at night */
+.hp-close {
+  background:
+    linear-gradient(90deg, rgba(8, 9, 11, 0.96) 0%, rgba(8, 9, 11, 0.86) 48%, rgba(8, 9, 11, 0.72) 100%),
+    url('/images/workspace-night.webp') center 58% / cover no-repeat;
+}
+
+/* Services "How we work" band — the blue light tunnel behind a dark scrim */
+.sp-how {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 11, 0.93) 0%, rgba(8, 9, 11, 0.97) 100%),
+    url('/images/light-tunnel.webp') center 42% / cover no-repeat;
+}
+
+/* Footer — Nairobi from the air, barely there */
+.corp-footer {
+  background:
+    linear-gradient(180deg, rgba(12, 14, 17, 0.95) 0%, rgba(8, 9, 11, 0.985) 60%, #08090b 100%),
+    url('/images/nairobi-aerial.webp') center 62% / cover no-repeat;
+}
+
+/* Sign-in canvas: a faint fibre texture behind the two columns */
+.auth-corp {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 11, 0.86) 0%, rgba(8, 9, 11, 0.94) 55%, #08090b 100%),
+    url('/images/fiber-blue.webp') center 28% / cover no-repeat;
+}
+
+/* ── /wallpapers ─────────────────────────────────────────────────────────── */
+
+.wp-head { padding: 60px 0 42px; border-bottom: 1px solid var(--line); }
+.wp-head h1 {
+  margin: 16px 0 0;
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  max-width: 20ch;
+}
+.wp-head p { margin: 18px 0 0; max-width: 58ch; font-size: 16px; line-height: 1.7; color: var(--muted); }
+.wp-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 36px 0 54px;
+}
+@media (max-width: 960px) { .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .wp-grid { grid-template-columns: 1fr; } }
+.wp-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.wp-card-img {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0a0c0f;
+}
+.wp-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wp-card:hover .wp-card-img img { transform: scale(1.03); }
+.wp-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.wp-card-body strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.wp-card-body small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.wp-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+.wp-dl:hover { border-color: var(--brand); color: var(--brand-bright); background: var(--brand-tint); }
+.wp-foot { padding: 0 0 56px; }

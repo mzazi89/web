@@ -51,6 +51,7 @@ const COLUMNS = [
       { href: '/help', label: 'Help centre' },
       { href: '/community', label: 'Community' },
       { href: '/download', label: 'Android app' },
+      { href: '/wallpapers', label: 'Wallpapers' },
       { href: '/terms', label: 'Terms of service' },
       { href: '/privacy', label: 'Privacy policy' },
     ],

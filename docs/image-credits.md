@@ -15,3 +15,12 @@ are MZAZI TECH's own assets and remain unchanged.
 
 Each photo was resized and re-encoded to WebP for the site. They are illustrative
 photography only; they do not depict MZAZI TECH premises, staff or customers.
+
+### Wallpapers added in the second pass
+
+| File | Source | Photographer page |
+|---|---|---|
+| `public/images/fiber-blue.webp` | Pexels photo 17194840 | https://www.pexels.com/photo/lights-in-darkness-around-thin-lines-17194840/ |
+| `public/images/light-tunnel.webp` | Pexels photo 35496838 — "Abstract Blue Light Streaks in Motion" | https://www.pexels.com/photo/abstract-blue-light-streaks-in-motion-35496838/ |
+| `public/images/workspace-night.webp` | Pexels photo 30231780 — "Moody Workspace with Laptop and Lamp" | https://www.pexels.com/photo/moody-workspace-with-laptop-and-lamp-30231780/ |
+| `public/images/nairobi-aerial.webp` | Pexels photo 36964425 — "Aerial View of Nairobi's Urban Landscape at Sunset" | https://www.pexels.com/photo/aerial-view-of-nairobi-s-urban-landscape-at-sunset-36964425/ |
