@@ -113,7 +113,7 @@ export default async function ServicesPage() {
               <ul className="sp-includes">
                 <li>Full root access with host, user and password delivered in the dashboard</li>
                 <li>Specifications, location and operating system shown before you pay</li>
-                <li>Checkout with Paystack or directly from your wallet</li>
+                <li>Checkout by card, mobile money or directly from your wallet</li>
                 <li>Order history kept on your account</li>
               </ul>
               <div className="sp-item-foot">

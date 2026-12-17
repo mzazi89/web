@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icons } from '@/components/ui';
+import PaymentLogos from '@/components/PaymentLogos';
 import { fmtKes } from '@/lib/currency';
 import sql from '@/lib/database';
 
@@ -135,7 +136,10 @@ export default async function HomePage() {
               <Link href="/products" className="btn btn-ghost">See products &amp; prices</Link>
             </div>
             <p className="hp-hero-foot">
-              <span>M-PESA · Paystack · IntaSend</span>
+              <span className="hp-hero-pay">
+                <span className="sr-only">Accepted payments: </span>
+                <PaymentLogos label="Payment methods accepted" />
+              </span>
               <span>Mon–Fri, 08:00–20:00 EAT</span>
               <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
             </p>
@@ -169,7 +173,7 @@ export default async function HomePage() {
           <div className="hp-strip-grid">
             <div className="hp-strip-item">
               <h3>One KES wallet</h3>
-              <p>Top up with M-PESA, a card via Paystack or IntaSend. Every service is paid from the same balance.</p>
+              <p>Top up from your phone, a card or an invoice. Every service is paid from the same balance.</p>
             </div>
             <div className="hp-strip-item">
               <h3>Provisioned, not promised</h3>
@@ -283,7 +287,7 @@ export default async function HomePage() {
                 </li>
                 <li>
                   <span className="n">02</span>
-                  <span><b>Top up in KES.</b> M-PESA STK push, Paystack checkout or an IntaSend invoice — each credit is verified server-side.</span>
+                  <span><b>Top up in KES.</b> Mobile money, a card checkout or an invoice — each credit is verified server-side.</span>
                 </li>
                 <li>
                   <span className="n">03</span>

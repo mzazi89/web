@@ -1959,3 +1959,88 @@ select.input, textarea.input {
    photograph), so nothing to override there. Lighten only the hover wash. */
 [data-theme='light'] .hp-service-row:hover { background: rgba(11, 13, 16, 0.025); }
 [data-theme='light'] .hp-shot img { filter: saturate(0.9) contrast(1.01) brightness(0.98); }
+
+/* ────────────────────────── 18. PAYMENT MARKS ───────────────────────────── */
+/* Provider names give way to their brand marks. Marks sit on a light chip in
+   both themes, because full-colour logos (navy Paystack, black QRIS, blue
+   Visa) would disappear on the dark canvas. One chip (T-Kash) keeps its own
+   teal field; the PNG was cut from the official app icon, so it blends in. */
+
+.pay-strip {
+  --pay-s: 1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+.pay-strip--md { --pay-s: 1; }
+.pay-strip--sm { --pay-s: 0.86; gap: 6px; }
+.pay-strip--xs { --pay-s: 0.72; gap: 5px; }
+
+.pay-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: calc(38px * var(--pay-s));
+  min-width: calc(56px * var(--pay-s));
+  padding: 0 calc(11px * var(--pay-s));
+  border-radius: calc(9px * var(--pay-s));
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  line-height: 0;
+}
+.pay-chip img {
+  display: block;
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+}
+.pay-chip--teal { background: #00a7c7; border-color: #00a7c7; }
+.pay-chip--pair { gap: calc(7px * var(--pay-s)); padding: 0 calc(12px * var(--pay-s)); }
+.pay-chip--text {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--pay-s));
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #0b0d10;
+}
+
+[data-theme='light'] .pay-chip { border-color: rgba(15, 23, 42, 0.14); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+[data-theme='light'] .pay-chip--teal { border-color: #00a7c7; }
+
+/* Hero footer: the logo strip takes its own line, then hours and WhatsApp. */
+.hp-hero-foot .hp-hero-pay { flex: 1 1 100%; display: block; margin-bottom: 2px; }
+@media (max-width: 640px) {
+  .hp-hero-foot .pay-strip { --pay-s: 0.88; gap: 6px; }
+}
+@media (max-width: 380px) {
+  .hp-hero-foot .pay-strip { --pay-s: 0.8; }
+}
+
+/* Desktop: five equal tiles per row (5 + 4) instead of a ragged 7 + 2 wrap.
+   Logos are contained, never stretched, if a tile is narrower than the mark. */
+@media (min-width: 960px) {
+  .hp-hero-foot .hp-hero-pay .pay-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+  .hp-hero-foot .hp-hero-pay .pay-chip { width: 100%; padding: 0 8px; }
+  .hp-hero-foot .hp-hero-pay .pay-chip img { max-width: 100%; object-fit: contain; }
+}
+
+/* Aside lists and fact tables keep the strip on its own line under the copy. */
+.auth-points .pay-strip { display: flex; margin-top: 10px; }
+.ab-fact dd .pay-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.ab-fact dd .pay-chip { width: 100%; padding: 0 6px; }
+.ab-fact dd .pay-chip img { max-width: 100%; object-fit: contain; }
+.lede + .pay-strip { display: flex; margin-top: 14px; }

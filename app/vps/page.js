@@ -4,13 +4,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { fmtKes } from '@/lib/currency';
 import Portal from '@/components/ui/Portal';
+import PaymentLogos, { PaymentMark } from '@/components/PaymentLogos';
 
 const METHODS = [
-  { id: 'card', label: 'Card', icon: '💳', hint: 'Visa / Mastercard' },
-  { id: 'mpesa', label: 'M-PESA', icon: '📲', hint: 'STK push to your phone' },
-  { id: 'airtel', label: 'Airtel Money', icon: '📡', hint: 'USSD / Airtel Money' },
-  { id: 'mpesa_till', label: 'M-PESA Till', icon: '🏪', hint: 'Pay via Till number' },
-  { id: 'wallet', label: 'Wallet', icon: '👛', hint: 'Pay from your balance' },
+  { id: 'card', label: 'Card', mark: 'card', hint: 'Debit or credit card' },
+  { id: 'mpesa', label: 'M-PESA', mark: 'mpesa', hint: 'STK push to your phone' },
+  { id: 'airtel', label: 'Airtel Money', mark: 'airtel', hint: 'USSD / Airtel Money' },
+  { id: 'mpesa_till', label: 'M-PESA Till', mark: 'mpesa', hint: 'Pay via Till number' },
+  { id: 'wallet', label: 'Wallet', mark: null, hint: 'Pay from your balance' },
 ];
 
 const NEEDS_PHONE = ['mpesa', 'airtel'];
@@ -173,9 +174,10 @@ function VpsInner() {
         <p className="eyebrow">MZAZI TECH · VPS</p>
         <h1 className="display mt-2" style={{ color: 'var(--ink)' }}>VPS Servers</h1>
         <p className="lede mt-3" style={{ maxWidth: 620 }}>
-          Raw, full-access virtual servers with instant credentials. Pay with M-PESA, Airtel, Till or Card —
-          your login details are revealed the moment payment is confirmed and saved to your dashboard.
+          Raw, full-access virtual servers with instant credentials. Pay by card, mobile money or your
+          wallet — your login details are revealed the moment payment is confirmed and saved to your dashboard.
         </p>
+        <PaymentLogos size="sm" label="Payment methods accepted" />
       </div>
 
       {notice && (
@@ -304,7 +306,11 @@ function VpsInner() {
                       <button key={m.id} onClick={() => setMethod(m.id)}
                         className="flex items-center gap-3 px-3.5 py-3 text-left w-full"
                         style={{ borderRadius: 10, border: `1.5px solid ${method === m.id ? 'var(--brand)' : 'rgba(233,231,226,0.12)'}`, background: method === m.id ? 'var(--brand-a06)' : 'transparent', cursor: 'pointer', transition: 'all 0.15s' }}>
-                        <span style={{ fontSize: 16 }}>{m.icon}</span>
+                        {m.mark ? (
+                          <PaymentMark id={m.mark} size="sm" />
+                        ) : (
+                          <span className="pay-strip pay-strip--solo pay-strip--sm"><span className="pay-chip pay-chip--text">Wallet</span></span>
+                        )}
                         <span className="flex-1">
                           <span className="block text-sm font-semibold" style={{ color: 'var(--ink)' }}>{m.label}</span>
                           <span className="block text-[11px]" style={{ color: 'var(--muted)' }}>{m.hint}</span>
@@ -333,7 +339,7 @@ function VpsInner() {
                     {paying ? 'Starting payment…' : `Pay ${fmtKes(pkg.price)}`}
                   </button>
                   <p className="text-[11px] mt-3 text-center" style={{ color: 'var(--dim)' }}>
-                    🔒 Secure payment via Paystack · your VPS credentials appear here instantly on success
+                    🔒 Secure checkout · your VPS credentials appear here instantly on success
                   </p>
                 </>
               )}

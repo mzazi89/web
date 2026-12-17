@@ -5,6 +5,7 @@ import StatementButton from '@/components/StatementButton';
 import WithdrawButton from '@/components/WithdrawButton';
 import { getWallet, money, shortDate } from '@/lib/dashboard/data';
 import { PageHead, Panel, Empty, Status, Line, Kpi } from '@/components/dashboard/Parts';
+import PaymentLogos from '@/components/PaymentLogos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Wallet & payments' };
@@ -57,13 +58,13 @@ export default async function WalletPage() {
       <Panel
         title="Payment history"
         sub="Every top-up and charge on this account"
-        action={<Link href="/wallet" className="dash-mini-link">Pay with Paystack <Icons.ArrowUpRight size={12} /></Link>}
+        action={<Link href="/wallet" className="dash-mini-link">Add funds <Icons.ArrowUpRight size={12} /></Link>}
       >
         {transactions.length === 0 ? (
           <Empty
             Icon={Icons.Wallet}
             title="No payments yet"
-            body="Add funds with M-PESA or a card — Paystack settles it and it appears here instantly."
+            body="Add funds from your phone or a card — it lands in this wallet as soon as the payment clears."
             href="/wallet"
             label="Add funds"
           />
@@ -95,10 +96,11 @@ export default async function WalletPage() {
 
       <Panel title="How payments work" sub="Short version, no surprises">
         <div className="note-grid">
-          <div className="note"><Icons.Shield size={14} /><p><b>Paystack handles the money.</b> M-PESA, Airtel, Till and cards are charged by Paystack; we never see your PIN or card number.</p></div>
+          <div className="note"><Icons.Shield size={14} /><p><b>Payment providers handle the money.</b> Mobile money, till and card charges are processed on their side; we never see your PIN or card number.</p></div>
           <div className="note"><Icons.Clock size={14} /><p><b>Most top-ups land in seconds.</b> If a charge is still processing after a few minutes, the receipt shows it and support can trace the reference.</p></div>
           <div className="note"><Icons.Receipt size={14} /><p><b>Every settled row has a receipt.</b> Open it and use your browser's print dialog to save a PDF for your books.</p></div>
         </div>
+        <PaymentLogos size="sm" label="Payment methods accepted" />
       </Panel>
     </>
   );

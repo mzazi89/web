@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icons } from '@/components/ui';
 import { CONTACT } from '@/components/SiteFooter';
+import PaymentLogos from '@/components/PaymentLogos';
 
 export const metadata = {
   title: 'About',
@@ -25,7 +26,7 @@ const principles = [
   {
     n: '02',
     title: 'Mobile money first',
-    body: 'Most customers pay in KES with M-PESA. The wallet also accepts cards through Paystack and invoices through IntaSend, so nobody is locked out.',
+    body: 'Most customers pay in KES from a phone. The wallet also takes cards and sends invoices, so nobody is locked out.',
   },
   {
     n: '03',
@@ -98,7 +99,7 @@ export default function AboutPage() {
               <div className="ab-fact"><dt>Founded</dt><dd>2024, Nairobi, Kenya</dd></div>
               <div className="ab-fact"><dt>Founder &amp; CEO</dt><dd>Dominic Mokua Kerubo</dd></div>
               <div className="ab-fact"><dt>What we run</dt><dd>Pterodactyl panels, KVM VPS, WhatsApp bots, REST API marketplace</dd></div>
-              <div className="ab-fact"><dt>Payments</dt><dd>M-PESA (Daraja), Paystack, IntaSend — all settled in KES</dd></div>
+              <div className="ab-fact"><dt>Payments</dt><dd>Every method below settles in KES.<PaymentLogos size="sm" label="Payment methods accepted" /></dd></div>
               <div className="ab-fact"><dt>Contact</dt><dd>{CONTACT.email} · WhatsApp {CONTACT.whatsappDisplay}</dd></div>
             </dl>
             <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 16, fontSize: 13.5 }}>

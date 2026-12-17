@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
+import PaymentLogos from '@/components/PaymentLogos';
 
 // MZAZI TECH — chrome shared by /login, /signup and the recovery screens.
 //
@@ -34,7 +35,10 @@ export default function AuthShell({
           <span className="eyebrow">MZAZI TECH INC</span>
           <h2>Hosting, WhatsApp automation and APIs from one account.</h2>
           <ul className="auth-points">
-            <li>Pay from a KES wallet — M-PESA, card or IntaSend.</li>
+            <li>
+              Pay from a KES wallet — phone, card or invoice.
+              <PaymentLogos size="sm" label="Payment methods accepted" />
+            </li>
             <li>Panels and VPS provisioned when payment clears.</li>
             <li>API keys, bot devices and invoices in one dashboard.</li>
           </ul>

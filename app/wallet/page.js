@@ -18,6 +18,7 @@ import {
   AppBackground, PageHeader, Button, Card, CardHeader, Badge, Modal, DataTable,
   EmptyState, ErrorState, Alert, SkeletonText, Field, Input, humaniseError, Icons,
 } from '@/components/ui';
+import { PaymentMark } from '@/components/PaymentLogos';
 import { fmtKes } from '@/lib/currency';
 import SignInGate from '@/components/SignInGate';
 import { authHref } from '@/lib/nextPath';
@@ -61,30 +62,19 @@ function maskPhone(phone) {
 }
 
 const PAYMENT_METHODS = [
-  { id: 'card', name: 'Card', desc: 'Visa, Mastercard & more — secure Paystack checkout', icon: <Icons.CreditCard size={22} /> },
+  { id: 'card', name: 'Card', desc: 'Secure card checkout, settled in KES', mark: 'card' },
   // Direct Safaricom Daraja STK push — no Paystack in the middle.
-  { id: 'mpesa_stk', name: 'M-PESA', desc: 'Safaricom STK push straight to your phone', icon: <Icons.Phone size={22} /> },
-  { id: 'mpesa', name: 'M-PESA (Paystack)', desc: 'Fallback rail through Paystack', icon: <Icons.Phone size={22} /> },
-  { id: 'airtel', name: 'Airtel Money', desc: 'Pay from your Airtel Money wallet', icon: <Icons.Phone size={22} /> },
-  { id: 'mpesa_till', name: 'M-PESA Till', desc: 'Pay from a registered M-PESA Till', icon: <Icons.CreditCard size={22} /> },
+  { id: 'mpesa_stk', name: 'M-PESA', desc: 'Safaricom STK push straight to your phone', mark: 'mpesa' },
+  { id: 'mpesa', name: 'M-PESA (Paystack)', desc: 'Fallback rail through Paystack', mark: 'mpesa' },
+  { id: 'airtel', name: 'Airtel Money', desc: 'Pay from your Airtel Money wallet', mark: 'airtel' },
+  { id: 'mpesa_till', name: 'M-PESA Till', desc: 'Pay from a registered M-PESA Till', mark: 'mpesa' },
   // Server Three: IntaSend's hosted page picks the rail for the customer, so
   // this is one tile rather than a card/mobile split.
-  { id: 'intasend', name: 'IntaSend checkout', desc: 'Card, M-PESA, Apple Pay & Google Pay on IntaSend', icon: <Icons.CreditCard size={22} /> },
+  { id: 'intasend', name: 'IntaSend checkout', desc: 'Card, M-PESA, Apple Pay & Google Pay on IntaSend', mark: 'intasend' },
 ];
 
 function MethodIcon({ m }) {
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: 44, height: 44, flex: '0 0 44px',
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        borderRadius: 'var(--r-md)', background: 'var(--brand-tint)', color: 'var(--brand)',
-      }}
-    >
-      {m.icon}
-    </span>
-  );
+  return <PaymentMark id={m.mark} size="sm" />;
 }
 
 // ─── Main wallet component ───────────────────────────────────────────────────
