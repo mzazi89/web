@@ -44,6 +44,10 @@
   --surface: #0f1114;
   --surface-2: #13161a;
   --surface-3: #191d22;
+  /* Opaque panel colour for menus, sheets and dialogs. `--surface` is a
+     translucent glass gradient from globals.css, which is fine for cards on a
+     page but lets page text show through anything floating on top. */
+  --surface-solid: #0e1219;
   --line: #23272e;
   --line-soft: #1b1f25;
 
@@ -137,6 +141,7 @@
   --surface: #ffffff;
   --surface-2: #f0f2f5;
   --surface-3: #e7eaef;
+  --surface-solid: #ffffff;
   --line: #d8dde5;
   --line-soft: #e6e9ee;
   --ink: #0b0d10;
@@ -483,7 +488,7 @@ select.input, textarea.input {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px 24px;
   padding: 22px 24px 0;
-  background: var(--surface);
+  background: var(--surface-solid);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
@@ -572,7 +577,7 @@ select.input, textarea.input {
   right: 0;
   width: 244px;
   padding: 6px;
-  background: var(--surface);
+  background: var(--surface-solid);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
@@ -668,7 +673,7 @@ select.input, textarea.input {
   width: min(360px, 88vw);
   display: flex;
   flex-direction: column;
-  background: var(--bg-2);
+  background: var(--surface-solid);
   border-left: 1px solid var(--line);
   box-shadow: -16px 0 48px rgba(0, 0, 0, 0.5);
 }
@@ -1413,7 +1418,7 @@ select.input, textarea.input {
 .mkt-sheet {
   border-radius: 12px 12px 0 0;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-solid);
   animation: none;
 }
 @media (min-width: 720px) { .mkt-sheet { border-radius: var(--r-lg); animation: none; } }
@@ -1447,7 +1452,7 @@ select.input, textarea.input {
 /* Sheet / modal surfaces used across wallet, vps, ludo and community */
 .modal, .sheet, .drawer {
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--surface-solid);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-lg);
 }
