@@ -40,13 +40,29 @@ export default async function ServicesPage() {
   return (
     <>
       <section className="sp-head">
-        <div className="corp-wrap">
-          <span className="eyebrow">Services</span>
-          <h1>What we run, and how we charge for it.</h1>
-          <p>
-            MZAZI TECH INC keeps its service list short. Each line below is something we operate
-            ourselves, with a fixed price or a written quote before any work starts.
-          </p>
+        <div className="corp-wrap sp-head-grid">
+          <div>
+            <span className="eyebrow">Services</span>
+            <h1>What we run, and how we charge for it.</h1>
+            <p>
+              MZAZI TECH INC keeps its service list short. Each line below is something we operate
+              ourselves, with a fixed price or a written quote before any work starts.
+            </p>
+          </div>
+          <figure className="sp-head-shot">
+            <img
+              src="/images/server-aisle.webp"
+              alt="A row of server cabinets in a data centre"
+              width="1400"
+              height="933"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption>
+              <span>Managed infrastructure</span>
+              <span>Nairobi, Kenya</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

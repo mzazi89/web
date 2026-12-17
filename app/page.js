@@ -78,7 +78,7 @@ const SERVICES = [
 ];
 
 export default async function HomePage() {
-  const { panels, vps, endpoints } = await loadCatalogue();
+  const { panels, vps, endpoints, reachable } = await loadCatalogue();
   const cheapestPanel = panels.length ? Math.min(...panels.map((p) => p.price)) : null;
   const cheapestVps = vps.length ? Math.min(...vps.map((p) => p.price)) : null;
 
@@ -144,7 +144,7 @@ export default async function HomePage() {
           <aside className="hp-sheet" aria-label="Live product catalogue">
             <div className="hp-sheet-head">
               <span>Catalogue</span>
-              <span className="hp-sheet-live"><i /> read from the database</span>
+              <span className="hp-sheet-live"><i /> {reachable ? 'read from the database' : 'fallback view'}</span>
             </div>
             {sheetRows.map((row) => (
               <Link key={row.idx} href={row.href} className="hp-sheet-row">
@@ -212,6 +212,54 @@ export default async function HomePage() {
                 </span>
               </Link>
             ))}
+          </div>
+
+          <div className="hp-gallery">
+            <figure className="hp-shot">
+              <img
+                src="/images/server-aisle.webp"
+                alt="Rows of server racks in a data centre aisle"
+                width="1400"
+                height="933"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>01 — Hosting</span>
+                <strong>Servers that stay where they are plugged in</strong>
+                <small>Panels and VPS nodes are provisioned through the provider API, not set up by hand.</small>
+              </figcaption>
+            </figure>
+            <figure className="hp-shot">
+              <img
+                src="/images/phone-night.webp"
+                alt="A hand holding a phone, lit by its screen in a dark room"
+                width="1400"
+                height="788"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>02 — Automation</span>
+                <strong>Bots that answer after hours</strong>
+                <small>Pair a number on the site; the running bot picks the job up from the queue.</small>
+              </figcaption>
+            </figure>
+            <figure className="hp-shot">
+              <img
+                src="/images/code-screen.webp"
+                alt="A laptop screen showing code in a dark room"
+                width="1400"
+                height="934"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span>03 — Developers</span>
+                <strong>One key, a registry of endpoints</strong>
+                <small>Call the catalogue from your own app and watch the logs in your dashboard.</small>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

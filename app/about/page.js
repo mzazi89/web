@@ -43,14 +43,30 @@ export default function AboutPage() {
   return (
     <>
       <section className="ab-head">
-        <div className="corp-wrap">
-          <span className="eyebrow">About MZAZI TECH INC</span>
-          <h1>A Kenyan software company, built one working tool at a time.</h1>
-          <p>
-            MZAZI TECH INC started with a laptop, a stubborn bug and a WhatsApp bot script.
-            It now runs hosting, automation and developer APIs used by customers from one
-            account. This page is the short version of how that happened.
-          </p>
+        <div className="corp-wrap ab-head-grid">
+          <div>
+            <span className="eyebrow">About MZAZI TECH INC</span>
+            <h1>A Kenyan software company, built one working tool at a time.</h1>
+            <p>
+              MZAZI TECH INC started with a laptop, a stubborn bug and a WhatsApp bot script.
+              It now runs hosting, automation and developer APIs used by customers from one
+              account. This page is the short version of how that happened.
+            </p>
+          </div>
+          <figure className="ab-head-shot">
+            <img
+              src="/images/nairobi-dusk.webp"
+              alt="Nairobi's skyline at dusk, viewed from above the city centre"
+              width="1920"
+              height="1280"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption>
+              <span>Nairobi at dusk</span>
+              <span>1°17′S 36°49′E</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

@@ -38,6 +38,17 @@ export default function AuthShell({
             <li>Panels and VPS provisioned when payment clears.</li>
             <li>API keys, bot devices and invoices in one dashboard.</li>
           </ul>
+          <figure className="auth-shot">
+            <img
+              src="/images/code-screen.webp"
+              alt="A laptop showing source code in a dim room"
+              width="1400"
+              height="934"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>Built and operated in Nairobi, Kenya.</figcaption>
+          </figure>
           <div className="auth-aside-foot">
             <span>Need a hand?</span>
             <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
