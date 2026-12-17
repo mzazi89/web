@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Icons } from '@/components/ui';
-import PaymentLogos from '@/components/PaymentLogos';
+import { PaymentMarquee } from '@/components/PaymentLogos';
 import { fmtKes } from '@/lib/currency';
 import sql from '@/lib/database';
 
@@ -137,8 +137,7 @@ export default async function HomePage() {
             </div>
             <p className="hp-hero-foot">
               <span className="hp-hero-pay">
-                <span className="sr-only">Accepted payments: </span>
-                <PaymentLogos label="Payment methods accepted" />
+                <PaymentMarquee label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash" />
               </span>
               <span>Mon–Fri, 08:00–20:00 EAT</span>
               <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>

@@ -43,9 +43,12 @@ function LogoImage({ brand, mark }) {
   );
 }
 
-function Chip({ brand }) {
+function Chip({ brand, plain = false }) {
   return (
-    <span role="listitem" className={`pay-chip${brand.tone ? ` pay-chip--${brand.tone}` : ''}`}>
+    <span
+      role={plain ? undefined : 'listitem'}
+      className={`pay-chip${brand.tone ? ` pay-chip--${brand.tone}` : ''}`}
+    >
       <LogoImage brand={brand} />
     </span>
   );
@@ -103,6 +106,34 @@ export default function PaymentLogos({ ids, size = 'md', label = 'Accepted payme
       {list.map((brand) => (
         <Chip key={brand.id} brand={brand} />
       ))}
+    </span>
+  );
+}
+
+// Right-to-left ticker for the hero footer. The same list is rendered twice in
+// one track and the track slides by half its width, so the loop is seamless.
+// The visible copy is decorative for assistive tech; the outer label names
+// every method once.
+export function PaymentMarquee({ size = 'md', label, duration = 30, className = '' }) {
+  const names = BRANDS.map((brand) => brand.name).join(', ');
+  const group = (dup) => (
+    <span className={dup ? 'pay-group pay-group--dup' : 'pay-group'} aria-hidden="true">
+      {BRANDS.map((brand) => (
+        <Chip key={brand.id} brand={brand} plain />
+      ))}
+    </span>
+  );
+  return (
+    <span
+      className={`pay-marquee pay-marquee--${size}${className ? ` ${className}` : ''}`}
+      role="img"
+      aria-label={label || `Payment methods: ${names}`}
+      style={{ '--pay-dur': `${duration}s` }}
+    >
+      <span className="pay-track">
+        {group(false)}
+        {group(true)}
+      </span>
     </span>
   );
 }

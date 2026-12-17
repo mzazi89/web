@@ -863,7 +863,7 @@ select.input, textarea.input {
   padding-bottom: 84px;
 }
 @media (max-width: 960px) {
-  .hp-hero-grid { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; padding-bottom: 52px; }
+  .hp-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 52px; padding-bottom: 52px; }
 }
 .hp-kicker {
   display: inline-flex;
@@ -2014,24 +2014,57 @@ select.input, textarea.input {
 [data-theme='light'] .pay-chip--teal { border-color: #00a7c7; }
 
 /* Hero footer: the logo strip takes its own line, then hours and WhatsApp. */
-.hp-hero-foot .hp-hero-pay { flex: 1 1 100%; display: block; margin-bottom: 2px; }
+.hp-hero-foot .hp-hero-pay { flex: 1 1 100%; display: block; min-width: 0; max-width: 100%; margin-bottom: 2px; }
 @media (max-width: 640px) {
-  .hp-hero-foot .pay-strip { --pay-s: 0.88; gap: 6px; }
+  .hp-hero-foot .pay-marquee { --pay-s: 0.88; --pay-gap: 6px; }
 }
 @media (max-width: 380px) {
-  .hp-hero-foot .pay-strip { --pay-s: 0.8; }
+  .hp-hero-foot .pay-marquee { --pay-s: 0.8; }
 }
 
-/* Desktop: five equal tiles per row (5 + 4) instead of a ragged 7 + 2 wrap.
-   Logos are contained, never stretched, if a tile is narrower than the mark. */
-@media (min-width: 960px) {
-  .hp-hero-foot .hp-hero-pay .pay-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    width: 100%;
-  }
-  .hp-hero-foot .hp-hero-pay .pay-chip { width: 100%; padding: 0 8px; }
-  .hp-hero-foot .hp-hero-pay .pay-chip img { max-width: 100%; object-fit: contain; }
+/* Continuous ticker: the hero marks drift right to left and loop without a
+   seam. Two identical groups sit in one track; shifting the track by half
+   its own width lands the copy exactly where the original started. The
+   group carries the gap as right padding so both halves are the same width.
+   Edges fade so chips enter and leave instead of being cut in half. */
+.pay-marquee {
+  --pay-s: 1;
+  --pay-gap: 8px;
+  --pay-dur: 34s;
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+}
+.pay-marquee--md { --pay-s: 1; }
+.pay-marquee--sm { --pay-s: 0.86; --pay-gap: 6px; }
+.pay-marquee--xs { --pay-s: 0.72; --pay-gap: 5px; }
+.pay-track {
+  display: flex;
+  width: max-content;
+  animation: pay-ticker var(--pay-dur) linear infinite;
+  will-change: transform;
+}
+.pay-group {
+  display: flex;
+  align-items: center;
+  gap: var(--pay-gap);
+  padding-right: var(--pay-gap);
+  flex: 0 0 auto;
+}
+@keyframes pay-ticker {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Motion off: show one static, wrapping row of every mark instead. */
+@media (prefers-reduced-motion: reduce) {
+  .pay-marquee { -webkit-mask-image: none; mask-image: none; overflow: visible; }
+  .pay-track { display: block; animation: none; width: auto; }
+  .pay-group { flex-wrap: wrap; row-gap: var(--pay-gap); padding-right: 0; }
+  .pay-group--dup { display: none; }
 }
 
 /* Aside lists and fact tables keep the strip on its own line under the copy. */
