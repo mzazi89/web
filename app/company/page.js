@@ -18,12 +18,12 @@ import { AppBackground, Card, Badge, Icons } from '@/components/ui';
 export const metadata = {
   title: 'Who owns MZAZI TECH? — Company & Ownership',
   description:
-    'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & Chief Executive Officer, based in Nairobi, Kenya. Public contact: WhatsApp +254 743 177 847, mzazitechinc@gmail.com.',
+    'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & Chief Executive Officer, based in Nairobi, Kenya. Public contact: WhatsApp +254 743 177 847, calls and SMS +254 741 388 986, mzazitechinc@gmail.com.',
   alternates: { canonical: 'https://www.mzazi.shop/company' },
   openGraph: {
     title: 'Who owns MZAZI TECH? — Company & Ownership',
     description:
-      'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & CEO. WhatsApp +254 743 177 847 · mzazitechinc@gmail.com',
+      'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & CEO. WhatsApp +254 743 177 847 · Calls & SMS +254 741 388 986 · mzazitechinc@gmail.com',
     url: 'https://www.mzazi.shop/company',
     type: 'website',
   },
@@ -34,6 +34,8 @@ const FOUNDER = {
   role: 'Founder & Chief Executive Officer',
   whatsapp: '254743177847',
   whatsappDisplay: '+254 743 177 847',
+  phone: '254741388986',
+  phoneDisplay: '+254 741 388 986',
   email: 'mzazitechinc@gmail.com',
 };
 
@@ -44,7 +46,7 @@ const FACTS = [
   ['Founder & CEO', 'Dominic Mokua Kerubo'],
   ['Based in', 'Nairobi, Kenya'],
   ['What we run', 'Pterodactyl panels, VPS hosting, WhatsApp bots, API marketplace'],
-  ['Public contact', '+254 743 177 847 · mzazitechinc@gmail.com'],
+  ['Public contact', '+254 743 177 847 (WhatsApp) · +254 741 388 986 (calls & SMS) · mzazitechinc@gmail.com'],
 ];
 
 const FAQ = [
@@ -58,7 +60,7 @@ const FAQ = [
   },
   {
     q: 'What is the phone number for MZAZI TECH?',
-    a: 'The public WhatsApp number is +254 743 177 847. It reaches Dominic Mokua Kerubo directly.',
+    a: 'WhatsApp +254 743 177 847, and calls or SMS on +254 741 388 986. Both reach Dominic Mokua Kerubo directly, Monday to Friday 8:00 am to 5:30 pm and Saturday 8:00 am to 1:00 pm (EAT).',
   },
   {
     q: 'What is the email address for MZAZI TECH?',
@@ -66,7 +68,7 @@ const FAQ = [
   },
   {
     q: 'Where is MZAZI TECH located?',
-    a: 'Nairobi, Kenya. Support is handled online over WhatsApp and email.',
+    a: 'Nairobi, Kenya. Support is handled over WhatsApp, phone, SMS and email.',
   },
 ];
 
@@ -90,19 +92,42 @@ export default function CompanyPage() {
         alternateName: 'MZAZI TECH',
         url: 'https://www.mzazi.shop',
         email: FOUNDER.email,
-        telephone: '+254743177847',
+        telephone: '+254741388986',
         founder: { '@id': 'https://www.mzazi.shop/#dominic-mokua-kerubo' },
         owner: { '@id': 'https://www.mzazi.shop/#dominic-mokua-kerubo' },
         address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'customer support',
-          telephone: '+254743177847',
-          email: FOUNDER.email,
-          url: 'https://wa.me/254743177847',
-          areaServed: 'KE',
-          availableLanguage: ['en', 'sw'],
-        },
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: '+254741388986',
+            email: FOUNDER.email,
+            areaServed: 'KE',
+            availableLanguage: ['en', 'sw'],
+            hoursAvailable: [
+              {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                opens: '08:00',
+                closes: '17:30',
+              },
+              {
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: 'Saturday',
+                opens: '08:00',
+                closes: '13:00',
+              },
+            ],
+          },
+          {
+            '@type': 'ContactPoint',
+            contactType: 'WhatsApp',
+            telephone: '+254743177847',
+            url: 'https://wa.me/254743177847',
+            areaServed: 'KE',
+            availableLanguage: ['en', 'sw'],
+          },
+        ],
       },
       {
         '@type': 'Person',
@@ -112,7 +137,7 @@ export default function CompanyPage() {
         additionalName: 'Mokua',
         familyName: 'Kerubo',
         jobTitle: FOUNDER.role,
-        telephone: '+254743177847',
+        telephone: '+254741388986',
         email: FOUNDER.email,
         image: 'https://www.mzazi.shop/images/dominic-mokua.webp',
         url: 'https://www.mzazi.shop/company',
@@ -171,6 +196,9 @@ export default function CompanyPage() {
                 <div className="company-links">
                   <a href={`https://wa.me/${FOUNDER.whatsapp}`} target="_blank" rel="noopener noreferrer">
                     <Icons.WhatsApp size={14} /> {FOUNDER.whatsappDisplay}
+                  </a>
+                  <a href={`tel:+${FOUNDER.phone}`}>
+                    <Icons.Phone size={14} /> {FOUNDER.phoneDisplay}
                   </a>
                   <a href={`mailto:${FOUNDER.email}`}>
                     <Icons.Mail size={14} /> {FOUNDER.email}

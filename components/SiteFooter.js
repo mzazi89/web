@@ -11,6 +11,8 @@ export const CONTACT = {
   role: 'Founder & Chief Executive Officer',
   whatsapp: '254743177847',
   whatsappDisplay: '+254 743 177 847',
+  phone: '254741388986',
+  phoneDisplay: '+254 741 388 986',
   email: 'mzazitechinc@gmail.com',
 };
 
@@ -84,6 +86,10 @@ export default function SiteFooter() {
                     {CONTACT.whatsappDisplay}
                   </a>
                 </dd>
+              </div>
+              <div>
+                <dt>Calls &amp; SMS</dt>
+                <dd><a href={`tel:+${CONTACT.phone}`}>{CONTACT.phoneDisplay}</a></dd>
               </div>
               <div>
                 <dt>Office hours</dt>

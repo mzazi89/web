@@ -7,9 +7,9 @@ import sql from '@/lib/database';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'MZAZI TECH INC — Hosting, WhatsApp automation & developer APIs in Nairobi',
+  title: 'MZAZI TECH INC — Hosting, WhatsApp bots & developer APIs in Nairobi',
   description:
-    'MZAZI TECH INC sells and operates Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API platform. Pay from one KES wallet via M-PESA, card or IntaSend.',
+    'MZAZI TECH INC sells and runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. Pay in KES from one wallet with M-PESA, card or IntaSend.',
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
@@ -40,7 +40,7 @@ const SERVICES = [
     n: '01',
     name: 'Panel hosting',
     href: '/products',
-    body: 'Pterodactyl panels for game servers, bots and small applications. You pick a package, we create the server and hand you the panel login.',
+    body: 'Game servers, bots and small apps on Pterodactyl panels. Pick a package, we build the server, and the panel login is yours.',
     meta: 'Monthly',
     metaNote: 'from wallet',
   },
@@ -48,15 +48,15 @@ const SERVICES = [
     n: '02',
     name: 'VPS servers',
     href: '/vps',
-    body: 'KVM instances with full root access. Live stock is claimed at the moment of payment, so the credentials you receive are ready to use.',
+    body: 'A KVM server of your own with root access. Whatever is listed is free right now, and you get the password the moment payment clears.',
     meta: 'Root access',
     metaNote: 'stock on hand',
   },
   {
     n: '03',
-    name: 'WhatsApp automation',
+    name: 'WhatsApp bots',
     href: '/whatsapp-bot',
-    body: 'Pair a number with QUARTZ XD or MZAZI XMD from the site, then manage connected devices and plans in one place.',
+    body: 'Pair your number with QUARTZ XD or MZAZI XMD from the site, then look after your devices and plans in one place.',
     meta: 'KES 100–250',
     metaNote: 'per 30 days',
   },
@@ -64,15 +64,15 @@ const SERVICES = [
     n: '04',
     name: 'Developer API',
     href: '/api',
-    body: 'A registry of ready endpoints behind one key, with a daily quota, call logs and an explorer you can fire requests from in the browser.',
+    body: 'Ready-made endpoints behind one key. There is a daily limit, a log of every call, and a page where you can test requests in your browser.',
     meta: 'One key',
     metaNote: 'free tier available',
   },
   {
     n: '05',
-    name: 'Custom engineering',
+    name: 'Custom work',
     href: '/services#custom',
-    body: 'Integrations, internal tools and migrations — scoped in writing and built against your existing systems.',
+    body: 'Integrations, internal tools and moving over from another host. We write down what we will do before we start.',
     meta: 'On request',
     metaNote: 'talk to us first',
   },
@@ -121,13 +121,13 @@ export default async function HomePage() {
           <div>
             <p className="hp-kicker">MZAZI TECH INC · Nairobi, Kenya</p>
             <h1>
-              Servers, bots and APIs — <em>run properly</em>, from Nairobi.
+              Servers, WhatsApp bots and APIs. <em>Run properly</em>, from Nairobi.
             </h1>
             <p className="hp-lead">
-              MZAZI TECH INC is a founder-led technology company. We sell and operate Pterodactyl
-              panels, VPS servers, WhatsApp automation and a developer API platform — billed in
-              Kenyan shillings from one wallet, provisioned in minutes, supported by the people
-              who built it.
+              We are a small Kenyan company. We sell server space for games, bots and apps, we
+              set up WhatsApp bots that keep working after you close your laptop, and we run an
+              API that saves developers a few days of work. You pay in shillings from one wallet,
+              and when something breaks you message the person who built it.
             </p>
             <div className="hp-cta">
               <Link href="/signup" className="btn btn-primary">
@@ -139,15 +139,16 @@ export default async function HomePage() {
               <span className="hp-hero-pay">
                 <PaymentMarquee label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash" />
               </span>
-              <span>Mon–Fri, 08:00–17:30 · Sat, 08:00–13:00 EAT</span>
+              <span>Mon–Fri, 8:00 am–5:30 pm · Sat, 8:00 am–1:00 pm EAT</span>
               <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">WhatsApp +254 743 177 847</a>
+              <a href="tel:+254741388986">Calls &amp; SMS +254 741 388 986</a>
             </p>
           </div>
 
           <aside className="hp-sheet" aria-label="Live product catalogue">
             <div className="hp-sheet-head">
-              <span>Catalogue</span>
-              <span className="hp-sheet-live"><i /> {reachable ? 'read from the database' : 'fallback view'}</span>
+              <span>Prices today</span>
+              <span className="hp-sheet-live"><i /> {reachable ? 'live' : 'prices offline'}</span>
             </div>
             {sheetRows.map((row) => (
               <Link key={row.idx} href={row.href} className="hp-sheet-row">
@@ -160,8 +161,8 @@ export default async function HomePage() {
               </Link>
             ))}
             <div className="hp-sheet-foot">
-              Minimum prices are queried from the live catalogue each time this page loads.
-              Current stock and full specs are on the product pages.
+              Cheapest options on the shelf, read straight from our database when this page
+              loaded. Specs and what is in stock are on the product pages.
             </div>
           </aside>
         </div>
@@ -171,20 +172,20 @@ export default async function HomePage() {
         <div className="corp-wrap">
           <div className="hp-strip-grid">
             <div className="hp-strip-item">
-              <h3>One KES wallet</h3>
-              <p>Top up from your phone, a card or an invoice. Every service is paid from the same balance.</p>
+              <h3>One wallet for everything</h3>
+              <p>Put money in with M-PESA, a card or an invoice. Every service you buy comes out of that same balance.</p>
             </div>
             <div className="hp-strip-item">
-              <h3>Provisioned, not promised</h3>
-              <p>Panels and VPS servers are created through the provider API, then appear in your dashboard with credentials.</p>
+              <h3>You get the server, not a promise</h3>
+              <p>Panels and VPS boxes are created through the provider&apos;s API after you pay, then show up in your dashboard with logins.</p>
             </div>
             <div className="hp-strip-item">
-              <h3>Pairing handled in the queue</h3>
-              <p>Request a WhatsApp pairing code on the site; the running bot picks the job up and reports back.</p>
+              <h3>Pairing from the website</h3>
+              <p>Ask for a WhatsApp pairing code on the page. The bot that is already running picks the job up and sends the code back.</p>
             </div>
             <div className="hp-strip-item">
-              <h3>A name behind the company</h3>
-              <p>MZAZI TECH INC is owned and run by Dominic Mokua Kerubo — you can reach him directly.</p>
+              <h3>Someone's name on it</h3>
+              <p>MZAZI TECH is owned and run by Dominic Mokua Kerubo. WhatsApp or call him, it&apos;s his line.</p>
             </div>
           </div>
         </div>
@@ -195,11 +196,11 @@ export default async function HomePage() {
           <div className="hp-sec-head">
             <div>
               <span className="hp-sec-idx">01 / WHAT WE SELL</span>
-              <h2>Five lines of business. No mystery packages.</h2>
+              <h2>Five things, all running right now.</h2>
             </div>
             <p>
-              Everything below is live today and managed from a single account. If a price is
-              listed, it is the price charged at checkout — not a placeholder.
+              Everything here is live today and lives under one account. If a price is on the
+              page, that is what checkout charges you. No quotes, no callbacks.
             </p>
           </div>
 
@@ -229,8 +230,8 @@ export default async function HomePage() {
               />
               <figcaption>
                 <span>01 — Hosting</span>
-                <strong>Servers that stay where they are plugged in</strong>
-                <small>Panels and VPS nodes are provisioned through the provider API, not set up by hand.</small>
+                <strong>Real racks, not a laptop under a desk</strong>
+                <small>Panels and VPS nodes are set up by the provider&apos;s API the moment you pay.</small>
               </figcaption>
             </figure>
             <figure className="hp-shot">
@@ -244,8 +245,8 @@ export default async function HomePage() {
               />
               <figcaption>
                 <span>02 — Automation</span>
-                <strong>Bots that answer after hours</strong>
-                <small>Pair a number on the site; the running bot picks the job up from the queue.</small>
+                <strong>Bots that still answer at 2am</strong>
+                <small>Pair a number on the site and the running bot takes the job off the queue.</small>
               </figcaption>
             </figure>
             <figure className="hp-shot">
@@ -259,8 +260,8 @@ export default async function HomePage() {
               />
               <figcaption>
                 <span>03 — Developers</span>
-                <strong>One key, a registry of endpoints</strong>
-                <small>Call the catalogue from your own app and watch the logs in your dashboard.</small>
+                <strong>One key, the whole catalogue</strong>
+                <small>Call the API from your own app and watch every call land in your dashboard.</small>
               </figcaption>
             </figure>
           </div>
@@ -271,34 +272,34 @@ export default async function HomePage() {
         <div className="corp-wrap">
           <div className="hp-split">
             <div className="hp-prose">
-              <span className="hp-sec-idx">02 / HOW THE PIECES FIT</span>
+              <span className="hp-sec-idx">02 / HOW IT WORKS</span>
               <h2 style={{ margin: '0 0 18px', fontSize: 'clamp(1.55rem, 3vw, 2.1rem)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.12 }}>
-                From sign-up to a running server in four steps.
+                Sign up to running server, in four steps.
               </h2>
               <p>
-                There is no sales call in the middle of a hosting purchase. Create an account,
-                put money in the wallet, pick what you need and the platform provisions it.
+                Nobody calls you to close a hosting sale here. Make an account, put money in the
+                wallet, pick what you want and it gets built for you.
               </p>
               <ol className="hp-steps">
                 <li>
                   <span className="n">01</span>
-                  <span><b>Create your account.</b> A wallet and a referral code are opened at the same time.</span>
+                  <span><b>Make an account.</b> You get a wallet and your own referral code straight away.</span>
                 </li>
                 <li>
                   <span className="n">02</span>
-                  <span><b>Top up in KES.</b> Mobile money, a card checkout or an invoice — each credit is verified server-side.</span>
+                  <span><b>Add money.</b> Mobile money, a card or an invoice. We check the payment on our server before it lands in your wallet.</span>
                 </li>
                 <li>
                   <span className="n">03</span>
-                  <span><b>Choose a service.</b> Panel, VPS, bot plan or API key. The charge is taken from the wallet, with a record in your statement.</span>
+                  <span><b>Pick a service.</b> Panel, VPS, bot plan or API key. The price comes off your wallet and is written on your statement.</span>
                 </li>
                 <li>
                   <span className="n">04</span>
-                  <span><b>Manage it yourself.</b> Credentials, renewals, devices, keys and usage live in the dashboard.</span>
+                  <span><b>Take it from there.</b> Logins, renewals, paired devices, keys and usage all sit in your dashboard.</span>
                 </li>
               </ol>
               <p style={{ marginTop: 18 }}>
-                Questions about a specific invoice or migration? <Link href="/contact">Talk to us</Link>.
+                Stuck on an invoice or moving from another host? <Link href="/contact">Message us</Link>.
               </p>
             </div>
 
@@ -307,7 +308,7 @@ export default async function HomePage() {
                 <span>how a customer buys</span>
                 <span>https</span>
               </div>
-              <pre>{`# 1. fund the wallet — M-PESA STK push
+              <pre>{`# 1. put money in the wallet (M-PESA prompt)
 POST /api/wallet/deposit/mpesa
 { "amount": 500 }
 
@@ -319,8 +320,8 @@ POST /api/panel/create
 GET  https://www.mzazi.shop/api/<endpoint>
      ?apikey=mz_live_••••
 
-# every step is checked again on the server:
-# price, balance, ownership, payment status.`}</pre>
+# price, balance, ownership and payment
+# status are checked again on our side.`}</pre>
             </div>
           </div>
         </div>
@@ -330,13 +331,13 @@ GET  https://www.mzazi.shop/api/<endpoint>
         <div className="corp-wrap">
           <div className="hp-owner">
             <div>
-              <div className="hp-owner-label">Who runs the company</div>
+              <div className="hp-owner-label">Who&apos;s behind it</div>
               <p>
-                <strong>Dominic Mokua Kerubo</strong> is the founder, owner and CEO of MZAZI TECH INC.
-                The company started in 2024 from a simple frustration: WhatsApp automation and
-                hosting in Kenya were either priced for corporates or too fragile to rely on.
-                MZAZI TECH sells those services directly, publishes its prices, and answers on
-                the number at the top of this page.
+                <strong>Dominic Mokua Kerubo</strong> started MZAZI TECH INC and still runs it
+                himself. He is the one answering the WhatsApp line. He started the company in
+                2024 because hosting and WhatsApp tools in Kenya were either priced for big
+                corporates or fell over when you actually needed them. So he sells them directly,
+                puts the prices on the page and answers his own phone.
               </p>
               <div className="hp-owner-links">
                 <Link href="/about">Read the full story</Link>
@@ -363,9 +364,9 @@ GET  https://www.mzazi.shop/api/<endpoint>
           <div>
             <h2>Need something that isn&apos;t on the shelf?</h2>
             <p>
-              We build integrations, automations and internal tools around existing systems.
-              Tell us what you are trying to run and we will tell you plainly whether we are
-              the right people for it.
+              We also build integrations, automations and internal tools around systems you
+              already use. Tell us what you are trying to run. If we are the wrong people for it,
+              we will say so.
             </p>
           </div>
           <div className="hp-close-actions">

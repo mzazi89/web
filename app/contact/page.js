@@ -18,6 +18,12 @@ const channels = [
     action: '+254 743 177 847', href: 'https://wa.me/254743177847',
   },
   {
+    icon: <Icons.Phone size={24} />,
+    color: 'var(--cyan, #34d3e8)', title: 'Calls & SMS',
+    desc: 'Prefer to ring or send a text? The line reaches Dominic directly during opening hours.',
+    action: '+254 741 388 986', href: 'tel:+254741388986',
+  },
+  {
     icon: <Icons.Mail size={24} />,
     color: 'var(--brand)', title: 'Email',
     desc: 'Billing, partnerships, account recovery and anything the chat cannot solve.',
@@ -192,15 +198,19 @@ export default function ContactPage() {
               Talk to a <span className="gradient-text">Human</span>.
             </h1>
             <p className="lede mt-4 max-w-xl" style={{ fontSize: '1rem', color: 'var(--muted)' }}>
-              Got a question? We reply within two hours during opening hours — Monday to Friday, 8:00 am to 5:30 pm, and Saturday, 8:00 am to 1:00 pm (EAT). Send a message below, message the CEO on WhatsApp, or email us directly.
+              Got a question? We reply within two hours during opening hours: Monday to Friday, 8:00 am to 5:30 pm, and Saturday, 8:00 am to 1:00 pm (EAT). Send a message below, WhatsApp or call the CEO, or email us directly.
             </p>
           </div>
 
           {/* Quick channels */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 anim-fade-up d2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 anim-fade-up d2">
             {channels.map(c => (
               <Card key={c.title} hover accent style={{ padding: 0 }}>
-                <a href={c.href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', padding: '23px', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <a
+                  href={c.href}
+                  {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  style={{ textDecoration: 'none', padding: '23px', display: 'flex', flexDirection: 'column', height: '100%' }}
+                >
                   <div className="w-12 h-12 flex items-center justify-center flex-shrink-0"
                     style={{ background: `${c.color}14`, color: c.color, border: `1px solid ${c.color}35`, borderRadius: 'var(--r-md)', marginBottom: 20 }}>
                     {c.icon}
