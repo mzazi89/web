@@ -1,37 +1,33 @@
-// MZAZI TECH — one typographic system for every surface.
+// MZAZI TECH — typography, self-hosted from this repository.
 //
-// The reference is the BETKENYA build: it declares "Inter" in --font but never
-// loads it, so on the Android phone the screenshots were taken from, what
-// actually rendered was the system fallback — Roboto. That is the face we ship
-// here, except self-hosted through next/font instead of hoped for:
+// These faces used to be pulled from Google Fonts during `next build`. That
+// made every cold build depend on an external request: one bad response from
+// fonts.googleapis.com and the production build died inside next/font.
+// The files now live in app/fonts/ and are bundled by next/font/local, so
+// builds are deterministic and there is no third-party font request at runtime.
 //
-//   * the file is served from our own origin, so an iPhone and a Windows laptop
-//     see the same letterforms as that reference screenshot;
-//   * next/font writes metric-matched fallbacks, so swapping in costs no layout
-//     shift and the fallback is only visible for a few frames;
-//   * display:swap means text paints immediately — a slow network never leaves
-//     the page blank waiting for a glyph.
-//
-// Weights are limited to the four the UI actually uses; each extra weight is a
-// separate file on a Kenyan mobile connection.
+//   • Roboto — one variable file (100–900), used for UI and body copy.
+//   • IBM Plex Mono — 400/500/600 for prices, keys and code, where tabular
+//     digits matter.
 
-import { Roboto, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 
-export const appFont = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '900'],
-  style: ['normal'],
+export const appFont = localFont({
+  src: './fonts/roboto-var.woff2',
+  weight: '100 900',
+  style: 'normal',
   display: 'swap',
   variable: '--font-app',
   preload: true,
   fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Arial', 'sans-serif'],
 });
 
-// Numbers, keys and code keep a mono face: Roboto's digits are proportional,
-// which makes a column of prices or a pairing code ragged.
-export const monoFont = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+export const monoFont = localFont({
+  src: [
+    { path: './fonts/plexmono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/plexmono-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/plexmono-600.woff2', weight: '600', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-mono-app',
   preload: false,

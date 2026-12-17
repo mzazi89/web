@@ -3,13 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
-import { AppBackground } from '@/components/ui';
 
 // MZAZI TECH — chrome shared by /login, /signup and the recovery screens.
 //
-// Extracted so the auth pages cannot drift apart: same background, same logo
-// lockup, same vertical rhythm, same theme toggle. Each page supplies only its
-// headline, its card and its footer links.
+// Two columns on desktop: the form on the left, a short company note on the
+// right so a sign-in wall still feels like part of the same company. On a
+// phone the note steps below the form.
 
 export default function AuthShell({
   title,
@@ -19,29 +18,33 @@ export default function AuthShell({
   footer = null,
 }) {
   return (
-    <AppBackground
-      variant="auth"
-      style={{ minHeight: 'calc(100vh - var(--nav-h))', display: 'flex', flexDirection: 'column' }}
-    >
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px 20px 24px' }}>
-        <div style={{ width: '100%', maxWidth }} className="anim-fade-up">
-          <div style={{ textAlign: 'center', marginBottom: 19 }}>
-            <Link href="/" aria-label="MZAZI TECH home" style={{ textDecoration: 'none', display: 'inline-block' }}>
-              <Logo size={44} />
-            </Link>
-            <h1 className="headline" style={{ fontSize: 'clamp(1.6rem, 5vw, 2rem)', marginTop: 20, marginBottom: 0 }}>
-              {title}
-            </h1>
-            {subtitle ? (
-              <p style={{ margin: '8px 0 0', fontSize: 13.5, color: 'var(--muted)' }}>{subtitle}</p>
-            ) : null}
-          </div>
-
+    <div className="auth-corp">
+      <div className="corp-wrap auth-grid">
+        <div className="auth-main" style={{ maxWidth }}>
+          <Link href="/" aria-label="MZAZI TECH home" className="auth-logo">
+            <Logo size={30} withText />
+          </Link>
+          <h1 className="auth-title">{title}</h1>
+          {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
           {children}
-
           {footer}
         </div>
+
+        <aside className="auth-aside" aria-label="About MZAZI TECH">
+          <span className="eyebrow">MZAZI TECH INC</span>
+          <h2>Hosting, WhatsApp automation and APIs from one account.</h2>
+          <ul className="auth-points">
+            <li>Pay from a KES wallet — M-PESA, card or IntaSend.</li>
+            <li>Panels and VPS provisioned when payment clears.</li>
+            <li>API keys, bot devices and invoices in one dashboard.</li>
+          </ul>
+          <div className="auth-aside-foot">
+            <span>Need a hand?</span>
+            <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
+            <a href="mailto:mzazitechinc@gmail.com">mzazitechinc@gmail.com</a>
+          </div>
+        </aside>
       </div>
-    </AppBackground>
+    </div>
   );
 }

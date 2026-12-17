@@ -1,339 +1,328 @@
 import Link from 'next/link';
-import { AppBackground, Icons } from '@/components/ui';
-import Testimonials from '@/components/Testimonials';
+import { Icons } from '@/components/ui';
+import { fmtKes } from '@/lib/currency';
+import sql from '@/lib/database';
 
-// MZAZI TECH INC — homepage.
-//
-// Layout rhythm is deliberate: one claim (hero), what we run (services), what
-// you can buy today (products), what it costs (pricing), who says so (proof),
-// then one door out. Everything is a small card on a midnight field; the neon
-// is in the edges, never in the type.
-//
-// Prices are the live ones: packages seeded in `packages` (KES 5–120/month) and
-// the bot plans enforced by /api/pair/plan (KES 100/150/200/250 per 30 days).
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'MZAZI TECH INC — Panels, VPS, WhatsApp Bots & API',
+  title: 'MZAZI TECH INC — Hosting, WhatsApp automation & developer APIs in Nairobi',
   description:
-    'Premium infrastructure from Nairobi: managed Pterodactyl panels, NVMe VPS, WhatsApp automation and a 500-endpoint API marketplace. Innovate. Build. Grow.',
+    'MZAZI TECH INC sells and operates Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API platform. Pay from one KES wallet via M-PESA, card or IntaSend.',
+  alternates: { canonical: 'https://www.mzazi.shop' },
 };
+
+// Read the real shelf on each request. If the database is unreachable we show
+// the static lines without prices rather than pretending a price is current.
+async function loadCatalogue() {
+  const empty = { panels: [], vps: [], endpoints: 0, reachable: false };
+  if (!process.env.DATABASE_URL) return empty;
+  try {
+    const [panels, vps, ep] = await Promise.all([
+      sql`SELECT name, price FROM packages WHERE active = true ORDER BY price ASC LIMIT 3`.catch(() => []),
+      sql`SELECT name, price, ram, disk FROM vps_packages WHERE active IS NOT FALSE ORDER BY price ASC LIMIT 3`.catch(() => []),
+      sql`SELECT COUNT(*)::int AS n FROM endpoints WHERE is_active = true`.catch(() => [{ n: 0 }]),
+    ]);
+    return {
+      panels: panels.map((p) => ({ name: p.name, price: Number(p.price) })),
+      vps: vps.map((v) => ({ name: v.name, price: Number(v.price), ram: v.ram, disk: v.disk })),
+      endpoints: Number(ep?.[0]?.n || 0),
+      reachable: true,
+    };
+  } catch {
+    return empty;
+  }
+}
 
 const SERVICES = [
   {
+    n: '01',
+    name: 'Panel hosting',
     href: '/products',
-    Icon: Icons.Server,
-    title: 'Pterodactyl Panels',
-    text: 'Managed game and app servers on our own nodes, provisioned with credentials in minutes.',
-    meta: 'From KES 50 / month',
+    body: 'Pterodactyl panels for game servers, bots and small applications. You pick a package, we create the server and hand you the panel login.',
+    meta: 'Monthly',
+    metaNote: 'from wallet',
   },
   {
+    n: '02',
+    name: 'VPS servers',
     href: '/vps',
-    Icon: Icons.Cpu,
-    title: 'VPS Hosting',
-    text: 'NVMe-backed KVM instances with full root access, isolated networking and instant resizes.',
-    meta: 'Configure to order',
+    body: 'KVM instances with full root access. Live stock is claimed at the moment of payment, so the credentials you receive are ready to use.',
+    meta: 'Root access',
+    metaNote: 'stock on hand',
   },
   {
-    href: '/api/docs',
-    Icon: Icons.Code,
-    title: 'API Marketplace',
-    text: '525 production endpoints behind one key, one quota and one monthly bill.',
-    meta: 'Free tier available',
-  },
-  {
+    n: '03',
+    name: 'WhatsApp automation',
     href: '/whatsapp-bot',
-    Icon: Icons.Bot,
-    title: 'WhatsApp Bots',
-    text: 'Pair your own number and run automation on always-on infrastructure — no server to babysit.',
-    meta: 'KES 100 / 30 days',
+    body: 'Pair a number with QUARTZ XD or MZAZI XMD from the site, then manage connected devices and plans in one place.',
+    meta: 'KES 100–250',
+    metaNote: 'per 30 days',
   },
   {
-    href: '/products',
-    Icon: Icons.Box,
-    title: 'Digital Products',
-    text: 'Panel setups, bot packs and deployment scripts, delivered same day with documentation.',
-    meta: 'Instant delivery',
+    n: '04',
+    name: 'Developer API',
+    href: '/api',
+    body: 'A registry of ready endpoints behind one key, with a daily quota, call logs and an explorer you can fire requests from in the browser.',
+    meta: 'One key',
+    metaNote: 'free tier available',
+  },
+  {
+    n: '05',
+    name: 'Custom engineering',
+    href: '/services#custom',
+    body: 'Integrations, internal tools and migrations — scoped in writing and built against your existing systems.',
+    meta: 'On request',
+    metaNote: 'talk to us first',
   },
 ];
 
-const PRODUCTS = [
-  { name: 'Panel — Starter', price: 'KES 50', unit: '/ month', note: '2 GB RAM · 10 GB disk' },
-  { name: 'WhatsApp Bot — 5 devices', price: 'KES 100', unit: '/ 30 days', note: 'Unlimited commands' },
-  { name: 'API key', price: 'Free', unit: 'to start', note: '250 calls / day' },
-  { name: 'VPS instance', price: 'Custom', unit: 'specs', note: 'Root · NVMe · Kenya' },
-];
+export default async function HomePage() {
+  const { panels, vps, endpoints } = await loadCatalogue();
+  const cheapestPanel = panels.length ? Math.min(...panels.map((p) => p.price)) : null;
+  const cheapestVps = vps.length ? Math.min(...vps.map((p) => p.price)) : null;
 
-const PLANS = [
-  {
-    name: 'Starter',
-    price: '100',
-    period: 'per 30 days',
-    line: 'For one number and a small team.',
-    features: ['5 devices', 'All 1,269 commands', 'Group management', 'Wallet billing', 'Email support'],
-    cta: 'Start with 5 devices',
-    href: '/signup',
-  },
-  {
-    name: 'Operator',
-    price: '150',
-    period: 'per 30 days',
-    line: 'The usual choice for growing groups.',
-    features: ['10 devices', 'Everything in Starter', 'Priority queue on pairings', 'Usage analytics', 'Priority support'],
-    cta: 'Choose 10 devices',
-    href: '/signup',
-    featured: true,
-  },
-  {
-    name: 'Scale',
-    price: '200',
-    period: 'per 30 days',
-    line: 'Agencies and resellers.',
-    features: ['20 devices', 'Everything in Operator', 'Bulk pairing', 'Invoice billing', 'Named support contact'],
-    cta: 'Talk to us',
-    href: '/contact',
-  },
-];
+  const sheetRows = [
+    {
+      idx: '01',
+      name: 'Panel hosting',
+      note: cheapestPanel !== null ? `${panels[0]?.name || 'Starter'} · Pterodactyl panel included` : 'Game & application servers',
+      price: cheapestPanel !== null ? `from ${fmtKes(cheapestPanel)}/mo` : 'See packages',
+      href: '/products',
+    },
+    {
+      idx: '02',
+      name: 'VPS servers',
+      note: cheapestVps !== null ? `${vps[0]?.name || 'Instance'} · KVM, root access` : 'KVM, root access, credit on payment',
+      price: cheapestVps !== null ? `from ${fmtKes(cheapestVps)}` : 'Check availability',
+      href: '/vps',
+    },
+    {
+      idx: '03',
+      name: 'WhatsApp bots',
+      note: 'QUARTZ XD & MZAZI XMD · 5 to unlimited devices',
+      price: 'KES 100 – 250 /30d',
+      href: '/whatsapp-bot',
+    },
+    {
+      idx: '04',
+      name: 'Developer API',
+      note: endpoints > 0 ? `${endpoints} active endpoints · one key · daily quota` : 'Endpoint registry · one key · daily quota',
+      price: 'Free tier',
+      href: '/api',
+    },
+  ];
 
-export default function Home() {
   return (
-    <AppBackground orbs>
-      {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="hero">
-        <div className="container-site">
-          <div className="hero-shell">
-            <div>
-              <span className="eyebrow anim-fade-up">MZAZI TECH INC · Nairobi → Global</span>
-
-              <h1 className="hero-title anim-fade-up d1">
-                <span className="tag-live">
-                  <span className="tag-live-line">Innovate. Build.</span>
-                  <span className="tag-live-line is-second">Grow.</span>
-                  <span className="tag-live-rule" aria-hidden="true" />
-                </span>
-              </h1>
-
-              <p className="hero-sub anim-fade-up d2">
-                Everything you need to run and grow your digital projects in one place.
-                From managed panels and powerful NVMe VPS to WhatsApp automation and
-                500+ API endpoints, we’ve got the tools to make your work easier.
-                Manage everything with one account, one wallet, and one dashboard.
-              </p>
-
-              <div className="hero-cta anim-fade-up d3">
-                <Link href="/signup" className="btn btn-lg btn-hero btn-hero-primary">
-                  <span>Get started</span>
-                  <Icons.ArrowRight size={15} className="btn-hero-arrow" />
-                </Link>
-                <Link href="/products" className="btn btn-lg btn-hero btn-hero-ghost">
-                  <span>Browse services</span>
-                </Link>
-              </div>
-
-              <dl className="hero-meta anim-fade-up d4">
-                <div><dt>Uptime target</dt><dd>99.9%</dd></div>
-                <div><dt>API endpoints</dt><dd>525</dd></div>
-                <div><dt>Bot commands</dt><dd>1,269</dd></div>
-                <div><dt>Support</dt><dd>24 / 7</dd></div>
-              </dl>
-            </div>
-
-            {/* Product in situ — a control panel, not an illustration. */}
-            <div className="panel-mock anim-fade-up d2" aria-hidden="true">
-              <div className="panel-mock-bar">
-                <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--dim)' }}>
-                  Control panel
-                </span>
-                <span className="tag tag-green" style={{ fontSize: 9.5 }}>
-                  <span className="dot-live" /> Live
-                </span>
-              </div>
-
-              <div className="panel-mock-body">
-                {[
-                  ['WhatsApp bot', '5 of 10 devices', 'Online'],
-                  ['Panel — Standard', 'Frankfurt · 4 GB', 'Active'],
-                  ['API key · production', '2,140 / 25,000 calls', 'Healthy'],
-                  ['Wallet', 'KES 1,250.00', 'Funded'],
-                ].map(([name, note, value]) => (
-                  <div className="pv-row" key={name}>
-                    <span className="dot-live" />
-                    <span>
-                      <span className="pv-name">{name}</span>
-                      <span className="pv-note" style={{ display: 'block' }}>{note}</span>
-                    </span>
-                    <span className="pv-val">{value}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="panel-spark">
-                {[38, 52, 44, 66, 58, 74, 62, 81, 70, 88, 79, 94].map((h, i) => (
-                  <span key={i} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── OWNERSHIP ──────────────────────────────────────────────────────
-          Public on the homepage, not only in the footer. An answer engine that
-          was asked "who owns MZAZI TECH" replied that the owner was not
-          disclosed — because a name in a footer link list is not a statement.
-          This is the statement, and it links to the page that spells it out. */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container-site">
-          <div className="ownership-strip">
-            <div className="ownership-mark" aria-hidden="true">
-              <Icons.User size={18} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div className="ownership-line">
-                MZAZI TECH INC is owned and operated by{' '}
-                <Link href="/company">Dominic Mokua Kerubo</Link>, Founder &amp; Chief Executive Officer.
-              </div>
-              <div className="ownership-meta">
-                Nairobi, Kenya ·{' '}
-                <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
-                {' · '}
-                <a href="mailto:mzazitechinc@gmail.com">mzazitechinc@gmail.com</a>
-                {' · '}
-                <Link href="/company">Company &amp; ownership →</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SERVICES ─────────────────────────────────────────────────────── */}
-      <section className="section" id="services">
-        <div className="container-site">
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, marginBottom: 14 }}>
-            <div>
-              <span className="eyebrow">Services</span>
-              <h2 className="section-title" style={{ margin: '8px 0 0', fontSize: 'var(--text-3xl)' }}>
-                Everything we run
-              </h2>
-            </div>
-            <Link href="/products" className="btn btn-ghost" style={{ flexShrink: 0 }}>
-              All products
-            </Link>
-          </div>
-
-          <div className="svc-grid">
-            {SERVICES.map(({ href, Icon, title, text, meta }) => (
-              <Link href={href} key={title} className="svc-card">
-                <span className="svc-ico"><Icon size={16} /></span>
-                <h3 className="svc-title">{title}</h3>
-                <p className="svc-text">{text}</p>
-                <span className="svc-foot">
-                  <span>{meta}</span>
-                  <span className="go">Open <Icons.ArrowUpRight size={12} /></span>
-                </span>
-              </Link>
-            ))}
-
-            <Link href="/contact" className="svc-card" style={{ justifyContent: 'space-between' }}>
-              <span className="svc-ico" style={{ color: 'var(--brand-bright)' }}><Icons.Layers size={16} /></span>
-              <h3 className="svc-title">Custom engineering</h3>
-              <p className="svc-text">
-                Something that does not fit a template — integrations, internal tools, automation at scale.
-              </p>
-              <span className="svc-foot">
-                <span>Scoped per project</span>
-                <span className="go">Talk to us <Icons.ArrowUpRight size={12} /></span>
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── PRODUCTS ─────────────────────────────────────────────────────── */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container-site">
-          <span className="eyebrow">Buy today</span>
-          <div className="prod-grid" style={{ marginTop: 10 }}>
-            {PRODUCTS.map((p) => (
-              <div className="prod-card" key={p.name}>
-                <span className="prod-name">{p.name}</span>
-                <span className="prod-price">
-                  {p.price} <span>{p.unit}</span>
-                </span>
-                <span style={{ fontSize: 10.5, color: 'var(--dim)' }}>{p.note}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PRICING ──────────────────────────────────────────────────────── */}
-      <section className="section" id="pricing" style={{ paddingTop: 0 }}>
-        <div className="container-site">
-          <span className="eyebrow">Pricing</span>
-          <h2 className="section-title" style={{ margin: '8px 0 4px', fontSize: 'var(--text-3xl)' }}>
-            Pay for infrastructure, not seats
-          </h2>
-          <p style={{ margin: '0 0 16px', fontSize: 12.5, color: 'var(--muted)', maxWidth: '52ch' }}>
-            Billed in Kenyan shillings from your wallet. No setup fee, no lock-in — upgrade, downgrade or stop at renewal.
-          </p>
-
-          <div className="price-grid">
-            {PLANS.map((plan) => (
-              <div className={`price-card ${plan.featured ? 'is-featured' : ''}`} key={plan.name}>
-                {plan.featured && <span className="price-tag">Most popular</span>}
-                <span className="price-name">{plan.name}</span>
-                <p className="price-amount">
-                  <small style={{ fontSize: 11, marginRight: 3 }}>KES</small>
-                  {plan.price}
-                  <small>{plan.period}</small>
-                </p>
-                <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>{plan.line}</p>
-
-                <ul className="price-list">
-                  {plan.features.map((f) => (
-                    <li key={f}><Icons.Check size={12} /> {f}</li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={plan.href}
-                  className={`btn ${plan.featured ? 'btn-primary' : 'btn-ghost'}`}
-                >
-                  {plan.cta}
-                </Link>
-              </div>
-            ))}
-          </div>
-
-          <p style={{ margin: '12px 0 0', fontSize: 11, color: 'var(--dim)' }}>
-            Unlimited devices are available at KES 250 / 30 days. Panel hosting is sold separately, from KES 50 / month.
-          </p>
-        </div>
-      </section>
-
-      {/* ── PROOF ────────────────────────────────────────────────────────── */}
-      <Testimonials />
-
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container-site">
-          <div className="cta-band">
-            <span className="eyebrow" style={{ justifyContent: 'center' }}>Ready when you are</span>
-            <h2 className="section-title" style={{ margin: '10px 0 0', fontSize: 'var(--text-3xl)' }}>
-              Ship your first bot tonight
-            </h2>
-            <p style={{ margin: '8px auto 0', maxWidth: '46ch', fontSize: 12.5, color: 'var(--muted)' }}>
-              Create an account, top up the wallet with M-PESA, pair a number. Most people are live in under five minutes.
+    <>
+      <section className="hp-hero">
+        <div className="corp-wrap hp-hero-grid">
+          <div>
+            <p className="hp-kicker">MZAZI TECH INC · Nairobi, Kenya</p>
+            <h1>
+              Servers, bots and APIs — <em>run properly</em>, from Nairobi.
+            </h1>
+            <p className="hp-lead">
+              MZAZI TECH INC is a founder-led technology company. We sell and operate Pterodactyl
+              panels, VPS servers, WhatsApp automation and a developer API platform — billed in
+              Kenyan shillings from one wallet, provisioned in minutes, supported by the people
+              who built it.
             </p>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 16 }}>
-              <Link href="/signup" className="btn btn-primary btn-lg">
-                Create account <Icons.ArrowRight size={15} />
+            <div className="hp-cta">
+              <Link href="/signup" className="btn btn-primary">
+                Create an account <Icons.ArrowRight size={15} />
               </Link>
-              <Link href="/contact" className="btn btn-ghost btn-lg">Talk to sales</Link>
+              <Link href="/products" className="btn btn-ghost">See products &amp; prices</Link>
+            </div>
+            <p className="hp-hero-foot">
+              <span>M-PESA · Paystack · IntaSend</span>
+              <span>Mon–Fri, 08:00–20:00 EAT</span>
+              <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
+            </p>
+          </div>
+
+          <aside className="hp-sheet" aria-label="Live product catalogue">
+            <div className="hp-sheet-head">
+              <span>Catalogue</span>
+              <span className="hp-sheet-live"><i /> read from the database</span>
+            </div>
+            {sheetRows.map((row) => (
+              <Link key={row.idx} href={row.href} className="hp-sheet-row">
+                <span className="hp-sheet-idx">{row.idx}</span>
+                <span>
+                  <span className="hp-sheet-name">{row.name}</span>
+                  <span className="hp-sheet-note">{row.note}</span>
+                </span>
+                <span className="hp-sheet-price">{row.price}</span>
+              </Link>
+            ))}
+            <div className="hp-sheet-foot">
+              Minimum prices are queried from the live catalogue each time this page loads.
+              Current stock and full specs are on the product pages.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section className="hp-strip" aria-label="How MZAZI TECH works">
+        <div className="corp-wrap">
+          <div className="hp-strip-grid">
+            <div className="hp-strip-item">
+              <h3>One KES wallet</h3>
+              <p>Top up with M-PESA, a card via Paystack or IntaSend. Every service is paid from the same balance.</p>
+            </div>
+            <div className="hp-strip-item">
+              <h3>Provisioned, not promised</h3>
+              <p>Panels and VPS servers are created through the provider API, then appear in your dashboard with credentials.</p>
+            </div>
+            <div className="hp-strip-item">
+              <h3>Pairing handled in the queue</h3>
+              <p>Request a WhatsApp pairing code on the site; the running bot picks the job up and reports back.</p>
+            </div>
+            <div className="hp-strip-item">
+              <h3>A name behind the company</h3>
+              <p>MZAZI TECH INC is owned and run by Dominic Mokua Kerubo — you can reach him directly.</p>
             </div>
           </div>
         </div>
       </section>
-    </AppBackground>
+
+      <section className="hp-section">
+        <div className="corp-wrap">
+          <div className="hp-sec-head">
+            <div>
+              <span className="hp-sec-idx">01 / WHAT WE SELL</span>
+              <h2>Five lines of business. No mystery packages.</h2>
+            </div>
+            <p>
+              Everything below is live today and managed from a single account. If a price is
+              listed, it is the price charged at checkout — not a placeholder.
+            </p>
+          </div>
+
+          <div className="hp-services">
+            {SERVICES.map((s) => (
+              <Link key={s.n} href={s.href} className="hp-service-row">
+                <span className="hp-service-num">{s.n}</span>
+                <span className="hp-service-name">{s.name}</span>
+                <p>{s.body}</p>
+                <span className="hp-service-meta">
+                  {s.meta}
+                  <span>{s.metaNote}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="hp-section is-band">
+        <div className="corp-wrap">
+          <div className="hp-split">
+            <div className="hp-prose">
+              <span className="hp-sec-idx">02 / HOW THE PIECES FIT</span>
+              <h2 style={{ margin: '0 0 18px', fontSize: 'clamp(1.55rem, 3vw, 2.1rem)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.12 }}>
+                From sign-up to a running server in four steps.
+              </h2>
+              <p>
+                There is no sales call in the middle of a hosting purchase. Create an account,
+                put money in the wallet, pick what you need and the platform provisions it.
+              </p>
+              <ol className="hp-steps">
+                <li>
+                  <span className="n">01</span>
+                  <span><b>Create your account.</b> A wallet and a referral code are opened at the same time.</span>
+                </li>
+                <li>
+                  <span className="n">02</span>
+                  <span><b>Top up in KES.</b> M-PESA STK push, Paystack checkout or an IntaSend invoice — each credit is verified server-side.</span>
+                </li>
+                <li>
+                  <span className="n">03</span>
+                  <span><b>Choose a service.</b> Panel, VPS, bot plan or API key. The charge is taken from the wallet, with a record in your statement.</span>
+                </li>
+                <li>
+                  <span className="n">04</span>
+                  <span><b>Manage it yourself.</b> Credentials, renewals, devices, keys and usage live in the dashboard.</span>
+                </li>
+              </ol>
+              <p style={{ marginTop: 18 }}>
+                Questions about a specific invoice or migration? <Link href="/contact">Talk to us</Link>.
+              </p>
+            </div>
+
+            <div className="hp-term" aria-label="Example API calls">
+              <div className="hp-term-head">
+                <span>how a customer buys</span>
+                <span>https</span>
+              </div>
+              <pre>{`# 1. fund the wallet — M-PESA STK push
+POST /api/wallet/deposit/mpesa
+{ "amount": 500 }
+
+# 2. take a panel from the catalogue
+POST /api/panel/create
+{ "packageId": 2, "username": "..." }
+
+# 3. call any endpoint in the registry
+GET  https://www.mzazi.shop/api/<endpoint>
+     ?apikey=mz_live_••••
+
+# every step is checked again on the server:
+# price, balance, ownership, payment status.`}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="hp-section">
+        <div className="corp-wrap">
+          <div className="hp-owner">
+            <div>
+              <div className="hp-owner-label">Who runs the company</div>
+              <p>
+                <strong>Dominic Mokua Kerubo</strong> is the founder, owner and CEO of MZAZI TECH INC.
+                The company started in 2024 from a simple frustration: WhatsApp automation and
+                hosting in Kenya were either priced for corporates or too fragile to rely on.
+                MZAZI TECH sells those services directly, publishes its prices, and answers on
+                the number at the top of this page.
+              </p>
+              <div className="hp-owner-links">
+                <Link href="/about">Read the full story</Link>
+                <Link href="/company">Company facts &amp; ownership</Link>
+                <Link href="/contact">Contact Dominic</Link>
+              </div>
+            </div>
+            <div className="hp-owner-mark">
+              <img
+                src="/images/dominic-mokua-360.webp"
+                alt="Dominic Mokua Kerubo, Founder and CEO of MZAZI TECH INC"
+                width="84"
+                height="84"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="hp-close">
+        <div className="corp-wrap hp-close-inner">
+          <div>
+            <h2>Need something that isn&apos;t on the shelf?</h2>
+            <p>
+              We build integrations, automations and internal tools around existing systems.
+              Tell us what you are trying to run and we will tell you plainly whether we are
+              the right people for it.
+            </p>
+          </div>
+          <div className="hp-close-actions">
+            <Link href="/contact" className="btn btn-primary">Talk to us</Link>
+            <Link href="/services" className="btn btn-ghost">See our services</Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

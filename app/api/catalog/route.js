@@ -142,7 +142,7 @@ export async function GET() {
         category: 'bot',
         name: `WhatsApp bot · ${plan.name}`,
         description: plan.maxDevices >= 999
-          ? 'Unlimited devices on one number, all 1,269 commands, priority pairing.'
+          ? 'Unlimited devices on one number, the full command set, priority pairing.'
           : `${plan.name} on one WhatsApp number with the full command set and group tools.`,
         price: plan.priceKsh,
         discount_percent: 0,

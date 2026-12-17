@@ -123,7 +123,7 @@ export default async function ServicesPage() {
         action={<Link href="/dashboard/api" className="dash-mini-link">Open API <Icons.ArrowUpRight size={12} /></Link>}
       >
         {keys.length === 0 ? (
-          <Empty Icon={Icons.Code} title="No API key" body="Create a key to call any of the 525 marketplace endpoints." href="/dashboard/api" label="Create a key" />
+          <Empty Icon={Icons.Code} title="No API key" body="Create a key to call any endpoint in the marketplace." href="/dashboard/api" label="Create a key" />
         ) : keys.map((k) => (
           <Line
             key={k.id}

@@ -4,6 +4,7 @@ import { getViewer } from '@/lib/dashboard/session';
 import { getApiKeys, getApiUsage, shortDate } from '@/lib/dashboard/data';
 import { PageHead, Panel, Kpi, Line, Status, Empty } from '@/components/dashboard/Parts';
 import ApiKeys from '@/components/dashboard/ApiKeys';
+import sql from '@/lib/database';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'API management' };
@@ -19,7 +20,13 @@ export default async function ApiPage() {
   const viewer = await getViewer();
   if (!viewer) return null;
 
-  const [keys, usage] = await Promise.all([getApiKeys(viewer.id), getApiUsage(viewer.id)]);
+  const [keys, usage, epCount] = await Promise.all([
+    getApiKeys(viewer.id),
+    getApiUsage(viewer.id),
+    process.env.DATABASE_URL
+      ? sql`SELECT COUNT(*)::int AS n FROM endpoints WHERE is_active = true`.then((r) => Number(r?.[0]?.n || 0)).catch(() => null)
+      : Promise.resolve(null),
+  ]);
   const active = keys.filter((k) => String(k.status).toLowerCase() === 'active').length;
   const rate = usage.total > 0 ? Math.round((usage.success / usage.total) * 100) : 100;
 
@@ -28,7 +35,7 @@ export default async function ApiPage() {
       <PageHead
         eyebrow="Developers"
         title="API management"
-        sub="525 endpoints behind one key. Keys are hashed — we can show the prefix, never the secret."
+        sub="One key for the endpoint catalogue. Keys are hashed — we can show the prefix, never the secret."
         actions={<Link href="/api/docs" className="btn btn-ghost"><Icons.ExternalLink size={14} /> Documentation</Link>}
       />
 
@@ -36,7 +43,7 @@ export default async function ApiPage() {
         <Kpi label="Calls today" value={usage.today} note="resets at midnight EAT" Icon={Icons.Activity} />
         <Kpi label="Lifetime calls" value={usage.total.toLocaleString()} note={usage.total > 0 ? `${rate}% success` : 'no calls yet'} Icon={Icons.Code} />
         <Kpi label="Active keys" value={active} note={`${keys.length} total`} Icon={Icons.Key} href="/dashboard/api" />
-        <Kpi label="Endpoints" value="525" note="marketplace catalogue" Icon={Icons.Globe} href="/api/docs" />
+        <Kpi label="Endpoints" value={epCount === null ? "—" : epCount.toLocaleString()} note="active in the catalogue" Icon={Icons.Globe} href="/api/docs" />
       </div>
 
       <Panel title="API keys" sub="Create, rotate and revoke access">

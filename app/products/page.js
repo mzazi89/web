@@ -395,9 +395,10 @@ export default function ProductsPage() {
 
   return (
     <div className="container-site mkt">
-      <header className="mkt-head">
-        <div className="mkt-brand">
-          <span className="mkt-wordmark">MZAZI<b>TECH</b><i>INC</i></span>
+      <div className="mkt-title-row">
+        <div>
+          <h1 className="mkt-title">The catalogue</h1>
+          <p className="mkt-sub">Panels, VPS, WhatsApp bots and the API — sold from one account.</p>
         </div>
         <div className="mkt-head-actions">
           <button type="button" className={`mkt-icon-btn ${searchOpen ? 'is-on' : ''}`} onClick={() => setSearchOpen((v) => !v)} aria-label="Search" aria-expanded={searchOpen}>
@@ -407,19 +408,12 @@ export default function ProductsPage() {
             <Icons.Cart size={16} />
             {count > 0 && <span className="mkt-cart-count">{count}</span>}
           </button>
+          {user ? (
+            <span className="mkt-wallet"><Icons.Wallet size={12} /> {fmtKes(balance)}</span>
+          ) : (
+            <Link href={authHref('/products')} className="btn btn-ghost btn-sm">Sign in</Link>
+          )}
         </div>
-      </header>
-
-      <div className="mkt-title-row">
-        <div>
-          <h1 className="mkt-title">The catalogue</h1>
-          <p className="mkt-sub">Panels, VPS, WhatsApp bots and the API — sold from one account.</p>
-        </div>
-        {user ? (
-          <span className="mkt-wallet"><Icons.Wallet size={12} /> {fmtKes(balance)}</span>
-        ) : (
-          <Link href={authHref('/products')} className="btn btn-ghost btn-sm">Sign in</Link>
-        )}
       </div>
 
       {searchOpen && (
@@ -552,7 +546,7 @@ export default function ProductsPage() {
                     'Wallet billing — no card stored',
                   ] : detail.kind === 'bot' ? [
                     'Your own WhatsApp number, paired in minutes',
-                    'All 1,269 commands and group tools',
+                    'Full command set and group tools',
                     'Runs on our infrastructure, not your phone',
                     'Unlink any device from the dashboard',
                     'Wallet billing — no card stored',

@@ -15,26 +15,21 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 export const THEME_KEY = 'mzazi-theme';
 
 /** Runs before paint, in <head>. Kept dependency-free and tiny on purpose. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_KEY}';var s=localStorage.getItem(k)||'system';var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s==='system')?'dark':s;var r=document.documentElement;if(s!=='system'){r.setAttribute('data-theme',s);}r.style.colorScheme=t;}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_KEY}';var s=localStorage.getItem(k)||'dark';if(s==='system')s='dark';var r=document.documentElement;r.setAttribute('data-theme',s==='light'?'light':'dark');r.style.colorScheme=s==='light'?'light':'dark';}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 const ThemeContext = createContext({ theme: 'system', resolved: 'light', setTheme: () => {} });
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState('system');
-  const [resolved, setResolved] = useState('light');
+  const [theme, setThemeState] = useState('dark');
+  const [resolved, setResolved] = useState('dark');
 
-  const resolve = useCallback(
-    (value) => (value === 'system'
-      ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : value),
-    []
-  );
+  // The site is dark-first: 'system' resolves to dark as well.
+  const resolve = useCallback((value) => (value === 'light' ? 'light' : 'dark'), []);
 
   /** Push the theme to the DOM and the browser chrome. */
   const apply = useCallback((value) => {
     const root = document.documentElement;
-    if (value === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', value);
+    root.setAttribute('data-theme', value === 'light' ? 'light' : 'dark');
 
     const next = resolve(value);
     root.style.colorScheme = next;
@@ -48,14 +43,14 @@ export function ThemeProvider({ children }) {
       meta.setAttribute('data-dynamic', 'true');
       document.head.appendChild(meta);
     }
-    meta.setAttribute('content', next === 'dark' ? '#04060D' : '#F8FAFD');
+    meta.setAttribute('content', next === 'dark' ? '#08090B' : '#F4F5F7');
     return next;
   }, [resolve]);
 
   // Adopt whatever the boot script already stored.
   useEffect(() => {
-    let stored = 'system';
-    try { stored = localStorage.getItem(THEME_KEY) || 'system'; } catch {}
+    let stored = 'dark';
+    try { stored = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
     setThemeState(stored);
     setResolved(apply(stored));
   }, [apply]);

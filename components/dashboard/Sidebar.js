@@ -33,6 +33,18 @@ export default function Sidebar({ user, plan, unread = 0 }) {
   const initials = (user?.firstname?.[0] || 'M').toUpperCase() + (user?.lastname?.[0] || '').toUpperCase();
 
   return (
+    <>
+    <nav className="dash-tabs" aria-label="Dashboard sections">
+      {NAV.map(({ href, label, Icon }) => {
+        const active = isActive(pathname, href);
+        return (
+          <Link key={href} href={href} className={`dash-tab${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined}>
+            <Icon size={14} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
     <aside className="dash-side">
       <div className="dash-id">
         {user?.avatar ? (
@@ -64,5 +76,6 @@ export default function Sidebar({ user, plan, unread = 0 }) {
         <Link href="/" className="dash-nav-item"><Icons.ArrowLeft size={15} /><span>Back to site</span></Link>
       </div>
     </aside>
+    </>
   );
 }

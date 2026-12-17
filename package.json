@@ -6,7 +6,7 @@
   "homepage": "https://mzazi.shop",
   "author": "Mzazi Tech Inc <mzazitechinc@gmail.com>",
   "engines": {
-    "node": ">=18.17.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",

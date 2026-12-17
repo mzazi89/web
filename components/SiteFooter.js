@@ -1,17 +1,10 @@
 import Link from 'next/link';
 
-// MZAZI TECH — site-wide footer.
+// MZAZI TECH — site footer (corporate).
 //
-// This exists for one reason: ownership and contact details have to be PUBLIC
-// and crawlable. A founder card on /about is easy to miss; the footer is on
-// every page, it is plain HTML (no JavaScript needed), and the same facts are
-// mirrored in the Organization JSON-LD in app/layout.js, which is what a search
-// engine actually reads.
-//
-// The number is written twice on purpose — once as display text, once inside
-// the wa.me href — because a human copies the first and a phone dials the
-// second. Both are the same digits in international form, which is the only
-// form that works from outside Kenya.
+// Ownership and contacts are published plain-HTML here and mirrored in the
+// Organization JSON-LD in app/layout.js, so people and crawlers read the same
+// facts.
 
 export const CONTACT = {
   owner: 'Dominic Mokua Kerubo',
@@ -21,61 +14,101 @@ export const CONTACT = {
   email: 'mzazitechinc@gmail.com',
 };
 
+const COLUMNS = [
+  {
+    title: 'Products',
+    links: [
+      { href: '/products', label: 'Panel hosting' },
+      { href: '/vps', label: 'VPS servers' },
+      { href: '/whatsapp-bot', label: 'WhatsApp bots' },
+      { href: '/subscription', label: 'Bot plans' },
+      { href: '/data', label: 'Data bundles' },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { href: '/api', label: 'API platform' },
+      { href: '/api/docs', label: 'API reference' },
+      { href: '/api/explorer', label: 'API explorer' },
+      { href: '/api/status', label: 'API status' },
+      { href: '/dashboard/api', label: 'API keys' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { href: '/about', label: 'About' },
+      { href: '/services', label: 'Services' },
+      { href: '/company', label: 'Company & ownership' },
+      { href: '/testimonials', label: 'Customer reviews' },
+      { href: '/contact', label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Support',
+    links: [
+      { href: '/help', label: 'Help centre' },
+      { href: '/community', label: 'Community' },
+      { href: '/download', label: 'Android app' },
+      { href: '/terms', label: 'Terms of service' },
+      { href: '/privacy', label: 'Privacy policy' },
+    ],
+  },
+];
+
 export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="site-footer no-print" aria-label="Site information">
-      <div className="container-site">
-        <div className="site-footer-grid">
-          <div>
-            <div className="site-footer-brand">MZAZI TECH <span>INC</span></div>
-            <p className="site-footer-owner">
-              MZAZI TECH INC is owned and operated by{' '}
-              <strong>{CONTACT.owner}</strong>, {CONTACT.role}.
+    <footer className="corp-footer no-print" aria-label="Site information">
+      <div className="corp-wrap">
+        <div className="corp-footer-top">
+          <div className="corp-footer-brandcol">
+            <div className="corp-footer-brand">MZAZI TECH <span>INC</span></div>
+            <p className="corp-footer-blurb">
+              Kenyan technology company building and running hosting, WhatsApp automation,
+              developer APIs and payments infrastructure. Owned and operated by
+              {' '}<strong>{CONTACT.owner}</strong>, {CONTACT.role}.
             </p>
-            <p className="site-footer-note">
-              Based in Nairobi, Kenya. Every product on this site is built and operated
-              by him.
-            </p>
+            <dl className="corp-footer-contact">
+              <div>
+                <dt>Email</dt>
+                <dd><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></dd>
+              </div>
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>
+                  <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer">
+                    {CONTACT.whatsappDisplay}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Office hours</dt>
+                <dd>Mon–Fri, 08:00–20:00 EAT · Nairobi</dd>
+              </div>
+            </dl>
           </div>
 
-          <div>
-            <div className="site-footer-head">Talk to the CEO</div>
-            <ul className="site-footer-links">
-              <li>
-                <a
-                  href={`https://wa.me/${CONTACT.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Message ${CONTACT.owner} on WhatsApp at ${CONTACT.whatsappDisplay}`}
-                >
-                  WhatsApp <span className="site-footer-mono">{CONTACT.whatsappDisplay}</span>
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}>
-                  Email <span className="site-footer-mono">{CONTACT.email}</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <div className="site-footer-head">Company</div>
-            <ul className="site-footer-links">
-              <li><Link href="/company">Company &amp; ownership</Link></li>
-              <li><Link href="/about">About &amp; founder</Link></li>
-              <li><Link href="/contact">Contact &amp; support</Link></li>
-              <li><Link href="/terms">Terms</Link></li>
-              <li><Link href="/privacy">Privacy</Link></li>
-            </ul>
+          <div className="corp-footer-cols">
+            {COLUMNS.map((col) => (
+              <div key={col.title}>
+                <div className="corp-footer-head">{col.title}</div>
+                <ul className="corp-footer-links">
+                  {col.links.map((l) => (
+                    <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="site-footer-base">
+        <div className="corp-footer-base">
           <span>© {year} MZAZI TECH INC. All rights reserved.</span>
-          <span className="site-footer-mono">Founder &amp; CEO: Dominic Mokua Kerubo</span>
+          <span className="corp-footer-mono">Nairobi, Kenya · 1°17′S 36°49′E</span>
+          <span className="corp-footer-mono">Founder &amp; CEO: {CONTACT.owner}</span>
         </div>
       </div>
     </footer>
