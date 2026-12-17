@@ -1,6 +1,6 @@
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
-import ChatWidget from '../components/ChatWidget';
+import TawkTo from '../components/TawkTo';
 import PwaProvider from '../components/PwaProvider';
 import AdSenseScript from '../components/AdSenseScript';
 import SiteFooter from '../components/SiteFooter';
@@ -162,7 +162,7 @@ export default function RootLayout({ children }) {
               </main>
               <SiteFooter />
               <BottomNav />
-              <ChatWidget />
+              <TawkTo />
             </PwaProvider>
           </ToastProvider>
         </ThemeProvider>
