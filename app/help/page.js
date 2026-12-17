@@ -139,7 +139,7 @@ export default function HelpPage() {
         <Card className="anim-fade-up d1" style={{ marginBottom: 16 }}>
           <CardHeader
             title="Still stuck? Send us a message"
-            description="Tell us what happened and we’ll reply within about 2 hours."
+            description="Tell us what happened and we’ll reply within about 2 hours during opening hours (Mon–Fri 8:00–17:30, Sat 8:00–13:00 EAT)."
             icon={<Icons.Send size={18} />}
           />
 

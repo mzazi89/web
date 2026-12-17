@@ -18,12 +18,12 @@ import { AppBackground, Card, Badge, Icons } from '@/components/ui';
 export const metadata = {
   title: 'Who owns MZAZI TECH? — Company & Ownership',
   description:
-    'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & Chief Executive Officer, based in Nairobi, Kenya. Public contact: WhatsApp +254 741 388 986, mzazitechinc@gmail.com.',
+    'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & Chief Executive Officer, based in Nairobi, Kenya. Public contact: WhatsApp +254 743 177 847, mzazitechinc@gmail.com.',
   alternates: { canonical: 'https://www.mzazi.shop/company' },
   openGraph: {
     title: 'Who owns MZAZI TECH? — Company & Ownership',
     description:
-      'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & CEO. WhatsApp +254 741 388 986 · mzazitechinc@gmail.com',
+      'MZAZI TECH INC is owned and operated by Dominic Mokua Kerubo, Founder & CEO. WhatsApp +254 743 177 847 · mzazitechinc@gmail.com',
     url: 'https://www.mzazi.shop/company',
     type: 'website',
   },
@@ -32,8 +32,8 @@ export const metadata = {
 const FOUNDER = {
   name: 'Dominic Mokua Kerubo',
   role: 'Founder & Chief Executive Officer',
-  whatsapp: '254741388986',
-  whatsappDisplay: '+254 741 388 986',
+  whatsapp: '254743177847',
+  whatsappDisplay: '+254 743 177 847',
   email: 'mzazitechinc@gmail.com',
 };
 
@@ -44,7 +44,7 @@ const FACTS = [
   ['Founder & CEO', 'Dominic Mokua Kerubo'],
   ['Based in', 'Nairobi, Kenya'],
   ['What we run', 'Pterodactyl panels, VPS hosting, WhatsApp bots, API marketplace'],
-  ['Public contact', '+254 741 388 986 · mzazitechinc@gmail.com'],
+  ['Public contact', '+254 743 177 847 · mzazitechinc@gmail.com'],
 ];
 
 const FAQ = [
@@ -58,7 +58,7 @@ const FAQ = [
   },
   {
     q: 'What is the phone number for MZAZI TECH?',
-    a: 'The public WhatsApp number is +254 741 388 986. It reaches Dominic Mokua Kerubo directly.',
+    a: 'The public WhatsApp number is +254 743 177 847. It reaches Dominic Mokua Kerubo directly.',
   },
   {
     q: 'What is the email address for MZAZI TECH?',
@@ -90,16 +90,16 @@ export default function CompanyPage() {
         alternateName: 'MZAZI TECH',
         url: 'https://www.mzazi.shop',
         email: FOUNDER.email,
-        telephone: '+254741388986',
+        telephone: '+254743177847',
         founder: { '@id': 'https://www.mzazi.shop/#dominic-mokua-kerubo' },
         owner: { '@id': 'https://www.mzazi.shop/#dominic-mokua-kerubo' },
         address: { '@type': 'PostalAddress', addressLocality: 'Nairobi', addressCountry: 'KE' },
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer support',
-          telephone: '+254741388986',
+          telephone: '+254743177847',
           email: FOUNDER.email,
-          url: 'https://wa.me/254741388986',
+          url: 'https://wa.me/254743177847',
           areaServed: 'KE',
           availableLanguage: ['en', 'sw'],
         },
@@ -112,7 +112,7 @@ export default function CompanyPage() {
         additionalName: 'Mokua',
         familyName: 'Kerubo',
         jobTitle: FOUNDER.role,
-        telephone: '+254741388986',
+        telephone: '+254743177847',
         email: FOUNDER.email,
         image: 'https://www.mzazi.shop/images/dominic-mokua.webp',
         url: 'https://www.mzazi.shop/company',

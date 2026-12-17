@@ -139,8 +139,8 @@ export default async function HomePage() {
               <span className="hp-hero-pay">
                 <PaymentMarquee label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash" />
               </span>
-              <span>Mon–Fri, 08:00–20:00 EAT</span>
-              <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
+              <span>Mon–Fri, 08:00–17:30 · Sat, 08:00–13:00 EAT</span>
+              <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">WhatsApp +254 743 177 847</a>
             </p>
           </div>
 

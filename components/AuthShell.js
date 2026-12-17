@@ -55,7 +55,7 @@ export default function AuthShell({
           </figure>
           <div className="auth-aside-foot">
             <span>Need a hand?</span>
-            <a href="https://wa.me/254741388986" target="_blank" rel="noopener noreferrer">WhatsApp +254 741 388 986</a>
+            <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">WhatsApp +254 743 177 847</a>
             <a href="mailto:mzazitechinc@gmail.com">mzazitechinc@gmail.com</a>
           </div>
         </aside>

@@ -15,7 +15,7 @@ const channels = [
     icon: <Icons.WhatsApp size={24} />,
     color: '#25D366', title: 'WhatsApp',
     desc: 'The fastest route to Dominic Mokua Kerubo, founder and CEO. Support, partnerships, pricing.',
-    action: '+254 741 388 986', href: 'https://wa.me/254741388986',
+    action: '+254 743 177 847', href: 'https://wa.me/254743177847',
   },
   {
     icon: <Icons.Mail size={24} />,
@@ -187,12 +187,12 @@ export default function ContactPage() {
       <section className="relative overflow-hidden" style={{ paddingTop: 24, paddingBottom: 24 }}>
         <div className="container-site relative anim-fade-up">
           <div className="max-w-3xl">
-            <Badge tone="brand" icon={<Icons.Zap size={12} />} style={{ marginBottom: 16 }}>24/7 Global Support</Badge>
+            <Badge tone="brand" icon={<Icons.Clock size={12} />} style={{ marginBottom: 16 }}>Nairobi, Kenya · EAT</Badge>
             <h1 className="headline" style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)', fontWeight: 900, lineHeight: 1.1 }}>
               Talk to a <span className="gradient-text">Human</span>.
             </h1>
             <p className="lede mt-4 max-w-xl" style={{ fontSize: '1rem', color: 'var(--muted)' }}>
-              Got a question? We reply within two hours, around the clock. Send a message below, message the CEO on WhatsApp, or email us directly.
+              Got a question? We reply within two hours during opening hours — Monday to Friday, 8:00 am to 5:30 pm, and Saturday, 8:00 am to 1:00 pm (EAT). Send a message below, message the CEO on WhatsApp, or email us directly.
             </p>
           </div>
 

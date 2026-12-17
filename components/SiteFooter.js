@@ -9,8 +9,8 @@ import Link from 'next/link';
 export const CONTACT = {
   owner: 'Dominic Mokua Kerubo',
   role: 'Founder & Chief Executive Officer',
-  whatsapp: '254741388986',
-  whatsappDisplay: '+254 741 388 986',
+  whatsapp: '254743177847',
+  whatsappDisplay: '+254 743 177 847',
   email: 'mzazitechinc@gmail.com',
 };
 
@@ -87,7 +87,7 @@ export default function SiteFooter() {
               </div>
               <div>
                 <dt>Office hours</dt>
-                <dd>Mon–Fri, 08:00–20:00 EAT · Nairobi</dd>
+                <dd>Mon–Fri, 08:00–17:30 · Sat, 08:00–13:00 EAT</dd>
               </div>
             </dl>
           </div>
