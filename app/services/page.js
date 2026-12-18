@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Services',
   description:
-    'What MZAZI TECH INC does: managed Pterodactyl panels, VPS hosting, WhatsApp bot automation, developer APIs and custom engineering. Prices and scope in plain language.',
+    'What MZAZI TECH INC does: website design and development from KES 20,000, managed Pterodactyl panels, VPS hosting, WhatsApp bot automation, developer APIs and custom engineering.',
   alternates: { canonical: 'https://www.mzazi.shop/services' },
 };
 
@@ -45,8 +45,8 @@ export default async function ServicesPage() {
             <span className="eyebrow">Services</span>
             <h1>What we run, and how we charge for it.</h1>
             <p>
-              MZAZI TECH INC keeps its service list short. Each line below is something we operate
-              ourselves, with a fixed price or a written quote before any work starts.
+              MZAZI TECH INC keeps its service list short. Each line below is something we build
+              or operate ourselves, with a fixed price or a written quote before any work starts.
             </p>
           </div>
           <figure className="sp-head-shot">
@@ -69,8 +69,35 @@ export default async function ServicesPage() {
       <div className="corp-wrap">
         <div className="sp-list">
 
-          <article className="sp-item" id="panel-hosting">
+          <article className="sp-item" id="websites">
             <div className="sp-num">01</div>
+            <div>
+              <h2>Website design and development</h2>
+              <p className="sp-sub">Custom websites, online shops and web apps for Kenyan businesses.</p>
+            </div>
+            <div>
+              <p>
+                We plan, design and build the site from scratch: a straightforward company site,
+                a shop that takes M-PESA and card payments, or a web app with logins and
+                dashboards. You see a private link while it is being built, and you own the
+                domain, the code and the accounts when it launches.
+              </p>
+              <ul className="sp-includes">
+                <li>Designed for a phone on mobile data first, then desktop</li>
+                <li>Contact forms, WhatsApp buttons and Google-ready structure</li>
+                <li>Shops with M-PESA, Airtel Money and card checkout</li>
+                <li>Free maintenance for the first 24 months after launch</li>
+              </ul>
+              <div className="sp-item-foot">
+                <span className="sp-price">From KES 20,000 · final quote depends on the scale</span>
+                <Link href="/websites" className="btn btn-primary btn-sm">See websites &amp; pricing <Icons.ArrowRight size={14} /></Link>
+                <Link href="/websites#faq" className="btn btn-ghost btn-sm">Common questions</Link>
+              </div>
+            </div>
+          </article>
+
+          <article className="sp-item" id="panel-hosting">
+            <div className="sp-num">02</div>
             <div>
               <h2>Managed panel hosting</h2>
               <p className="sp-sub">Pterodactyl panels for game servers, bots and small apps.</p>
@@ -99,7 +126,7 @@ export default async function ServicesPage() {
           </article>
 
           <article className="sp-item" id="vps">
-            <div className="sp-num">02</div>
+            <div className="sp-num">03</div>
             <div>
               <h2>VPS hosting</h2>
               <p className="sp-sub">KVM instances with root access and cleared stock.</p>
@@ -128,7 +155,7 @@ export default async function ServicesPage() {
           </article>
 
           <article className="sp-item" id="whatsapp">
-            <div className="sp-num">03</div>
+            <div className="sp-num">04</div>
             <div>
               <h2>WhatsApp automation</h2>
               <p className="sp-sub">QUARTZ XD and MZAZI XMD bots, paired from the site.</p>
@@ -156,7 +183,7 @@ export default async function ServicesPage() {
           </article>
 
           <article className="sp-item" id="api">
-            <div className="sp-num">04</div>
+            <div className="sp-num">05</div>
             <div>
               <h2>Developer API platform</h2>
               <p className="sp-sub">One key for a catalogue of ready endpoints.</p>
@@ -184,7 +211,7 @@ export default async function ServicesPage() {
           </article>
 
           <article className="sp-item" id="custom">
-            <div className="sp-num">05</div>
+            <div className="sp-num">06</div>
             <div>
               <h2>Custom engineering</h2>
               <p className="sp-sub">Integrations, internal tools and migrations, scoped in writing.</p>

@@ -88,9 +88,11 @@ export default function AboutPage() {
               company: MZAZI TECH INC.
             </p>
             <p>
-              Today the company sells five things: panel hosting, VPS servers, WhatsApp
-              automation, a developer API platform and custom engineering. We publish our
-              prices, keep existing integrations working and answer messages ourselves.
+              Today the company sells six things: website design and development, panel
+              hosting, VPS servers, WhatsApp automation, a developer API platform and custom
+              engineering. Websites start at KES 20,000 with two years of maintenance included.
+              We publish our prices, keep existing integrations working and answer messages
+              ourselves.
             </p>
 
             <h2 style={{ marginTop: 34 }}>Company facts</h2>

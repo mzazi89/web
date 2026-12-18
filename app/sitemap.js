@@ -6,6 +6,7 @@ export default function sitemap() {
   const routes = [
     ['', 1.0, 'weekly'],
     ['/services', 0.9, 'monthly'],
+    ['/websites', 0.95, 'monthly'],
     ['/products', 0.9, 'weekly'],
     ['/vps', 0.9, 'weekly'],
     ['/whatsapp-bot', 0.8, 'monthly'],

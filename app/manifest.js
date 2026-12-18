@@ -3,7 +3,7 @@ export default function manifest() {
   return {
     name: 'MZAZI TECH — Panels, Bots & API',
     short_name: 'MZAZI',
-    description: 'Pterodactyl panel hosting, WhatsApp automation, wallet and the MZAZI API platform — one account for everything.',
+    description: 'Websites, Pterodactyl panel hosting, WhatsApp automation, wallet and the MZAZI API platform — one account for everything.',
     id: 'mzazi-tech',
     start_url: '/',
     scope: '/',

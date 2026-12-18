@@ -7,9 +7,9 @@ import sql from '@/lib/database';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'MZAZI TECH INC — Hosting, WhatsApp bots & developer APIs in Nairobi',
+  title: 'MZAZI TECH INC — Websites, hosting, WhatsApp bots & developer APIs in Nairobi',
   description:
-    'MZAZI TECH INC sells and runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. Pay in KES from one wallet with M-PESA, card or IntaSend.',
+    'MZAZI TECH INC designs websites from KES 20,000 and runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. Pay in KES from one wallet with M-PESA, card or IntaSend.',
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
@@ -38,6 +38,14 @@ async function loadCatalogue() {
 const SERVICES = [
   {
     n: '01',
+    name: 'Website design & build',
+    href: '/websites',
+    body: 'A site that shows your work and loads fast on a phone, built to order. From KES 20,000, with two years of maintenance included.',
+    meta: 'From KES 20,000',
+    metaNote: 'free 2-year care',
+  },
+  {
+    n: '02',
     name: 'Panel hosting',
     href: '/products',
     body: 'Game servers, bots and small apps on Pterodactyl panels. Pick a package, we build the server, and the panel login is yours.',
@@ -45,7 +53,7 @@ const SERVICES = [
     metaNote: 'from wallet',
   },
   {
-    n: '02',
+    n: '03',
     name: 'VPS servers',
     href: '/vps',
     body: 'A KVM server of your own with root access. Whatever is listed is free right now, and you get the password the moment payment clears.',
@@ -53,7 +61,7 @@ const SERVICES = [
     metaNote: 'stock on hand',
   },
   {
-    n: '03',
+    n: '04',
     name: 'WhatsApp bots',
     href: '/whatsapp-bot',
     body: 'Pair your number with QUARTZ XD or MZAZI XMD from the site, then look after your devices and plans in one place.',
@@ -61,7 +69,7 @@ const SERVICES = [
     metaNote: 'per 30 days',
   },
   {
-    n: '04',
+    n: '05',
     name: 'Developer API',
     href: '/api',
     body: 'Ready-made endpoints behind one key. There is a daily limit, a log of every call, and a page where you can test requests in your browser.',
@@ -69,7 +77,7 @@ const SERVICES = [
     metaNote: 'free tier available',
   },
   {
-    n: '05',
+    n: '06',
     name: 'Custom work',
     href: '/services#custom',
     body: 'Integrations, internal tools and moving over from another host. We write down what we will do before we start.',
@@ -112,6 +120,13 @@ export default async function HomePage() {
       price: 'Free tier',
       href: '/api',
     },
+    {
+      idx: '05',
+      name: 'Website design',
+      note: 'Built to order · you own the site · 2 years of care',
+      price: 'from KES 20,000',
+      href: '/websites',
+    },
   ];
 
   return (
@@ -121,13 +136,14 @@ export default async function HomePage() {
           <div>
             <p className="hp-kicker">MZAZI TECH INC · Nairobi, Kenya</p>
             <h1>
-              Servers, WhatsApp bots and APIs. <em>Run properly</em>, from Nairobi.
+              Websites, servers and WhatsApp bots. <em>Run properly</em>, from Nairobi.
             </h1>
             <p className="hp-lead">
-              We are a small Kenyan company. We sell server space for games, bots and apps, we
-              set up WhatsApp bots that keep working after you close your laptop, and we run an
-              API that saves developers a few days of work. You pay in shillings from one wallet,
-              and when something breaks you message the person who built it.
+              We are a small Kenyan company. We design and build websites, we sell server space
+              for games, bots and apps, we set up WhatsApp bots that keep working after you close
+              your laptop, and we run an API that saves developers a few days of work. You pay in
+              shillings from one wallet, and when something breaks you message the person who
+              built it.
             </p>
             <div className="hp-cta">
               <Link href="/signup" className="btn btn-primary">
@@ -161,8 +177,8 @@ export default async function HomePage() {
               </Link>
             ))}
             <div className="hp-sheet-foot">
-              Cheapest options on the shelf, read straight from our database when this page
-              loaded. Specs and what is in stock are on the product pages.
+              Hosting, bots and API prices are read from our database when this page loads.
+              Websites are built to order and quoted per project.
             </div>
           </aside>
         </div>
@@ -196,11 +212,12 @@ export default async function HomePage() {
           <div className="hp-sec-head">
             <div>
               <span className="hp-sec-idx">01 / WHAT WE SELL</span>
-              <h2>Five things, all running right now.</h2>
+              <h2>Six things we sell.</h2>
             </div>
             <p>
-              Everything here is live today and lives under one account. If a price is on the
-              page, that is what checkout charges you. No quotes, no callbacks.
+              Five of them you can buy from this site today. Websites are built to order, with a
+              written quote before anyone starts. If a price is on the page, that is what checkout
+              charges you.
             </p>
           </div>
 

@@ -20,6 +20,7 @@ const COLUMNS = [
   {
     title: 'Products',
     links: [
+      { href: '/websites', label: 'Website design' },
       { href: '/products', label: 'Panel hosting' },
       { href: '/vps', label: 'VPS servers' },
       { href: '/whatsapp-bot', label: 'WhatsApp bots' },
@@ -70,8 +71,8 @@ export default function SiteFooter() {
           <div className="corp-footer-brandcol">
             <div className="corp-footer-brand">MZAZI TECH <span>INC</span></div>
             <p className="corp-footer-blurb">
-              Kenyan technology company building and running hosting, WhatsApp automation,
-              developer APIs and payments infrastructure. Owned and operated by
+              Kenyan technology company building websites and running hosting, WhatsApp
+              automation, developer APIs and payments infrastructure. Owned and operated by
               {' '}<strong>{CONTACT.owner}</strong>, {CONTACT.role}.
             </p>
             <dl className="corp-footer-contact">

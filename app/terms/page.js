@@ -22,9 +22,10 @@ const SECTIONS = [
           by Dominic Mokua Kerubo. These terms are the agreement between you and us.
         </p>
         <p>
-          They cover everything on this website: panel hosting, VPS servers, the WhatsApp bots
-          (QUARTZ XD and MZAZI XMD), the MZAZI API, data bundles, the temporary email and
-          temporary number tools, custom work we do for you, and the wallet you pay with.
+          They cover everything on this website: websites we design and build for you, panel
+          hosting, VPS servers, the WhatsApp bots (QUARTZ XD and MZAZI XMD), the MZAZI API,
+          data bundles, the temporary email and temporary number tools, custom work we do for
+          you, and the wallet you pay with.
           Creating an account or buying something means you accept them. If you don’t,
           please don’t use the site.
         </p>
@@ -214,6 +215,34 @@ const SECTIONS = [
         do, what it costs, and when. For that kind of job the written scope is what counts,
         and where it differs from this page, the scope wins.
       </p>
+    ),
+  },
+
+  {
+    id: 'websites',
+    title: 'Websites we design and build',
+    body: (
+      <>
+        <p>
+          Websites are quoted per project and start at KES 20,000. The written quote and scope
+          we send you is what we deliver; anything asked for outside it gets its own quote
+          before we start.
+        </p>
+        <p>
+          When the site goes live we hand over the domain name, the source code and the
+          administrator accounts, so the site is yours. You’re responsible for giving us
+          accurate content and for having the right to use the text, photos and logos you send
+          us.
+        </p>
+        <p>
+          The build price includes maintenance for the first 24 months: small content edits,
+          fixing faults, security updates, backups and small tweaks to the pages we built. New
+          pages, new features, a redesign, and bills paid to other companies (domain
+          registration, hosting, paid plugins or stock images) are not part of it and are
+          quoted separately. After the 24 months you can keep running the site yourself or ask
+          us for a care plan.
+        </p>
+      </>
     ),
   },
 

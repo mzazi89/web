@@ -13,22 +13,22 @@ import './corporate.css';
 export const metadata = {
   metadataBase: new URL('https://www.mzazi.shop'),
   title: {
-    default: 'MZAZI TECH INC — Cloud hosting, WhatsApp automation & developer APIs',
+    default: 'MZAZI TECH INC — Websites, cloud hosting & WhatsApp automation',
     template: '%s · MZAZI TECH INC',
   },
   description:
-    'MZAZI TECH INC is a Nairobi technology company. Managed Pterodactyl panels, NVMe VPS, WhatsApp automation and a developer API platform — built and operated in Kenya.',
+    'MZAZI TECH INC is a Nairobi technology company. Website design and development from KES 20,000, managed Pterodactyl panels, NVMe VPS, WhatsApp automation and a developer API platform, built and operated in Kenya.',
   keywords:
-    'MZAZI TECH, mzazi.shop, Pterodactyl hosting Kenya, VPS Nairobi, WhatsApp bot Kenya, developer API, M-PESA payments',
+    'MZAZI TECH, mzazi.shop, website design Kenya, web design Nairobi, website developer Kenya, Pterodactyl hosting Kenya, VPS Nairobi, WhatsApp bot Kenya, developer API, M-PESA payments',
   applicationName: 'MZAZI TECH',
   authors: [{ name: 'Dominic Mokua Kerubo', url: 'https://www.mzazi.shop/about' }],
   creator: 'Dominic Mokua Kerubo',
   publisher: 'MZAZI TECH INC',
   category: 'technology',
   openGraph: {
-    title: 'MZAZI TECH INC — Cloud hosting, WhatsApp automation & developer APIs',
+    title: 'MZAZI TECH INC — Websites, cloud hosting & WhatsApp automation',
     description:
-      'Managed hosting, VPS, WhatsApp automation and developer APIs from Nairobi, Kenya.',
+      'Website design and development, managed hosting, VPS, WhatsApp automation and developer APIs from Nairobi, Kenya.',
     type: 'website',
     locale: 'en_US',
     url: 'https://www.mzazi.shop',
@@ -37,8 +37,8 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MZAZI TECH INC — Cloud hosting, WhatsApp automation & developer APIs',
-    description: 'Managed hosting, VPS, WhatsApp automation and developer APIs from Nairobi, Kenya.',
+    title: 'MZAZI TECH INC — Websites, cloud hosting & WhatsApp automation',
+    description: 'Website design and development, managed hosting, VPS, WhatsApp automation and developer APIs from Nairobi, Kenya.',
   },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
@@ -125,7 +125,7 @@ const jsonLd = {
       telephone: '+254741388986',
       worksFor: { '@id': ORG_ID },
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Cooperative University of Kenya' },
-      knowsAbout: ['WhatsApp automation', 'Cloud hosting', 'Pterodactyl panels', 'API development'],
+      knowsAbout: ['Website design', 'Web development', 'WhatsApp automation', 'Cloud hosting', 'Pterodactyl panels', 'API development'],
     },
   ],
 };
