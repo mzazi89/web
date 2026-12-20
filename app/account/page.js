@@ -27,6 +27,7 @@ import SignInGate from '@/components/SignInGate';
 import AvatarUploader from '@/components/dashboard/AvatarUploader';
 import { authHref } from '@/lib/nextPath';
 import Link from 'next/link';
+import { startRegistration } from '@simplewebauthn/browser';
 
 const QUESTIONS = [
   "What is your mother's maiden name?",
@@ -49,6 +50,9 @@ export default function AccountPage() {
   const [secSaving, setSecSaving] = useState(false);
   const [secNotice, setSecNotice] = useState(null); // { kind, text }
   const [signingOut, setSigningOut] = useState(false);
+  const [passkeys, setPasskeys] = useState([]);
+  const [pkBusy, setPkBusy] = useState(false);
+  const [pkNotice, setPkNotice] = useState(null); // { kind, text }
 
   const load = useCallback(async () => {
     setState('loading');
@@ -73,6 +77,11 @@ export default function AccountPage() {
           setSecQuestion(sd.question || '');
         }
       } catch { /* question is optional */ }
+
+      try {
+        const pres = await fetch('/api/auth/passkey', { cache: 'no-store' });
+        if (pres.ok) setPasskeys((await pres.json()).passkeys || []);
+      } catch { /* passkeys are optional */ }
     } catch (e) {
       setErrorMsg(humaniseError(e, 'We could not load your account. Please try again.'));
       setState('error');
@@ -106,6 +115,86 @@ export default function AccountPage() {
       setSecNotice({ kind: 'error', text: humaniseError(e) });
     } finally {
       setSecSaving(false);
+    }
+  };
+
+  const reloadPasskeys = async () => {
+    try {
+      const r = await fetch('/api/auth/passkey', { cache: 'no-store' });
+      if (r.ok) setPasskeys((await r.json()).passkeys || []);
+    } catch { /* keep the list we had */ }
+  };
+
+  const addPasskey = async () => {
+    if (pkBusy) return;
+    setPkBusy(true);
+    setPkNotice(null);
+    try {
+      const ores = await fetch('/api/auth/passkey/register/options', { method: 'POST' });
+      const od = await ores.json().catch(() => ({}));
+      if (!ores.ok) {
+        setPkNotice({ kind: 'error', text: od.error || 'Passkeys are not available right now.' });
+        return;
+      }
+      let attestation;
+      try {
+        attestation = await startRegistration({ optionsJSON: od.options });
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+          setPkNotice({ kind: 'info', text: 'Passkey creation was cancelled.' });
+          return;
+        }
+        throw err;
+      }
+      let name = 'My passkey';
+      try {
+        const guess = /Android/i.test(navigator.userAgent) ? 'Android phone' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'This device';
+        const typed = window.prompt('Name this passkey (e.g. "My phone")', guess);
+        if (typed === null) {
+          setPkNotice({ kind: 'info', text: 'Passkey creation cancelled.' });
+          return;
+        }
+        if (typed.trim()) name = typed.trim().slice(0, 60);
+      } catch { /* prompt unavailable — keep the default */ }
+      const vres = await fetch('/api/auth/passkey/register/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: attestation, name }),
+      });
+      const vd = await vres.json().catch(() => ({}));
+      if (!vres.ok) {
+        setPkNotice({ kind: 'error', text: vd.error || 'The passkey could not be saved.' });
+        return;
+      }
+      await reloadPasskeys();
+      setPkNotice({ kind: 'success', text: 'Passkey added. You can now sign in with it on the login page.' });
+    } catch {
+      setPkNotice({ kind: 'error', text: 'Passkey setup failed. Please try again.' });
+    } finally {
+      setPkBusy(false);
+    }
+  };
+
+  const removePasskey = async (id) => {
+    if (pkBusy) return;
+    try {
+      if (!window.confirm('Remove this passkey? You will not be able to sign in with it anymore.')) return;
+    } catch { /* no confirm — carry on */ }
+    setPkBusy(true);
+    setPkNotice(null);
+    try {
+      const res = await fetch('/api/auth/passkey?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPkNotice({ kind: 'error', text: d.error || 'The passkey could not be removed.' });
+        return;
+      }
+      await reloadPasskeys();
+      setPkNotice({ kind: 'success', text: 'Passkey removed.' });
+    } catch {
+      setPkNotice({ kind: 'error', text: 'Could not reach the server. Please try again.' });
+    } finally {
+      setPkBusy(false);
     }
   };
 
@@ -229,6 +318,49 @@ export default function AccountPage() {
 
                 <Button onClick={saveSecurity} loading={secSaving} loadingText="Saving…" variant="dark">
                   {secQuestion ? 'Update security question' : 'Set security question'}
+                </Button>
+              </Card>
+
+              {/* ── Passkeys ── */}
+              <Card className="anim-fade-up d1">
+                <CardHeader
+                  title="Passkeys"
+                  description="Sign in with your fingerprint, face or screen lock instead of a password."
+                  icon={<Icons.Shield size={18} />}
+                />
+
+                {passkeys.length === 0 ? (
+                  <div style={{ marginBottom: 14 }}>
+                    <Alert kind="info">No passkey yet — add one and you can sign in without typing a password.</Alert>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
+                    {passkeys.map((p) => (
+                      <div
+                        key={p.id}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 12px', border: '1px solid var(--line, rgba(127,127,127,.22))', borderRadius: 10 }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{p.name || 'Passkey'}</div>
+                          <div style={{ fontSize: 12, color: 'var(--dim)' }}>
+                            Added {p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                            {p.last_used_at ? ` · last used ${new Date(p.last_used_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}` : ' · never used yet'}
+                          </div>
+                        </div>
+                        <Button variant="ghost" size="sm" onClick={() => removePasskey(p.id)} disabled={pkBusy}>Remove</Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {pkNotice && (
+                  <div style={{ marginBottom: 14 }} role="status" aria-live="polite">
+                    <Alert kind={pkNotice.kind}>{pkNotice.text}</Alert>
+                  </div>
+                )}
+
+                <Button onClick={addPasskey} loading={pkBusy} loadingText="Waiting for your device…" variant="dark">
+                  Add a passkey
                 </Button>
               </Card>
             </div>

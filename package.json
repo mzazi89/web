@@ -2,7 +2,7 @@
   "name": "mzazi-tech",
   "version": "1.1.0",
   "private": true,
-  "description": "MZAZI TECH — main website: Pterodactyl panel hosting, WhatsApp automation, wallet and developer APIs.",
+  "description": "MZAZI TECH \u2014 main website: Pterodactyl panel hosting, WhatsApp automation, wallet and developer APIs.",
   "homepage": "https://mzazi.shop",
   "author": "Mzazi Tech Inc <mzazitechinc@gmail.com>",
   "engines": {
@@ -16,6 +16,8 @@
   "dependencies": {
     "@distube/ytdl-core": "^5.2.1",
     "@neondatabase/serverless": "^0.10.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2",
     "next": "^14.2.29",

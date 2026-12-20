@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AuthShell from '@/components/AuthShell';
 import { Button, Field, Input, Alert, Icons, VerdictOverlay } from '@/components/ui';
 import { safeNext, authHref } from '@/lib/nextPath';
+import { startAuthentication } from '@simplewebauthn/browser';
 
 // MZAZI TECH — sign in.
 // Behaviour is unchanged (same endpoint, same redirect targets): what changed is
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pkLoading, setPkLoading] = useState(false);
   const [verdict, setVerdict] = useState(null);
   const router = useRouter();
 
@@ -90,6 +92,61 @@ export default function LoginPage() {
       fail('Connection lost', 'We could not reach the server. Check your connection and try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Passkey sign-in: asks the server for assertion options for this email,
+  // lets the device sign the challenge, then posts the assertion back.
+  const handlePasskey = async () => {
+    if (loading || pkLoading || succeeded) return;
+    setError('');
+    setNotice('');
+    setVerdict(null);
+    if (!email.trim()) {
+      fail('Email needed', 'Enter your email address first, then press "Sign in with a passkey".');
+      return;
+    }
+    setPkLoading(true);
+    try {
+      const or = await fetch('/api/auth/passkey/login/options', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const od = await or.json().catch(() => ({}));
+      if (!or.ok) {
+        fail('Passkey unavailable', od.error || 'No passkey is set up for that email.');
+        return;
+      }
+      let assertion;
+      try {
+        assertion = await startAuthentication({ optionsJSON: od.options });
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+          fail('Passkey cancelled', 'The passkey prompt was closed before it finished.');
+          return;
+        }
+        throw err;
+      }
+      const vr = await fetch('/api/auth/passkey/login/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: assertion }),
+      });
+      const vd = await vr.json().catch(() => ({}));
+      if (!vr.ok) {
+        fail('Passkey rejected', vd.error || 'That passkey could not be verified.');
+        return;
+      }
+      setVerdict({ id: Date.now(), status: 'success', message: 'Signed in' });
+      window.setTimeout(() => {
+        router.push(next);
+        router.refresh();
+      }, 850);
+    } catch {
+      fail('Passkey failed', 'We could not complete the passkey sign-in. Please try again.');
+    } finally {
+      setPkLoading(false);
     }
   };
 
@@ -182,6 +239,25 @@ export default function LoginPage() {
             Sign in
           </Button>
         </form>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 14px' }}>
+          <span style={{ flex: 1, height: 1, background: 'var(--line, rgba(127,127,127,.25))' }} />
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>OR</span>
+          <span style={{ flex: 1, height: 1, background: 'var(--line, rgba(127,127,127,.25))' }} />
+        </div>
+
+        <Button
+          type="button"
+          variant="dark"
+          size="lg"
+          block
+          onClick={handlePasskey}
+          loading={pkLoading}
+          loadingText="Waiting for passkey…"
+          disabled={!email || loading || succeeded}
+        >
+          Sign in with a passkey
+        </Button>
       </div>
     </AuthShell>
   );
