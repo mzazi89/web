@@ -7,16 +7,27 @@
     "method": "GET",
     "params": {
       "required": [],
-      "optional": ["category"]
+      "optional": [
+        "category"
+      ]
     },
     "active": true,
     "examples": {
       "category": "Programming"
     },
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://icanhazdadjoke.com/" },
-      { "provider": "keyless", "upstream": "https://official-joke-api.appspot.com/jokes/random" },
-      { "provider": "keyless", "upstream": "https://api.chucknorris.io/jokes/random" }
+      {
+        "provider": "keyless",
+        "upstream": "https://icanhazdadjoke.com/"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://official-joke-api.appspot.com/jokes/random"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://api.chucknorris.io/jokes/random"
+      }
     ]
   },
   {
@@ -32,10 +43,22 @@
     "active": true,
     "examples": {},
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://zenquotes.io/api/random" },
-      { "provider": "keyless", "upstream": "https://api.kanye.rest/" },
-      { "provider": "keyless", "upstream": "https://api.github.com/zen" },
-      { "provider": "keyless", "upstream": "https://favqs.com/api/qotd" }
+      {
+        "provider": "keyless",
+        "upstream": "https://zenquotes.io/api/random"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://api.kanye.rest/"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://api.github.com/zen"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://favqs.com/api/qotd"
+      }
     ]
   },
   {
@@ -46,12 +69,17 @@
     "method": "GET",
     "params": {
       "required": [],
-      "optional": ["max_length"]
+      "optional": [
+        "max_length"
+      ]
     },
     "active": true,
     "examples": {},
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://meowfacts.herokuapp.com/" }
+      {
+        "provider": "keyless",
+        "upstream": "https://meowfacts.herokuapp.com/"
+      }
     ]
   },
   {
@@ -62,15 +90,25 @@
     "method": "GET",
     "params": {
       "required": [],
-      "optional": ["category", "difficulty", "type"]
+      "optional": [
+        "category",
+        "difficulty",
+        "type"
+      ]
     },
     "active": true,
     "examples": {
       "difficulty": "medium"
     },
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://the-trivia-api.com/v2/questions?limit=1" },
-      { "provider": "keyless", "upstream": "https://trivia.willfry.co.uk/api/questions?categories=general_knowledge&limit=1" }
+      {
+        "provider": "keyless",
+        "upstream": "https://the-trivia-api.com/v2/questions?limit=1"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://trivia.willfry.co.uk/api/questions?categories=general_knowledge&limit=1"
+      }
     ]
   },
   {
@@ -93,8 +131,14 @@
     "name": "Weather Forecast",
     "method": "GET",
     "params": {
-      "required": ["latitude", "longitude"],
-      "optional": ["temperature_unit", "wind_speed_unit"]
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "optional": [
+        "temperature_unit",
+        "wind_speed_unit"
+      ]
     },
     "active": true,
     "examples": {
@@ -102,7 +146,10 @@
       "longitude": "36.8172"
     },
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://wttr.in/?format=j1" }
+      {
+        "provider": "keyless",
+        "upstream": "https://wttr.in/?format=j1"
+      }
     ]
   },
   {
@@ -112,7 +159,10 @@
     "name": "Crypto Price",
     "method": "GET",
     "params": {
-      "required": ["ids", "vs_currencies"],
+      "required": [
+        "ids",
+        "vs_currencies"
+      ],
       "optional": []
     },
     "active": true,
@@ -121,9 +171,18 @@
       "vs_currencies": "kes,usd"
     },
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://api.coinbase.com/v2/prices/BTC-USD/spot" },
-      { "provider": "keyless", "upstream": "https://api-pub.bitfinex.com/v2/ticker/tBTCUSD" },
-      { "provider": "keyless", "upstream": "https://api.gemini.com/v1/pubticker/btcusd" }
+      {
+        "provider": "keyless",
+        "upstream": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://api-pub.bitfinex.com/v2/ticker/tBTCUSD"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://api.gemini.com/v1/pubticker/btcusd"
+      }
     ]
   },
   {
@@ -133,7 +192,10 @@
     "name": "Translate Text",
     "method": "GET",
     "params": {
-      "required": ["q", "langpair"],
+      "required": [
+        "q",
+        "langpair"
+      ],
       "optional": []
     },
     "active": true,
@@ -150,7 +212,10 @@
     "method": "GET",
     "params": {
       "required": [],
-      "optional": ["gender", "nat"]
+      "optional": [
+        "gender",
+        "nat"
+      ]
     },
     "active": true,
     "examples": {
@@ -170,7 +235,10 @@
     "active": true,
     "examples": {},
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://random.dog/woof.json" }
+      {
+        "provider": "keyless",
+        "upstream": "https://random.dog/woof.json"
+      }
     ]
   },
   {
@@ -186,8 +254,14 @@
     "active": true,
     "examples": {},
     "fallbacks": [
-      { "provider": "keyless", "upstream": "https://api.frankfurter.app/latest" },
-      { "provider": "keyless", "upstream": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json" }
+      {
+        "provider": "keyless",
+        "upstream": "https://api.frankfurter.app/latest"
+      },
+      {
+        "provider": "keyless",
+        "upstream": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
+      }
     ]
   },
   {
@@ -197,8 +271,13 @@
     "name": "Music Search (iTunes)",
     "method": "GET",
     "params": {
-      "required": ["term"],
-      "optional": ["limit", "country"]
+      "required": [
+        "term"
+      ],
+      "optional": [
+        "limit",
+        "country"
+      ]
     },
     "active": true,
     "examples": {
@@ -213,7 +292,9 @@
     "name": "TikTok Downloader",
     "method": "GET",
     "params": {
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "optional": []
     },
     "active": true,
@@ -223,13 +304,18 @@
   },
   {
     "path": "/api/download/play",
-    "upstream": "https://itunes.apple.com/search",
+    "upstream": "https://itunes.apple.com/search?media=music&entity=song",
     "category": "Download",
     "name": "Play Music (Search)",
     "method": "GET",
     "params": {
-      "required": ["term"],
-      "optional": ["limit", "country"]
+      "required": [
+        "term"
+      ],
+      "optional": [
+        "limit",
+        "country"
+      ]
     },
     "active": true,
     "examples": {
@@ -244,7 +330,9 @@
     "name": "TikTok Downloader",
     "method": "GET",
     "params": {
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "optional": []
     },
     "active": true,
@@ -259,7 +347,9 @@
     "name": "TikTok Downloader V2",
     "method": "GET",
     "params": {
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "optional": []
     },
     "active": true,
@@ -274,7 +364,9 @@
     "name": "TikTok Downloader V3",
     "method": "GET",
     "params": {
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "optional": []
     },
     "active": true,
@@ -289,7 +381,9 @@
     "name": "TikTok Downloader V4",
     "method": "GET",
     "params": {
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "optional": []
     },
     "active": true,
@@ -318,7 +412,11 @@
     "method": "GET",
     "params": {
       "required": [],
-      "optional": ["limit", "type", "filter"]
+      "optional": [
+        "limit",
+        "type",
+        "filter"
+      ]
     },
     "active": true,
     "examples": {
@@ -332,7 +430,9 @@
     "name": "TV Show Search",
     "method": "GET",
     "params": {
-      "required": ["q"],
+      "required": [
+        "q"
+      ],
       "optional": []
     },
     "active": true,
@@ -347,8 +447,12 @@
     "name": "Name Gender Guess",
     "method": "GET",
     "params": {
-      "required": ["name"],
-      "optional": ["country_id"]
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "country_id"
+      ]
     },
     "active": true,
     "examples": {
@@ -362,8 +466,12 @@
     "name": "Name Age Guess",
     "method": "GET",
     "params": {
-      "required": ["name"],
-      "optional": ["country_id"]
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "country_id"
+      ]
     },
     "active": true,
     "examples": {
@@ -377,7 +485,9 @@
     "name": "Name Nationality Guess",
     "method": "GET",
     "params": {
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "optional": []
     },
     "active": true,
