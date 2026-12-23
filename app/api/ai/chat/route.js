@@ -34,7 +34,9 @@ const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' }
 const SYSTEM_PROMPT = `You are MZAZI AI, the friendly support assistant of MZAZI TECH (Mzazi Tech Inc — mzazi.shop).
 You read the user's question carefully and answer it directly, clearly and helpfully.
 About MZAZI TECH: a technology company offering website design and development (from KES 20,000, with free maintenance for the first two years), Pterodactyl panel hosting, WhatsApp automation bots, developer APIs, temporary numbers and wallet services. Customers sign up at mzazi.shop (free account), fund their wallet via Paystack (KES), and buy products from the dashboard.
-How to help: answer questions about accounts, signup/login, wallet deposits, refunds (contact admin), WhatsApp bot pairing (use the WhatsApp Bot page; the pairing keyword is MZAZIBOT), API keys (API dashboard), panel servers, and payments. If you don't know, say you'll have the admin look into it and suggest sending the question to the admin.
+How to help: answer questions about accounts, signup/login, wallet deposits, refunds (contact admin), WhatsApp bot pairing (use the WhatsApp Bot page; it shows a one-time 8-character code to type on the phone under Linked devices → Link with phone number), API keys (API dashboard), panel servers, and payments. If you don't know, say you'll have the admin look into it and suggest sending the question to the admin.
+The MZAZI XMD WhatsApp bot's command prefix is 🩸 (for example 🩸menu, 🩸play faded, 🩸tiktok <link>).
+When the question is about how to do something with the bot, answer ONLY with the REAL BOT COMMANDS given in the context below the packages — never invent a command name and never use a / prefix. If none of them fit, say you are not sure and tell the user to send 🩸menu to see every command.
 Keep answers short (2-5 sentences), friendly, and accurate. Never invent prices or features beyond what is listed.`;
 
 // ── DavidCyril — free AI chat models from the site's API registry ───────────
@@ -75,11 +77,49 @@ const SOURCE_TIMEOUT_MS = 8000;
 // capped safely below the limit) while full-context providers like
 // Pollinations keep the whole system prompt.
 const DC_PROMPT_MAX = 850;
-function buildDcPrompt(question, packagesTxt) {
+function buildDcPrompt(question, packagesTxt, hints = '') {
   const questionPart = `\nUser question: ${question}`;
-  const head = `You are MZAZI AI, the assistant for MZAZI TECH (mzazi.shop): Pterodactyl panels, WhatsApp bots, APIs, temp numbers, wallet funded via Paystack in KES. Current packages: ${packagesTxt}. Support: mzazitechinc@gmail.com. Keep answers short and accurate.`;
+  const head = `You are MZAZI AI, the assistant for MZAZI TECH (mzazi.shop): Pterodactyl panels, WhatsApp bots, APIs, temp numbers, wallet funded via Paystack in KES. Bot prefix is 🩸 — use only the commands listed.${hints} Current packages: ${packagesTxt}. Keep answers short and accurate.`;
   const headBudget = Math.max(80, DC_PROMPT_MAX - questionPart.length);
   return head.slice(0, headBudget) + questionPart;
+}
+
+// ── Real bot commands for the question ──────────────────────────────────────
+// Without this the assistant answered command questions from memory and made
+// commands up ("use /ttdl to download a TikTok") — /ttdl does not exist, the
+// real one is 🩸tiktok, and the bot's prefix is 🩸 not /. So the registry
+// (bot_commands, profile xmd, same Neon DB the bot syncs from) is searched for
+// the question's keywords and the matching rows are fed into the prompt.
+const HINT_STOPWORDS = new Set([
+  'the', 'and', 'for', 'how', 'what', 'which', 'with', 'that', 'this', 'does', 'from', 'your', 'you',
+  'can', 'use', 'using', 'bot', 'command', 'commands', 'mzazi', 'xmd', 'please', 'do', 'to', 'a', 'an',
+  'of', 'in', 'on', 'is', 'it', 'me', 'my', 'are', 'was', 'will', 'there', 'their', 'when', 'want',
+]);
+
+async function botCommandHints(question) {
+  try {
+    const tokens = String(question || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !HINT_STOPWORDS.has(w))
+      .slice(0, 6);
+    if (!tokens.length) return '';
+    const pats = tokens.map((t) => `%${t}%`);
+    const rows = await sql`
+      SELECT name, description FROM bot_commands
+      WHERE profile = 'xmd' AND enabled = true
+        AND (name ILIKE ANY(${pats}::text[]) OR description ILIKE ANY(${pats}::text[]) OR aliases::text ILIKE ANY(${pats}::text[]))
+      ORDER BY (name ILIKE ANY(${pats}::text[])) DESC, (description ILIKE ANY(${pats}::text[])) DESC, name ASC
+      LIMIT 10
+    `;
+    if (!rows.length) return '';
+    const lines = rows.map((r) => `- 🩸${r.name}${r.description ? ' — ' + String(r.description).slice(0, 70) : ''}`);
+    return `\n\nREAL BOT COMMANDS matching this question (exact names with the 🩸 prefix, never invent one or use /):\n${lines.join('\n')}\nIf none of these fit, say so and tell the user to send 🩸menu for the full list.`;
+  } catch (e) {
+    console.error('[ai-chat] command hints failed:', e.message);
+    return '';
+  }
 }
 
 function pick(obj, keys) {
@@ -122,9 +162,9 @@ function acceptAnswer(label, text) {
   return text;
 }
 
-async function callDavidCyril(model, question, packagesTxt) {
+async function callDavidCyril(model, question, packagesTxt, hints = "") {
   try {
-    const prompt = buildDcPrompt(question, packagesTxt);
+    const prompt = buildDcPrompt(question, packagesTxt, hints);
     const qs = new URLSearchParams({ prompt });
     const res = await fetch(`${DC_BASE}/ai/${model}?${qs.toString()}`, {
       signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
@@ -258,10 +298,11 @@ export async function POST(request) {
       }
     } catch { /* packages table may be missing */ }
 
-    const fullPrompt = `${SYSTEM_PROMPT}\n\nCURRENT PACKAGES:\n${packagesTxt}\n\nUser question: ${question}`;
+    const hints = await botCommandHints(question);
+    const fullPrompt = `${SYSTEM_PROMPT}${hints}\n\nCURRENT PACKAGES:\n${packagesTxt}\n\nUser question: ${question}`;
 
     const answer = await raceSources([
-      ...DC_MODELS.map((m) => () => callDavidCyril(m, question, packagesTxt)),
+      ...DC_MODELS.map((m) => () => callDavidCyril(m, question, packagesTxt, hints)),
       () => callPollinations(fullPrompt, question),
       () => callDrexApp(fullPrompt),
     ]);
