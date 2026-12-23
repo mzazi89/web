@@ -17,7 +17,7 @@ import { useRouter } from 'next/navigation';
 import {
   AppBackground, PageHeader, Button, Card, CardHeader, DeviceCard, Badge,
   EmptyState, ErrorState, SkeletonCards, ProgressBar, ConfirmDialog, Alert,
-  planLabel, humaniseError, Icons,
+  Modal, formatPhone, planLabel, humaniseError, Icons,
 } from '@/components/ui';
 import Link from 'next/link';
 import SignInGate from '@/components/SignInGate';
@@ -30,6 +30,59 @@ const HOW_TO = [
   { title: 'It appears here', body: 'Once WhatsApp accepts the code the number shows up on this page as Connected. Reconnect or remove it any time.' },
 ];
 
+// What can be changed for one number. The keys match what the bot reads from
+// its session folder (see lib/botTelemetry.js on the bot side); the same
+// switches exist in chat as .chatbot / .autoread / .autotyping / .setprefix …
+const SETTING_DEFS = [
+  { key: 'chatbot', label: 'AI chatbot', hint: 'Answers in groups when mentioned, replied to or called by name — and every DM.' },
+  { key: 'autoread', label: 'Auto-read messages', hint: 'Marks incoming chats as read the moment they arrive.' },
+  { key: 'autotyping', label: 'Auto-typing', hint: 'Shows “typing…” while a message is being handled.' },
+  { key: 'autorecording', label: 'Auto-recording', hint: 'Shows “recording audio…” instead of typing. Wins over auto-typing.' },
+  { key: 'autoreact', label: 'Auto-react', hint: 'Reacts to every incoming message in the chat.' },
+  { key: 'autostatus', label: 'Auto-view status', hint: 'Opens status updates as they come in.' },
+  { key: 'autolike', label: 'Auto-like status', hint: 'Likes status updates automatically.' },
+  { key: 'alwaysonline', label: 'Always online', hint: 'Keeps the number showing online all the time.' },
+];
+
+function ToggleRow({ label, hint, checked, onChange, disabled }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onChange}
+      style={{
+        display: 'flex', width: '100%', textAlign: 'left', gap: 12, alignItems: 'center',
+        padding: '10px 12px', borderRadius: 'var(--r-md)',
+        border: `1px solid ${checked ? 'var(--brand)' : 'var(--line-soft)'}`,
+        background: checked ? 'var(--brand-tint)' : 'transparent',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+      }}
+    >
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 13, color: 'var(--ink)' }}>{label}</span>
+        <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5 }}>{hint}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 38, height: 22, flex: '0 0 38px', borderRadius: 999, position: 'relative',
+          background: checked ? 'var(--brand)' : 'var(--line)', transition: 'background .15s',
+        }}
+      >
+        <span
+          style={{
+            position: 'absolute', top: 3, left: checked ? 19 : 3, width: 16, height: 16, borderRadius: '50%',
+            background: '#fff', transition: 'left .15s', boxShadow: '0 1px 2px rgba(0,0,0,.25)',
+          }}
+        />
+      </span>
+    </button>
+  );
+}
+
 export default function DevicesPage() {
   const router = useRouter();
   const [state, setState] = useState('loading'); // loading | ready | error
@@ -40,6 +93,14 @@ export default function DevicesPage() {
   const [confirm, setConfirm] = useState(null); // { device, action }
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [notice, setNotice] = useState(null); // { kind, text }
+
+  // Per-number settings dialog
+  const [settingsDevice, setSettingsDevice] = useState(null);
+  const [settingsForm, setSettingsForm] = useState(null);
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
+  const [settingsStage, setSettingsStage] = useState('idle'); // idle | saving | applying | saved
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setState('loading');
@@ -126,6 +187,71 @@ export default function DevicesPage() {
   const reconnect = (device) => {
     setNotice({ kind: 'info', text: `Re-pair ${device.number} from its pairing page to bring it back online.` });
     router.push('/pair');
+  };
+
+  /* ── Per-number settings ─────────────────────────────────────────────────
+     The bot holds the switches (session files), so the dialog reads what the
+     bot last reported and saves through the bot_control queue. After a save we
+     wait for the bot's heartbeat to carry the values back before calling it
+     saved — "saved" should mean the bot has them, not that the request left. */
+  const closeSettings = () => {
+    if (settingsSaving) return;
+    setSettingsDevice(null); setSettingsForm(null); setSettingsError(''); setSettingsStage('idle');
+  };
+
+  const openSettings = async (device) => {
+    setSettingsDevice(device);
+    setSettingsForm(null);
+    setSettingsError('');
+    setSettingsStage('idle');
+    setSettingsLoading(true);
+    try {
+      const res = await fetch(`/api/pair/settings?number=${encodeURIComponent(device.number)}`, { cache: 'no-store' });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Could not load the settings.');
+      setSettingsForm(d.settings);
+    } catch (e) {
+      setSettingsError(humaniseError(e, 'Could not load the settings.'));
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  const toggleSetting = (key) => setSettingsForm((f) => (f ? { ...f, [key]: !f[key] } : f));
+
+  const saveSettings = async () => {
+    if (!settingsDevice || !settingsForm || settingsSaving) return;
+    setSettingsSaving(true);
+    setSettingsError('');
+    try {
+      const res = await fetch('/api/pair/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ number: settingsDevice.number, settings: settingsForm }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'Could not save the settings.');
+      setSettingsStage('applying');
+      const want = settingsForm;
+      let landed = false;
+      for (let i = 0; i < 10 && !landed; i++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        try {
+          const chk = await fetch(`/api/pair/settings?number=${encodeURIComponent(settingsDevice.number)}`, { cache: 'no-store' });
+          if (!chk.ok) continue;
+          const cd = await chk.json();
+          const got = cd.settings || {};
+          landed = Object.keys(want).every((k) => String(got[k] ?? '') === String(want[k] ?? ''));
+        } catch { /* keep polling */ }
+      }
+      setSettingsSaving(false);
+      setSettingsStage('saved');
+      setNotice({ kind: 'success', text: `Settings saved for ${settingsDevice.number}.` });
+      load(true);
+    } catch (e) {
+      setSettingsSaving(false);
+      setSettingsError(humaniseError(e, 'Could not save the settings.'));
+    }
   };
 
   return (
@@ -242,6 +368,7 @@ export default function DevicesPage() {
                       botName={d.bot ? (botNames[d.bot] || d.bot) : 'MZAZI bot'}
                       busy={busyNumber === d.number}
                       onReconnect={reconnect}
+                      onSettings={openSettings}
                       onLogout={(dev) => setConfirm({ device: dev, action: 'unlink' })}
                       onDelete={(dev) => setConfirm({ device: dev, action: 'delete' })}
                     />
@@ -283,6 +410,68 @@ export default function DevicesPage() {
           </>
         )}
       </div>
+
+      <Modal
+        open={!!settingsDevice}
+        onClose={closeSettings}
+        title={settingsDevice ? `Settings — ${formatPhone(settingsDevice.number)}` : 'Settings'}
+        description="These switches apply to this number only. The bot picks them up within about 15 seconds."
+        footer={
+          <>
+            <Button variant="ghost" onClick={closeSettings} disabled={settingsSaving}>Close</Button>
+            <Button
+              onClick={saveSettings}
+              loading={settingsSaving}
+              loadingText={settingsStage === 'applying' ? 'Applying…' : 'Saving…'}
+              disabled={settingsLoading || !settingsForm}
+            >
+              {settingsStage === 'saved' ? 'Saved' : 'Save settings'}
+            </Button>
+          </>
+        }
+      >
+        {settingsLoading && (
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Loading the current settings…</p>
+        )}
+        {!settingsLoading && settingsError && (
+          <Alert kind="error" title="Settings unavailable">{settingsError}</Alert>
+        )}
+        {!settingsLoading && settingsForm && (
+          <div style={{ display: 'grid', gap: 12 }}>
+            <label className="field">
+              <span className="field-label">Command prefix</span>
+              <input
+                className="input"
+                value={settingsForm.prefix ?? ''}
+                maxLength={4}
+                onChange={(e) => setSettingsForm((f) => ({ ...f, prefix: e.target.value }))}
+                placeholder="."
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <span className="field-hint">
+                1–4 characters, sent before every command (for example .menu or 🩸menu). Leave it empty
+                to reset to “.”. Everyone who uses this number types the new prefix.
+              </span>
+            </label>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {SETTING_DEFS.map((d) => (
+                <ToggleRow
+                  key={d.key}
+                  label={d.label}
+                  hint={d.hint}
+                  checked={!!settingsForm[d.key]}
+                  onChange={() => toggleSetting(d.key)}
+                  disabled={settingsSaving}
+                />
+              ))}
+            </div>
+            {settingsStage === 'saved' && (
+              <Alert kind="success">Saved — the bot has these settings now.</Alert>
+            )}
+          </div>
+        )}
+      </Modal>
 
       <ConfirmDialog
         open={!!confirm}

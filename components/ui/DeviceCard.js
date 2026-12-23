@@ -8,7 +8,7 @@
 
 import { StatusIndicator } from './Badge';
 import { BotMark } from './PlanCard';
-import { WhatsApp, Refresh, LogOut, Trash } from './Icons';
+import { WhatsApp, Refresh, LogOut, Trash, Settings } from './Icons';
 import Button from './Button';
 
 /** +254712345678 → +254 712 345 678 (readable, keeps the country code). */
@@ -39,16 +39,30 @@ export default function DeviceCard({
   onReconnect,
   onLogout,
   onDelete,
+  onSettings,
   busy = false,
   className = '',
 }) {
+  const openSettings = () => { if (!busy) onSettings?.(device); };
   const number = device?.number || device?.phoneNumber;
   const live = device?.active !== false && String(device?.status || '').toUpperCase() !== 'INACTIVE';
   const connected = formatDate(device?.connectedAt);
   const resolving = !botName;
 
   return (
-    <article className={`card ${className}`} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <article
+      className={`card ${className}`}
+      role={onSettings ? 'button' : undefined}
+      tabIndex={onSettings ? 0 : undefined}
+      aria-label={onSettings ? `Settings for ${number}` : undefined}
+      onClick={onSettings ? openSettings : undefined}
+      onKeyDown={onSettings ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } } : undefined}
+      title={onSettings ? 'Open settings for this number' : undefined}
+      style={{
+        padding: 18, display: 'flex', flexDirection: 'column', gap: 14,
+        cursor: onSettings ? 'pointer' : undefined,
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 13 }}>
         <span
           aria-hidden="true"
@@ -94,7 +108,15 @@ export default function DeviceCard({
         )}
       </dl>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--line-soft)' }}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--line-soft)' }}
+      >
+        {onSettings && (
+          <Button size="sm" variant="ghost" icon={<Settings size={15} />} onClick={() => onSettings?.(device)} disabled={busy}>
+            Settings
+          </Button>
+        )}
         <Button size="sm" variant="ghost" icon={<Refresh size={15} />} onClick={() => onReconnect?.(device)} disabled={busy}>
           Reconnect
         </Button>
