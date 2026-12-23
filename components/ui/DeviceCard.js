@@ -56,7 +56,12 @@ export default function DeviceCard({
       tabIndex={onSettings ? 0 : undefined}
       aria-label={onSettings ? `Settings for ${number}` : undefined}
       onClick={onSettings ? openSettings : undefined}
-      onKeyDown={onSettings ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } } : undefined}
+      onKeyDown={onSettings ? (e) => {
+        // Only when the card itself has focus — a key press on one of the
+        // buttons inside must not also open the settings dialog.
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); }
+      } : undefined}
       title={onSettings ? 'Open settings for this number' : undefined}
       style={{
         padding: 18, display: 'flex', flexDirection: 'column', gap: 14,
