@@ -3,13 +3,14 @@ import { Icons } from '@/components/ui';
 import { PaymentMarquee } from '@/components/PaymentLogos';
 import { fmtKes } from '@/lib/currency';
 import sql from '@/lib/database';
+import './home.css';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'MZAZI TECH INC — Websites, hosting, WhatsApp bots & developer APIs in Nairobi',
+  title: 'MZAZI TECH INC — Websites, servers & WhatsApp bots from Nairobi',
   description:
-    'MZAZI TECH INC designs websites from KES 20,000 and runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. Pay in KES from one wallet with M-PESA, card or IntaSend.',
+    'MZAZI TECH INC designs websites from KES 20,000, runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. One wallet, paid in KES with M-PESA, card or IntaSend.',
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
@@ -40,9 +41,10 @@ const SERVICES = [
     n: '01',
     name: 'Website design & build',
     href: '/websites',
-    body: 'A site that shows your work and loads fast on a phone, built to order. From KES 20,000, with two years of maintenance included.',
+    body: 'A site that shows your work and loads fast on a phone, built to order. Two years of maintenance included.',
     meta: 'From KES 20,000',
     metaNote: 'free 2-year care',
+    wide: true,
   },
   {
     n: '02',
@@ -86,10 +88,33 @@ const SERVICES = [
   },
 ];
 
+const FAQS = [
+  {
+    q: 'How do I pay for things?',
+    a: 'Everything runs on one wallet. Top it up with M-PESA, Airtel Money, a card or an invoice, and every service you buy comes out of that same balance. Payments are checked on our server before the money lands in your wallet.',
+  },
+  {
+    q: 'Do I own the website you build for me?',
+    a: 'Yes. Websites are built to order from KES 20,000, you own the finished site, and two years of maintenance are included. You get a written quote before anyone starts.',
+  },
+  {
+    q: 'How soon is a panel or VPS ready?',
+    a: 'The moment your payment clears, the server is created through the provider’s API and appears in your dashboard with its login details. What is listed in the VPS catalogue is stock on hand.',
+  },
+  {
+    q: 'Can I try before I pay?',
+    a: 'Yes. The panel catalogue includes a small testing package that is removed automatically after six hours, and the developer API has a free tier with a daily quota.',
+  },
+  {
+    q: 'What if something breaks?',
+    a: 'You message the person who built it. WhatsApp +254 743 177 847 or call +254 741 388 986, Monday to Friday 8:00 am–5:30 pm and Saturday 8:00 am–1:00 pm EAT.',
+  },
+];
+
 export default async function HomePage() {
   const { panels, vps, endpoints, reachable } = await loadCatalogue();
   const cheapestPanel = panels.length ? Math.min(...panels.map((p) => p.price)) : null;
-  const cheapestVps = vps.length ? Math.min(...vps.map((p) => p.price)) : null;
+  const cheapestVps = vps.length ? Math.min(...vps.map((v) => v.price)) : null;
 
   const sheetRows = [
     {
@@ -129,203 +154,232 @@ export default async function HomePage() {
     },
   ];
 
+  const ticker = [
+    'Websites from KES 20,000',
+    'Panel hosting from the wallet',
+    'NVMe VPS · root access',
+    'WhatsApp bots · KES 100–250 / 30 days',
+    endpoints > 0 ? `${endpoints} API endpoints live` : 'Developer API · free tier',
+    'Pay in KES · M-PESA · Card · IntaSend',
+  ];
+
   return (
-    <>
-      <section className="hp-hero">
-        <div className="corp-wrap hp-hero-grid">
-          <div>
-            <p className="hp-kicker">MZAZI TECH INC · Nairobi, Kenya</p>
-            <h1>
-              Websites, servers and WhatsApp bots. <em>Run properly</em>, from Nairobi.
-            </h1>
-            <p className="hp-lead">
-              We are a small Kenyan company. We design and build websites, we sell server space
-              for games, bots and apps, we set up WhatsApp bots that keep working after you close
-              your laptop, and we run an API that saves developers a few days of work. You pay in
-              shillings from one wallet, and when something breaks you message the person who
-              built it.
-            </p>
-            <div className="hp-cta">
-              <Link href="/signup" className="btn btn-primary">
-                Create an account <Icons.ArrowRight size={15} />
-              </Link>
-              <Link href="/products" className="btn btn-ghost">See products &amp; prices</Link>
+    <div className="hx">
+      {/* Announcement ticker */}
+      <div className="hx-ticker" aria-hidden="true">
+        <div className="hx-ticker-track">
+          {[0, 1].map((dup) => (
+            <div className="hx-ticker-group" key={dup}>
+              {ticker.map((t) => (
+                <span key={t}>
+                  {t} <i>✦</i>
+                </span>
+              ))}
             </div>
-            <p className="hp-hero-foot">
-              <span className="hp-hero-pay">
-                <PaymentMarquee label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash" />
-              </span>
-              <span>Mon–Fri, 8:00 am–5:30 pm · Sat, 8:00 am–1:00 pm EAT</span>
-              <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">WhatsApp +254 743 177 847</a>
-              <a href="tel:+254741388986">Calls &amp; SMS +254 741 388 986</a>
+          ))}
+        </div>
+      </div>
+
+      {/* Hero */}
+      <section className="hx-hero">
+        <div className="hx-wrap hx-hero-grid">
+          <div className="hx-hero-copy">
+            <p className="hx-eyebrow">
+              <span>MZAZI TECH INC</span>
+              <span className="hx-dot" />
+              <span>Nairobi, Kenya</span>
+              <span className="hx-dot" />
+              <span>Since 2024</span>
             </p>
+            <h1 className="hx-h1">
+              The internet,
+              <br />
+              <em>properly done.</em>
+            </h1>
+            <p className="hx-lead">
+              A small Kenyan company that designs and builds websites, rents out server space for
+              games, bots and apps, sets up WhatsApp bots that keep working after you close your
+              laptop, and runs a developer API that saves you a few days of work.
+            </p>
+            <div className="hx-hero-cta">
+              <Link href="/signup" className="hx-btn hx-btn-ink">
+                Create an account <Icons.ArrowRight size={16} />
+              </Link>
+              <Link href="/products" className="hx-btn hx-btn-line">
+                See products &amp; prices
+              </Link>
+            </div>
+            <div className="hx-hero-foot">
+              <PaymentMarquee
+                label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash"
+              />
+              <div className="hx-hero-contacts">
+                <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">
+                  WhatsApp +254 743 177 847
+                </a>
+                <a href="tel:+254741388986">Calls &amp; SMS +254 741 388 986</a>
+                <span>Mon–Fri 8:00–17:30 · Sat 8:00–13:00 EAT</span>
+              </div>
+            </div>
           </div>
 
-          <aside className="hp-sheet" aria-label="Live product catalogue">
-            <div className="hp-sheet-head">
-              <span>Prices today</span>
-              <span className="hp-sheet-live"><i /> {reachable ? 'live' : 'prices offline'}</span>
-            </div>
-            {sheetRows.map((row) => (
-              <Link key={row.idx} href={row.href} className="hp-sheet-row">
-                <span className="hp-sheet-idx">{row.idx}</span>
-                <span>
-                  <span className="hp-sheet-name">{row.name}</span>
-                  <span className="hp-sheet-note">{row.note}</span>
+          <aside className="hx-docket" aria-label="Live price list">
+            <figure className="hx-snap hx-snap-a">
+              <img src="/images/server-aisle.webp" alt="" width="1400" height="933" loading="eager" decoding="async" />
+            </figure>
+            <figure className="hx-snap hx-snap-b">
+              <img src="/images/code-screen.webp" alt="" width="1400" height="934" loading="lazy" decoding="async" />
+            </figure>
+
+            <div className="hx-ticket">
+              <div className="hx-ticket-head">
+                <span>MZAZI TECH INC</span>
+                <span>NAIROBI · KE</span>
+              </div>
+              <div className="hx-ticket-title">
+                <h2>Today&rsquo;s price list</h2>
+                <span className={`hx-live${reachable ? ' is-on' : ''}`}>
+                  <i /> {reachable ? 'live' : 'offline'}
                 </span>
-                <span className="hp-sheet-price">{row.price}</span>
-              </Link>
-            ))}
-            <div className="hp-sheet-foot">
-              Hosting, bots and API prices are read from our database when this page loads.
-              Websites are built to order and quoted per project.
+              </div>
+              <ul className="hx-ticket-rows">
+                {sheetRows.map((row) => (
+                  <li key={row.idx}>
+                    <Link href={row.href}>
+                      <span className="hx-row-idx">{row.idx}</span>
+                      <span className="hx-row-main">
+                        <strong>{row.name}</strong>
+                        <small>{row.note}</small>
+                      </span>
+                      <span className="hx-row-price">{row.price}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="hx-ticket-foot">
+                ✂ Prices are read from our database when this page loads. Websites are quoted per
+                project.
+              </p>
+            </div>
+
+            <div className="hx-stamp" aria-hidden="true">
+              <span>EST.</span>
+              <strong>2024</strong>
+              <em>Nairobi</em>
             </div>
           </aside>
         </div>
       </section>
 
-      <section className="hp-strip" aria-label="How MZAZI TECH works">
-        <div className="corp-wrap">
-          <div className="hp-strip-grid">
-            <div className="hp-strip-item">
-              <h3>One wallet for everything</h3>
-              <p>Put money in with M-PESA, a card or an invoice. Every service you buy comes out of that same balance.</p>
-            </div>
-            <div className="hp-strip-item">
-              <h3>You get the server, not a promise</h3>
-              <p>Panels and VPS boxes are created through the provider&apos;s API after you pay, then show up in your dashboard with logins.</p>
-            </div>
-            <div className="hp-strip-item">
-              <h3>Pairing from the website</h3>
-              <p>Ask for a WhatsApp pairing code on the page. The bot that is already running picks the job up and sends the code back.</p>
-            </div>
-            <div className="hp-strip-item">
-              <h3>Someone's name on it</h3>
-              <p>MZAZI TECH is owned and run by Dominic Mokua Kerubo. WhatsApp or call him, it&apos;s his line.</p>
-            </div>
+      {/* Fact band */}
+      <section className="hx-facts" aria-label="MZAZI TECH at a glance">
+        <div className="hx-wrap hx-facts-grid">
+          <div className="hx-fact">
+            <strong>{endpoints > 0 ? endpoints : '—'}</strong>
+            <span>API endpoints live right now</span>
+          </div>
+          <div className="hx-fact">
+            <strong>{cheapestPanel !== null ? fmtKes(cheapestPanel) : 'KES 5'}</strong>
+            <span>Panel hosting, from / month</span>
+          </div>
+          <div className="hx-fact">
+            <strong>{cheapestVps !== null ? fmtKes(cheapestVps) : 'KES 650'}</strong>
+            <span>NVMe VPS, from</span>
+          </div>
+          <div className="hx-fact">
+            <strong>2 yrs</strong>
+            <span>Website maintenance included</span>
           </div>
         </div>
       </section>
 
-      <section className="hp-section">
-        <div className="corp-wrap">
-          <div className="hp-sec-head">
-            <div>
-              <span className="hp-sec-idx">01 / WHAT WE SELL</span>
-              <h2>Six things we sell.</h2>
-            </div>
-            <p>
+      {/* Services */}
+      <section className="hx-services" id="services">
+        <div className="hx-wrap">
+          <div className="hx-sec-head">
+            <p className="hx-label">(01) — What we sell</p>
+            <h2 className="hx-h2">
+              Six things, <em>done properly.</em>
+            </h2>
+            <p className="hx-sec-lead">
               Five of them you can buy from this site today. Websites are built to order, with a
               written quote before anyone starts. If a price is on the page, that is what checkout
               charges you.
             </p>
           </div>
 
-          <div className="hp-services">
+          <div className="hx-bento">
             {SERVICES.map((s) => (
-              <Link key={s.n} href={s.href} className="hp-service-row">
-                <span className="hp-service-num">{s.n}</span>
-                <span className="hp-service-name">{s.name}</span>
+              <Link key={s.n} href={s.href} className={`hx-card${s.wide ? ' hx-card-wide' : ''}`}>
+                <span className="hx-card-num">{s.n}</span>
+                <h3>{s.name}</h3>
                 <p>{s.body}</p>
-                <span className="hp-service-meta">
-                  {s.meta}
+                <span className="hx-card-meta">
+                  <b>{s.meta}</b>
                   <span>{s.metaNote}</span>
                 </span>
               </Link>
             ))}
           </div>
-
-          <div className="hp-gallery">
-            <figure className="hp-shot">
-              <img
-                src="/images/server-aisle.webp"
-                alt="Rows of server racks in a data centre aisle"
-                width="1400"
-                height="933"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>
-                <span>01 — Hosting</span>
-                <strong>Real racks, not a laptop under a desk</strong>
-                <small>Panels and VPS nodes are set up by the provider&apos;s API the moment you pay.</small>
-              </figcaption>
-            </figure>
-            <figure className="hp-shot">
-              <img
-                src="/images/phone-night.webp"
-                alt="A hand holding a phone, lit by its screen in a dark room"
-                width="1400"
-                height="788"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>
-                <span>02 — Automation</span>
-                <strong>Bots that still answer at 2am</strong>
-                <small>Pair a number on the site and the running bot takes the job off the queue.</small>
-              </figcaption>
-            </figure>
-            <figure className="hp-shot">
-              <img
-                src="/images/code-screen.webp"
-                alt="A laptop screen showing code in a dark room"
-                width="1400"
-                height="934"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>
-                <span>03 — Developers</span>
-                <strong>One key, the whole catalogue</strong>
-                <small>Call the API from your own app and watch every call land in your dashboard.</small>
-              </figcaption>
-            </figure>
-          </div>
         </div>
       </section>
 
-      <section className="hp-section is-band">
-        <div className="corp-wrap">
-          <div className="hp-split">
-            <div className="hp-prose">
-              <span className="hp-sec-idx">02 / HOW IT WORKS</span>
-              <h2 style={{ margin: '0 0 18px', fontSize: 'clamp(1.55rem, 3vw, 2.1rem)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.12 }}>
-                Sign up to running server, in four steps.
-              </h2>
-              <p>
-                Nobody calls you to close a hosting sale here. Make an account, put money in the
-                wallet, pick what you want and it gets built for you.
-              </p>
-              <ol className="hp-steps">
-                <li>
-                  <span className="n">01</span>
-                  <span><b>Make an account.</b> You get a wallet and your own referral code straight away.</span>
-                </li>
-                <li>
-                  <span className="n">02</span>
-                  <span><b>Add money.</b> Mobile money, a card or an invoice. We check the payment on our server before it lands in your wallet.</span>
-                </li>
-                <li>
-                  <span className="n">03</span>
-                  <span><b>Pick a service.</b> Panel, VPS, bot plan or API key. The price comes off your wallet and is written on your statement.</span>
-                </li>
-                <li>
-                  <span className="n">04</span>
-                  <span><b>Take it from there.</b> Logins, renewals, paired devices, keys and usage all sit in your dashboard.</span>
-                </li>
-              </ol>
-              <p style={{ marginTop: 18 }}>
-                Stuck on an invoice or moving from another host? <Link href="/contact">Message us</Link>.
-              </p>
-            </div>
+      {/* How it works */}
+      <section className="hx-how" id="how">
+        <div className="hx-wrap hx-how-grid">
+          <div className="hx-how-intro">
+            <p className="hx-label">(02) — How it works</p>
+            <h2 className="hx-h2">
+              Sign up to a running server, <em>in four steps.</em>
+            </h2>
+            <p>
+              Nobody calls you to close a hosting sale here. Make an account, put money in the
+              wallet, pick what you want and it gets built for you.
+            </p>
+            <Link href="/signup" className="hx-btn hx-btn-ink hx-btn-sm">
+              Start now <Icons.ArrowRight size={15} />
+            </Link>
+          </div>
 
-            <div className="hp-term" aria-label="Example API calls">
-              <div className="hp-term-head">
-                <span>how a customer buys</span>
-                <span>https</span>
+          <ol className="hx-steps">
+            <li>
+              <span className="hx-step-n">1</span>
+              <div>
+                <h3>Make an account</h3>
+                <p>You get a wallet and your own referral code straight away.</p>
               </div>
-              <pre>{`# 1. put money in the wallet (M-PESA prompt)
+            </li>
+            <li>
+              <span className="hx-step-n">2</span>
+              <div>
+                <h3>Add money</h3>
+                <p>Mobile money, a card or an invoice. We check the payment on our server before it lands in your wallet.</p>
+              </div>
+            </li>
+            <li>
+              <span className="hx-step-n">3</span>
+              <div>
+                <h3>Pick a service</h3>
+                <p>Panel, VPS, bot plan or API key. The price comes off your wallet and is written on your statement.</p>
+              </div>
+            </li>
+            <li>
+              <span className="hx-step-n">4</span>
+              <div>
+                <h3>Take it from there</h3>
+                <p>Logins, renewals, paired devices, keys and usage all sit in your dashboard.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div className="hx-wrap">
+          <div className="hx-note" aria-label="Example API calls">
+            <div className="hx-note-head">
+              <span>how a customer buys</span>
+              <span>https</span>
+            </div>
+            <pre>{`# 1. put money in the wallet (M-PESA prompt)
 POST /api/wallet/deposit/mpesa
 { "amount": 500 }
 
@@ -339,59 +393,135 @@ GET  https://www.mzazi.shop/api/<endpoint>
 
 # price, balance, ownership and payment
 # status are checked again on our side.`}</pre>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="hp-section">
-        <div className="corp-wrap">
-          <div className="hp-owner">
-            <div>
-              <div className="hp-owner-label">Who&apos;s behind it</div>
+      {/* Gallery */}
+      <section className="hx-gallery" aria-label="Inside MZAZI TECH">
+        <div className="hx-wrap">
+          <p className="hx-label">(03) — A look inside</p>
+          <div className="hx-shots">
+            <figure className="hx-shot hx-shot-a">
+              <span className="hx-tape" aria-hidden="true" />
+              <img src="/images/server-aisle.webp" alt="Rows of server racks in a data centre aisle" width="1400" height="933" loading="lazy" decoding="async" />
+              <figcaption>
+                <span>01 — Hosting</span>
+                <strong>Real racks, not a laptop under a desk.</strong>
+                <small>Panels and VPS nodes are set up by the provider&rsquo;s API the moment you pay.</small>
+              </figcaption>
+            </figure>
+            <figure className="hx-shot hx-shot-b">
+              <span className="hx-tape" aria-hidden="true" />
+              <img src="/images/phone-night.webp" alt="A hand holding a phone, lit by its screen in a dark room" width="1400" height="788" loading="lazy" decoding="async" />
+              <figcaption>
+                <span>02 — Automation</span>
+                <strong>Bots that still answer at 2am.</strong>
+                <small>Pair a number on the site and the running bot takes the job off the queue.</small>
+              </figcaption>
+            </figure>
+            <figure className="hx-shot hx-shot-c">
+              <span className="hx-tape" aria-hidden="true" />
+              <img src="/images/workspace-night.webp" alt="A quiet workspace at night" width="1400" height="933" loading="lazy" decoding="async" />
+              <figcaption>
+                <span>03 — Developers</span>
+                <strong>One key, the whole catalogue.</strong>
+                <small>Call the API from your own app and watch every call land in your dashboard.</small>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* Founder */}
+      <section className="hx-founder">
+        <div className="hx-wrap hx-founder-grid">
+          <div className="hx-founder-mark">
+            <img
+              src="/images/dominic-mokua-360.webp"
+              alt="Dominic Mokua Kerubo, Founder and CEO of MZAZI TECH INC"
+              width="84"
+              height="84"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="hx-founder-body">
+            <p className="hx-label">(04) — Who&rsquo;s behind it</p>
+            <blockquote>
               <p>
-                <strong>Dominic Mokua Kerubo</strong> started MZAZI TECH INC and still runs it
-                himself. He is the one answering the WhatsApp line. He started the company in
-                2024 because hosting and WhatsApp tools in Kenya were either priced for big
-                corporates or fell over when you actually needed them. So he sells them directly,
-                puts the prices on the page and answers his own phone.
+                Dominic Mokua Kerubo started MZAZI TECH INC in 2024 and still runs it himself. He is
+                the one answering the WhatsApp line. Hosting and WhatsApp tools in Kenya were either
+                priced for big corporates or fell over when you actually needed them — so he sells
+                them directly, puts the prices on the page, and answers his own phone.
               </p>
-              <div className="hp-owner-links">
-                <Link href="/about">Read the full story</Link>
-                <Link href="/company">Company facts &amp; ownership</Link>
-                <Link href="/contact">Contact Dominic</Link>
-              </div>
-            </div>
-            <div className="hp-owner-mark">
-              <img
-                src="/images/dominic-mokua-360.webp"
-                alt="Dominic Mokua Kerubo, Founder and CEO of MZAZI TECH INC"
-                width="84"
-                height="84"
-                loading="lazy"
-                decoding="async"
-              />
+              <footer>
+                <strong>Dominic Mokua Kerubo</strong>
+                <span>Founder &amp; Chief Executive Officer, MZAZI TECH INC</span>
+              </footer>
+            </blockquote>
+            <div className="hx-founder-links">
+              <Link href="/about">Read the full story</Link>
+              <Link href="/company">Company facts &amp; ownership</Link>
+              <Link href="/contact">Contact Dominic</Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="hp-close">
-        <div className="corp-wrap hp-close-inner">
+      {/* FAQ */}
+      <section className="hx-faq" id="faq">
+        <div className="hx-wrap hx-faq-grid">
           <div>
-            <h2>Need something that isn&apos;t on the shelf?</h2>
-            <p>
-              We also build integrations, automations and internal tools around systems you
-              already use. Tell us what you are trying to run. If we are the wrong people for it,
-              we will say so.
+            <p className="hx-label">(05) — Questions</p>
+            <h2 className="hx-h2">
+              Asked before <em>you ask.</em>
+            </h2>
+            <p className="hx-sec-lead">
+              Still stuck? <Link href="/help">Browse the help centre</Link> or message us on WhatsApp.
             </p>
           </div>
-          <div className="hp-close-actions">
-            <Link href="/contact" className="btn btn-primary">Talk to us</Link>
-            <Link href="/services" className="btn btn-ghost">See our services</Link>
+          <div className="hx-faq-list">
+            {FAQS.map((item) => (
+              <details key={item.q}>
+                <summary>
+                  <span>{item.q}</span>
+                  <i aria-hidden="true">+</i>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
-    </>
+
+      {/* Closing */}
+      <section className="hx-close">
+        <div className="hx-wrap hx-close-grid">
+          <div>
+            <p className="hx-label">(06) — Next step</p>
+            <h2 className="hx-h2">
+              Need something that <em>isn&rsquo;t on the shelf?</em>
+            </h2>
+            <p>
+              We also build integrations, automations and internal tools around systems you already
+              use. Tell us what you are trying to run. If we are the wrong people for it, we will
+              say so.
+            </p>
+          </div>
+          <div className="hx-close-actions">
+            <Link href="/contact" className="hx-btn hx-btn-lime">
+              Talk to us <Icons.ArrowRight size={16} />
+            </Link>
+            <Link href="/services" className="hx-btn hx-btn-line-light">
+              See our services
+            </Link>
+            <a className="hx-close-wa" href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">
+              WhatsApp +254 743 177 847
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

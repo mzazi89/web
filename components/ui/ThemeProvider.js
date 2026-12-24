@@ -15,23 +15,28 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 export const THEME_KEY = 'mzazi-theme';
 
 /** Runs before paint, in <head>. Kept dependency-free and tiny on purpose. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_KEY}';var s=localStorage.getItem(k)||'dark';if(s==='system')s='dark';var r=document.documentElement;r.setAttribute('data-theme',s==='light'?'light':'dark');r.style.colorScheme=s==='light'?'light':'dark';}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var k='${THEME_KEY}';var s=localStorage.getItem(k)||'light';if(s==='system'){s=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}var r=document.documentElement;r.setAttribute('data-theme',s==='dark'?'dark':'light');r.style.colorScheme=s==='dark'?'dark':'light';}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 const ThemeContext = createContext({ theme: 'system', resolved: 'light', setTheme: () => {} });
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState('dark');
-  const [resolved, setResolved] = useState('dark');
+  const [theme, setThemeState] = useState('light');
+  const [resolved, setResolved] = useState('light');
 
-  // The site is dark-first: 'system' resolves to dark as well.
-  const resolve = useCallback((value) => (value === 'light' ? 'light' : 'dark'), []);
+  // Paper is the default; 'system' follows the OS colour scheme.
+  const resolve = useCallback((value) => {
+    if (value === 'dark') return 'dark';
+    if (value === 'system' && typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return 'light';
+  }, []);
 
   /** Push the theme to the DOM and the browser chrome. */
   const apply = useCallback((value) => {
     const root = document.documentElement;
-    root.setAttribute('data-theme', value === 'light' ? 'light' : 'dark');
-
     const next = resolve(value);
+    root.setAttribute('data-theme', next);
     root.style.colorScheme = next;
 
     // A media-less theme-color wins over the two prefers-color-scheme metas in
@@ -43,14 +48,14 @@ export function ThemeProvider({ children }) {
       meta.setAttribute('data-dynamic', 'true');
       document.head.appendChild(meta);
     }
-    meta.setAttribute('content', next === 'dark' ? '#08090B' : '#F4F5F7');
+    meta.setAttribute('content', next === 'dark' ? '#08090B' : '#F4EFE3');
     return next;
   }, [resolve]);
 
   // Adopt whatever the boot script already stored.
   useEffect(() => {
-    let stored = 'dark';
-    try { stored = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
+    let stored = 'light';
+    try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch {}
     setThemeState(stored);
     setResolved(apply(stored));
   }, [apply]);

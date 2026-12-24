@@ -6,9 +6,13 @@
 // The files now live in app/fonts/ and are bundled by next/font/local, so
 // builds are deterministic and there is no third-party font request at runtime.
 //
-//   • Roboto — one variable file (100–900), used for UI and body copy.
+//   • Roboto — one variable file (100–900), used for long-form body copy.
 //   • IBM Plex Mono — 400/500/600 for prices, keys and code, where tabular
 //     digits matter.
+//   • Space Grotesk — 300–700, the UI / display grotesk for the editorial look.
+//   • Instrument Serif — 400 roman + italic, the headline serif.
+//
+// All four families are licensed under the SIL Open Font License; see OFL.txt.
 
 import localFont from 'next/font/local';
 
@@ -34,4 +38,25 @@ export const monoFont = localFont({
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 });
 
-export const fontClassNames = `${appFont.variable} ${monoFont.variable}`;
+export const groteskFont = localFont({
+  src: './fonts/space-grotesk.woff2',
+  weight: '300 700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-grotesk',
+  preload: true,
+  fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Arial', 'sans-serif'],
+});
+
+export const serifFont = localFont({
+  src: [
+    { path: './fonts/instrument-serif.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/instrument-serif-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  display: 'swap',
+  variable: '--font-serif',
+  preload: true,
+  fallback: ['Georgia', 'Times New Roman', 'serif'],
+});
+
+export const fontClassNames = `${appFont.variable} ${monoFont.variable} ${groteskFont.variable} ${serifFont.variable}`;

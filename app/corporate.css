@@ -101,7 +101,7 @@
   --blue-a35: rgba(52, 211, 232, 0.35);
   --blue-a45: rgba(52, 211, 232, 0.45);
 
-  --font-display: var(--font-app), 'Roboto', system-ui, sans-serif;
+  --font-display: var(--font-grotesk), 'Space Grotesk', system-ui, sans-serif;
   --font-body: var(--font-app), 'Roboto', system-ui, sans-serif;
   --font-mono: var(--font-mono-app), 'IBM Plex Mono', ui-monospace, monospace;
 
@@ -136,27 +136,27 @@
 /* Light mode is still available from the theme toggle, with the same geometry. */
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f5f6f8;
-  --bg-2: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f0f2f5;
-  --surface-3: #e7eaef;
-  --surface-solid: #ffffff;
-  --line: #d8dde5;
-  --line-soft: #e6e9ee;
-  --ink: #0b0d10;
-  --ink-2: #333a45;
-  --muted: #565f6d;
-  --dim: #6b7482;
-  --brand: #1f56e0;
-  --brand-bright: #2f6bff;
-  --brand-deep: #1745b8;
-  --brand-tint: rgba(31, 86, 224, 0.10);
-  --blue: #0a8ea3;
-  --blue-bright: #0fa5bd;
-  --blue-deep: #08778a;
-  --blue-tint: rgba(10, 142, 163, 0.10);
-  --header-bg: rgba(245, 246, 248, 0.95);
+  --bg: #f4efe3;
+  --bg-2: #fbf8f0;
+  --surface: #fffdf6;
+  --surface-2: #f8f3e8;
+  --surface-3: #ebe3d1;
+  --surface-solid: #fffdf6;
+  --line: #d6cdb9;
+  --line-soft: #e6dfce;
+  --ink: #121212;
+  --ink-2: #35322b;
+  --muted: #5f5a4d;
+  --dim: #7a7465;
+  --brand: #1f3bff;
+  --brand-bright: #3d57ff;
+  --brand-deep: #142ccf;
+  --brand-tint: rgba(31, 59, 255, 0.10);
+  --blue: #0a7f68;
+  --blue-bright: #0e9a7e;
+  --blue-deep: #076451;
+  --blue-tint: rgba(10, 127, 104, 0.10);
+  --header-bg: rgba(244, 239, 227, 0.94);
   --good: #18794e;
   --bad: #b42335;
   --warn: #8a6413;
@@ -766,12 +766,46 @@ select.input, textarea.input {
   .corp-footer { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 
+/* ── Editorial identity pass (paper & signal) ─────────────────────────── */
+.corp-header {
+  background: var(--header-bg);
+  border-bottom: 1.5px solid var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.corp-header-inner { height: 72px; }
+.corp-nav-link {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 8px 13px;
+  color: var(--ink-2);
+}
+.corp-nav-link:hover { background: var(--ink); color: var(--bg); }
+.corp-nav-link.is-active { color: var(--ink); background: transparent; border-color: var(--ink); }
+.corp-nav-link.is-active::after { display: none; }
+.corp-more-btn.is-open { background: var(--ink); color: var(--bg); }
+.corp-mega { border: 1.5px solid var(--ink); border-radius: 14px; }
+.corp-mega-title { color: var(--muted); }
+.corp-mega-link:hover { color: var(--brand); }
+.corp-btn, .btn { border-radius: 999px; }
+.corp-btn-sm, .btn-sm { border-radius: 999px; }
+.corp-btn-solid {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 /* ───────────────────────────── 5. FOOTER ─────────────────────────────────── */
 
 .corp-footer {
   margin-top: 56px;
-  border-top: 1px solid var(--line);
-  background: var(--bg-2);
+  border-top: 1.5px solid var(--ink);
+  background: var(--bg);
   padding: 56px 0 22px;
   color: var(--muted);
   font-size: 13.5px;
@@ -784,13 +818,15 @@ select.input, textarea.input {
 }
 @media (max-width: 900px) { .corp-footer-top { grid-template-columns: 1fr; gap: 34px; } }
 .corp-footer-brand {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 18px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.7rem);
+  line-height: 1;
   letter-spacing: -0.02em;
   color: var(--ink);
+  text-transform: none;
 }
-.corp-footer-brand span { color: var(--muted); font-weight: 500; letter-spacing: 0.08em; font-size: 13px; margin-left: 4px; }
+.corp-footer-brand span { color: var(--muted); font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.12em; font-size: 10.5px; margin-left: 6px; vertical-align: middle; }
 .corp-footer-blurb { margin: 14px 0 20px; max-width: 46ch; line-height: 1.65; color: var(--muted); }
 .corp-footer-blurb strong { color: var(--ink-2); font-weight: 500; }
 .corp-footer-contact { margin: 0; display: grid; gap: 10px; }
@@ -830,7 +866,7 @@ select.input, textarea.input {
   justify-content: space-between;
   gap: 8px 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--line-soft);
+  border-top: 1px dashed var(--line);
   font-size: 12px;
   color: var(--dim);
 }
@@ -1806,10 +1842,9 @@ select.input, textarea.input {
 
 /* Footer — Nairobi from the air, barely there */
 .corp-footer {
-  background:
-    linear-gradient(180deg, rgba(12, 14, 17, 0.95) 0%, rgba(8, 9, 11, 0.985) 60%, #08090b 100%),
-    url('/images/nairobi-aerial.webp') center 62% / cover no-repeat;
+  background: var(--bg);
 }
+.corp-main:has(.hx) + .corp-footer { margin-top: 0; }
 
 /* Sign-in canvas: a faint fibre texture behind the two columns */
 .auth-corp {
@@ -1912,15 +1947,15 @@ select.input, textarea.input {
 
 [data-theme='light'] .corp-main::before {
   background:
-    linear-gradient(180deg, rgba(245, 246, 248, 0.62) 0%, rgba(245, 246, 248, 0.88) 48%, #f5f6f8 96%),
+    linear-gradient(180deg, rgba(244, 239, 227, 0.62) 0%, rgba(244, 239, 227, 0.88) 48%, #f4efe3 96%),
     url('/images/server-aisle.webp') center 34% / cover no-repeat;
   opacity: 1;
 }
 
 [data-theme='light'] .hp-hero {
   background:
-    linear-gradient(90deg, #f5f6f8 0%, rgba(245, 246, 248, 0.97) 34%, rgba(245, 246, 248, 0.86) 60%, rgba(245, 246, 248, 0.72) 100%),
-    linear-gradient(180deg, rgba(245, 246, 248, 0.28) 0%, rgba(245, 246, 248, 0.3) 42%, #f5f6f8 100%),
+    linear-gradient(90deg, #f4efe3 0%, rgba(244, 239, 227, 0.97) 34%, rgba(244, 239, 227, 0.86) 60%, rgba(244, 239, 227, 0.72) 100%),
+    linear-gradient(180deg, rgba(244, 239, 227, 0.28) 0%, rgba(244, 239, 227, 0.3) 42%, #f4efe3 100%),
     url('/images/nairobi-aerial.webp') center 56% / cover no-repeat;
 }
 [data-theme='light'] .hp-hero::before {
@@ -1931,32 +1966,30 @@ select.input, textarea.input {
 @media (max-width: 960px) {
   [data-theme='light'] .hp-hero {
     background:
-      linear-gradient(180deg, rgba(245, 246, 248, 0.88) 0%, rgba(245, 246, 248, 0.94) 48%, #f5f6f8 100%),
+      linear-gradient(180deg, rgba(244, 239, 227, 0.88) 0%, rgba(244, 239, 227, 0.94) 48%, #f4efe3 100%),
       url('/images/nairobi-aerial.webp') center 35% / cover no-repeat;
   }
 }
 
 [data-theme='light'] .hp-close {
   background:
-    linear-gradient(90deg, rgba(245, 246, 248, 0.96) 0%, rgba(245, 246, 248, 0.9) 48%, rgba(245, 246, 248, 0.82) 100%),
+    linear-gradient(90deg, rgba(244, 239, 227, 0.96) 0%, rgba(244, 239, 227, 0.9) 48%, rgba(244, 239, 227, 0.82) 100%),
     url('/images/light-tunnel.webp') center 46% / cover no-repeat;
 }
 
 [data-theme='light'] .sp-how {
   background:
-    linear-gradient(180deg, rgba(240, 242, 245, 0.94) 0%, rgba(245, 246, 248, 0.97) 100%),
+    linear-gradient(180deg, rgba(247, 243, 234, 0.94) 0%, rgba(244, 239, 227, 0.97) 100%),
     url('/images/workspace-night.webp') center 55% / cover no-repeat;
 }
 
 [data-theme='light'] .corp-footer {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(245, 246, 248, 0.96) 60%, #f5f6f8 100%),
-    url('/images/fiber-blue.webp') center 50% / cover no-repeat;
+  background: var(--bg);
 }
 
 [data-theme='light'] .auth-corp {
   background:
-    linear-gradient(180deg, rgba(245, 246, 248, 0.84) 0%, rgba(245, 246, 248, 0.93) 55%, #f5f6f8 100%),
+    linear-gradient(180deg, rgba(244, 239, 227, 0.84) 0%, rgba(244, 239, 227, 0.93) 55%, #f4efe3 100%),
     url('/images/nairobi-dusk.webp') center 40% / cover no-repeat;
 }
 
