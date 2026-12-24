@@ -168,7 +168,7 @@ export default function CompanyPage() {
           <Badge tone="blue" style={{ marginBottom: 16 }}>Company</Badge>
           <h1 style={{ fontSize: 'clamp(1.9rem, 5vw, 2.6rem)', fontWeight: 900, lineHeight: 1.15, marginBottom: 16 }}>
             MZAZI TECH is owned and run by{' '}
-            <span style={{ color: 'var(--blue)' }}>Dominic Mokua Kerubo</span>.
+            <span style={{ color: 'var(--brand)', fontStyle: 'italic' }}>Dominic Mokua Kerubo</span>.
           </h1>
           <p className="lede" style={{ maxWidth: 640 }}>
             He is the founder and the Chief Executive Officer of MZAZI TECH INC. Not a

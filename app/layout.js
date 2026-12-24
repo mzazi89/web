@@ -9,6 +9,7 @@ import { ThemeProvider, THEME_BOOT_SCRIPT } from '../components/ui/ThemeProvider
 import { ToastProvider } from '../components/ui/Toast';
 import './globals.css';
 import './corporate.css';
+import './editorial.css';
 
 export const metadata = {
   metadataBase: new URL('https://www.mzazi.shop'),
