@@ -67,6 +67,26 @@ export default function SiteFooter() {
   return (
     <footer className="corp-footer no-print" aria-label="Site information">
       <div className="corp-wrap">
+        <div className="corp-footer-cta">
+          <div>
+            <p className="corp-footer-kicker">(Next step)</p>
+            <h2 className="corp-footer-title">
+              Let&rsquo;s build <em>something.</em>
+            </h2>
+          </div>
+          <div className="corp-footer-cta-actions">
+            <Link href="/signup" className="corp-btn corp-btn-solid">Create an account</Link>
+            <a
+              href={`https://wa.me/${CONTACT.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="corp-btn corp-btn-ghost"
+            >
+              WhatsApp us
+            </a>
+          </div>
+        </div>
+
         <div className="corp-footer-top">
           <div className="corp-footer-brandcol">
             <div className="corp-footer-brand">MZAZI TECH <span>INC</span></div>

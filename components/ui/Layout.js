@@ -15,47 +15,28 @@ import { MoreVertical, ChevronRight, Check } from './Icons';
 export function PageHeader({ title, description, icon, actions, breadcrumb, className = '' }) {
   return (
     <header className={`page-head ${className}`}>
-      <div style={{ minWidth: 0 }}>
-        {breadcrumb && (
-          <nav aria-label="Breadcrumb" style={{ marginBottom: 6 }}>
-            <ol style={{ display: 'flex', alignItems: 'center', gap: 4, listStyle: 'none', margin: 0, padding: 0, fontSize: 12, color: 'var(--dim)', flexWrap: 'wrap' }}>
-              {breadcrumb.map((b, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  {i > 0 && <ChevronRight size={13} />}
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
-          {icon && (
-            <span
-              aria-hidden="true"
-              style={{
-                width: 40, height: 40, flex: '0 0 40px',
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                borderRadius: 'var(--r-md)',
-                background: 'linear-gradient(135deg, var(--brand-tint), var(--pink-tint) 55%, var(--blue-tint))',
-                color: 'var(--brand)',
-              }}
-            >
-              {icon}
-            </span>
+      <div className="page-head-main">
+        <div className="page-head-top">
+          {icon && <span className="page-head-icon" aria-hidden="true">{icon}</span>}
+          {breadcrumb && (
+            <nav aria-label="Breadcrumb" className="page-head-crumb">
+              <ol>
+                {breadcrumb.map((b, i) => (
+                  <li key={i}>
+                    {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ol>
+            </nav>
           )}
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 'clamp(1.35rem, 3.4vw, 1.85rem)', fontWeight: 700 }}>
-            {title}
-          </h1>
         </div>
-        {description && (
-          <p style={{ margin: '7px 0 0', color: 'var(--muted)', fontSize: 13.5, lineHeight: 1.6, maxWidth: 720 }}>
-            {description}
-          </p>
-        )}
+        <div className="page-head-row">
+          <h1 className="page-head-title">{title}</h1>
+          {actions && <div className="page-head-actions">{actions}</div>}
+        </div>
+        {description && <p className="page-head-lede">{description}</p>}
       </div>
-      {actions && (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', flex: '0 0 auto' }}>{actions}</div>
-      )}
     </header>
   );
 }
