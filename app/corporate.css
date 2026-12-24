@@ -776,14 +776,18 @@ select.input, textarea.input {
 .corp-header-inner { height: 72px; }
 .corp-nav-link {
   font-family: var(--font-display);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 8px 13px;
+  padding: 8px 10px;
   color: var(--ink-2);
+}
+@media (max-width: 1360px) {
+  .corp-header-inner { gap: 14px; }
+  .corp-nav-link { font-size: 10px; letter-spacing: 0.035em; padding: 7px 8px; }
 }
 .corp-nav-link:hover { background: var(--ink); color: var(--bg); }
 .corp-nav-link.is-active { color: var(--ink); background: transparent; border-color: var(--ink); }
@@ -2387,4 +2391,11 @@ select.input, textarea.input {
   .wb-sec { padding: 44px 0; }
   .wb-price-main, .wb-price-side { padding: 24px 20px; }
   .wb-close-box { padding: 24px 20px; }
+}
+
+
+/* Phones: let the navigation drawer take the full width so the page header
+   behind it never shows through as a second logo. */
+@media (max-width: 520px) {
+  .corp-drawer { width: 100vw; border-left: 0; }
 }
