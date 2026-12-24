@@ -48,6 +48,9 @@
 .hx img { max-width: 100%; display: block; }
 .hx a { color: inherit; text-decoration: none; }
 .hx h1, .hx h2, .hx h3 { margin: 0; color: inherit; letter-spacing: -0.01em; }
+/* the reset above outranks the single-class rules below, so restore their rhythm explicitly */
+.hx .hx-h1 { margin: 0 0 40px; }
+.hx .hx-h2 { margin: 0 0 24px; }
 
 .hx-wrap {
   width: 100%;
