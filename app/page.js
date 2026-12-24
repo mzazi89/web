@@ -302,9 +302,9 @@ export default async function HomePage() {
               Six things, <em>done properly.</em>
             </h2>
             <p className="hx-sec-lead">
-              Five of them you can buy from this site today. Websites are built to order, with a
-              written quote before anyone starts. If a price is on the page, that is what checkout
-              charges you.
+              Four of them you can buy from this site today. Websites are built to order from KES
+              20,000 with a written quote before anyone starts, and custom work starts with a
+              conversation. If a price is on the page, that is what checkout charges you.
             </p>
           </div>
 
