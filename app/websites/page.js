@@ -1,28 +1,29 @@
 import Link from 'next/link';
 import { Icons } from '@/components/ui';
+import WebsiteBooking from '@/components/WebsiteBooking';
 
 // MZAZI TECH — /websites (website design & development).
 //
-// The offer in one sentence: sites built to order, from KES 20,000, free
+// The offer in one sentence: sites built to order, from KES 25,000, free
 // maintenance for the first 24 months, domain and code handed over to the
 // client. The starting price and the two-year care window come from the
 // business, not from a table in the database, so they are constants here.
 
-const FROM_KES = 20000;
+const FROM_KES = 25000;
 const CARE_MONTHS = 24;
 const WHATSAPP = 'https://wa.me/254743177847?text=' + encodeURIComponent(
   'Hi MZAZI TECH, I would like a website. Here is what my business does: '
 );
 
 export const metadata = {
-  title: 'Website design & development in Nairobi, from KES 20,000',
+  title: 'Website design & development in Nairobi, from KES 25,000',
   description:
-    'MZAZI TECH INC designs and builds websites for Kenyan businesses: company sites, online shops with M-PESA and card checkout, and web apps. From KES 20,000 with free maintenance for the first two years.',
+    'MZAZI TECH INC designs and builds websites for Kenyan businesses: company sites, online shops with M-PESA and card checkout, and web apps. From KES 25,000 with free maintenance for the first two years.',
   alternates: { canonical: 'https://www.mzazi.shop/websites' },
   openGraph: {
     title: 'Website design & development — MZAZI TECH INC',
     description:
-      'Websites built to order in Nairobi. From KES 20,000, free maintenance for two years, and you own everything at handover.',
+      'Websites built to order in Nairobi. From KES 25,000, free maintenance for two years, and you own everything at handover.',
     url: 'https://www.mzazi.shop/websites',
     type: 'website',
   },
@@ -110,7 +111,7 @@ const STEPS = [
   {
     n: 'STEP 01',
     title: 'Tell us what you need.',
-    body: 'A WhatsApp message or a phone call is enough. What the business does, who the site is for, and one or two sites you like the look of.',
+    body: 'Use the short booking form on this page, or send a WhatsApp message. What the business does, who the site is for, and one or two sites you like the look of.',
   },
   {
     n: 'STEP 02',
@@ -132,7 +133,7 @@ const STEPS = [
 const FAQ = [
   {
     q: 'How much will my website cost?',
-    a: 'Projects start at KES 20,000. That is for a straightforward site. A shop with payments, or a system with logins, costs more because there is more to build and test. After we talk about what you need, you get one written figure. It does not move unless you ask for more work.',
+    a: 'The Starter package is KES 25,000 for a clean company site of up to five pages. Business is KES 50,000 for up to ten pages with a gallery, reviews and news. Shop is KES 100,000 for an online store with M-PESA and card checkout, and custom web apps start at KES 180,000. Every package includes 24 months of care. If your job falls between packages we quote one written figure before anything starts.',
   },
   {
     q: 'How long does it take to build?',
@@ -217,10 +218,10 @@ export default function WebsitesPage() {
               extra cost.
             </p>
             <div className="wb-cta-row">
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                <Icons.WhatsApp size={15} /> Start a project on WhatsApp
-              </a>
-              <Link href="#pricing" className="btn btn-ghost">See pricing</Link>
+              <Link href="#book" className="btn btn-primary">
+                Book a website <Icons.ArrowRight size={15} />
+              </Link>
+              <Link href="#pricing" className="btn btn-ghost">See packages &amp; prices</Link>
             </div>
             <div className="wb-pill">
               <b>From KES {FROM_KES.toLocaleString('en-KE')}</b>
@@ -277,64 +278,13 @@ export default function WebsitesPage() {
         </div>
       </section>
 
-      <section className="wb-sec is-band" id="pricing">
-        <div className="corp-wrap">
-          <div className="wb-sec-head">
-            <div>
-              <span className="wb-idx">02 / Pricing</span>
-              <h2>Starts at KES {FROM_KES.toLocaleString('en-KE')}, and that is a real price.</h2>
-            </div>
-            <p>
-              The starting price covers a proper, custom-built site, not a template with your name
-              typed over it. What you actually pay depends on how big the job is; the things that
-              move the number are listed here so there are no surprises.
-            </p>
-          </div>
-
-          <div className="wb-price">
-            <div className="wb-price-main">
-              <span className="wb-price-label">Projects start from</span>
-              <div className="wb-price-figure">KES {FROM_KES.toLocaleString('en-KE')}<span>one-off</span></div>
-              <p>
-                Final quote depends on the scale of the website you need. One written figure,
-                agreed before any work starts.
-              </p>
-              <div className="wb-price-note">
-                INCLUDES {CARE_MONTHS} MONTHS OF MAINTENANCE
-                <br />
-                AND THE DOMAIN, CODE AND LOGINS IN YOUR NAME
-              </div>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                <Icons.WhatsApp size={14} /> Ask for a quote
-              </a>
-            </div>
-            <div className="wb-price-side">
-              <h3>What changes the quote</h3>
-              <p>Tell us these five things and you can get a close number on the first call.</p>
-              <ul className="wb-drivers">
-                {DRIVERS.map(([label, text]) => (
-                  <li key={label}>
-                    <strong>{label}</strong>
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <p className="wb-honest">
-            <strong style={{ color: 'var(--ink)' }}>The honest part:</strong> nobody builds a site
-            with a shop, logins and a booking system for KES 20,000. That price is the starting
-            point for a clean, well-made company site. If what you need is bigger, we say so early
-            and quote for the real job.
-          </p>
-        </div>
-      </section>
+      <WebsiteBooking />
 
       <section className="wb-sec" id="why">
         <div className="corp-wrap">
           <div className="wb-sec-head">
             <div>
-              <span className="wb-idx">03 / Why it pays off</span>
+              <span className="wb-idx">04 / Why it pays off</span>
               <h2>What a good website does for a Kenyan business.</h2>
             </div>
             <p>
@@ -358,7 +308,7 @@ export default function WebsitesPage() {
         <div className="corp-wrap">
           <div className="wb-sec-head">
             <div>
-              <span className="wb-idx">04 / After launch</span>
+              <span className="wb-idx">05 / After launch</span>
               <h2>Two years of care, included.</h2>
             </div>
             <p>
@@ -399,7 +349,7 @@ export default function WebsitesPage() {
         <div className="corp-wrap">
           <div className="wb-sec-head">
             <div>
-              <span className="wb-idx">05 / How it goes</span>
+              <span className="wb-idx">06 / How it goes</span>
               <h2>Four steps, and you see the work at every one.</h2>
             </div>
             <p>
@@ -423,7 +373,7 @@ export default function WebsitesPage() {
         <div className="corp-wrap">
           <div className="wb-sec-head">
             <div>
-              <span className="wb-idx">06 / Questions</span>
+              <span className="wb-idx">07 / Questions</span>
               <h2>The things people ask before they say yes.</h2>
             </div>
             <p>
@@ -453,14 +403,14 @@ export default function WebsitesPage() {
               </p>
             </div>
             <div className="wb-close-actions">
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+              <Link href="#book" className="btn btn-primary">
+                Book a website <Icons.ArrowRight size={15} />
+              </Link>
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 <Icons.WhatsApp size={15} /> WhatsApp +254 743 177 847
               </a>
               <a href="tel:+254741388986" className="btn btn-ghost">
                 <Icons.Phone size={14} /> Call +254 741 388 986
-              </a>
-              <a href="mailto:mzazitechinc@gmail.com?subject=Website%20project" className="btn btn-ghost">
-                <Icons.Mail size={14} /> Email us
               </a>
             </div>
           </div>

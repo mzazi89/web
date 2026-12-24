@@ -224,7 +224,7 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          Websites are quoted per project and start at KES 20,000. The written quote and scope
+          Websites are quoted per project and start at KES 25,000. The written quote and scope
           we send you is what we deliver; anything asked for outside it gets its own quote
           before we start.
         </p>

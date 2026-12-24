@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'MZAZI TECH INC — Websites, servers & WhatsApp bots from Nairobi',
   description:
-    'MZAZI TECH INC designs websites from KES 20,000, runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. One wallet, paid in KES with M-PESA, card or IntaSend.',
+    'MZAZI TECH INC designs websites from KES 25,000, runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. One wallet, paid in KES with M-PESA, card or IntaSend.',
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
@@ -42,7 +42,7 @@ const SERVICES = [
     name: 'Website design & build',
     href: '/websites',
     body: 'A site that shows your work and loads fast on a phone, built to order. Two years of maintenance included.',
-    meta: 'From KES 20,000',
+    meta: 'From KES 25,000',
     metaNote: 'free 2-year care',
     wide: true,
   },
@@ -95,7 +95,7 @@ const FAQS = [
   },
   {
     q: 'Do I own the website you build for me?',
-    a: 'Yes. Websites are built to order from KES 20,000, you own the finished site, and two years of maintenance are included. You get a written quote before anyone starts.',
+    a: 'Yes. Websites are built to order from KES 25,000, you own the finished site, and two years of maintenance are included. You get a written quote before anyone starts.',
   },
   {
     q: 'How soon is a panel or VPS ready?',
@@ -150,13 +150,13 @@ export default async function HomePage() {
       idx: '05',
       name: 'Website design',
       note: 'Built to order · you own the site · 2 years of care',
-      price: 'from KES 20,000',
+      price: 'from KES 25,000',
       href: '/websites',
     },
   ];
 
   const ticker = [
-    'Websites from KES 20,000',
+    'Websites from KES 25,000',
     panelFrom ? `Panel hosting from ${fmtKes(panelFrom.price)}/mo` : 'Panel hosting from KES 100/mo',
     'NVMe VPS · root access',
     'WhatsApp bots · KES 100–250 / 30 days',
@@ -304,7 +304,7 @@ export default async function HomePage() {
             </h2>
             <p className="hx-sec-lead">
               Four of them you can buy from this site today. Websites are built to order from KES
-              20,000 with a written quote before anyone starts, and custom work starts with a
+              25,000 with a written quote before anyone starts, and custom work starts with a
               conversation. If a price is on the page, that is what checkout charges you.
             </p>
           </div>

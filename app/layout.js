@@ -20,7 +20,7 @@ export const metadata = {
     template: '%s · MZAZI TECH INC',
   },
   description:
-    'MZAZI TECH INC is a Nairobi technology company. Website design and development from KES 20,000, managed Pterodactyl panels, NVMe VPS, WhatsApp automation and a developer API platform, built and operated in Kenya.',
+    'MZAZI TECH INC is a Nairobi technology company. Website design and development from KES 25,000, managed Pterodactyl panels, NVMe VPS, WhatsApp automation and a developer API platform, built and operated in Kenya.',
   keywords:
     'MZAZI TECH, mzazi.shop, website design Kenya, web design Nairobi, website developer Kenya, Pterodactyl hosting Kenya, VPS Nairobi, WhatsApp bot Kenya, developer API, M-PESA payments',
   applicationName: 'MZAZI TECH',

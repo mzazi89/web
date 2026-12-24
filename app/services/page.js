@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Services',
   description:
-    'What MZAZI TECH INC does: website design and development from KES 20,000, managed Pterodactyl panels, VPS hosting, WhatsApp bot automation, developer APIs and custom engineering.',
+    'What MZAZI TECH INC does: website design and development from KES 25,000, managed Pterodactyl panels, VPS hosting, WhatsApp bot automation, developer APIs and custom engineering.',
   alternates: { canonical: 'https://www.mzazi.shop/services' },
 };
 
@@ -90,7 +90,7 @@ export default async function ServicesPage() {
                 <li>Free maintenance for the first 24 months after launch</li>
               </ul>
               <div className="sp-item-foot">
-                <span className="sp-price">From KES 20,000 · final quote depends on the scale</span>
+                <span className="sp-price">From KES 25,000 · final quote depends on the scale</span>
                 <Link href="/websites" className="btn btn-primary btn-sm">See websites &amp; pricing <Icons.ArrowRight size={14} /></Link>
                 <Link href="/websites#faq" className="btn btn-ghost btn-sm">Common questions</Link>
               </div>

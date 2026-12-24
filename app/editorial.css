@@ -1236,3 +1236,169 @@ body:has(.sp-cta) .corp-footer { padding-top: 40px; }
   .anim-reveal { opacity: 1 !important; }
   .page-anim { animation: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WEBSITE PACKAGES + BOOKING  (/websites)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.wbk-packs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 34px;
+  align-items: stretch;
+}
+.wbk-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 22px;
+  border: 1.5px solid var(--e-ink);
+  border-radius: 16px;
+  background: var(--e-ticket);
+  box-shadow: 4px 4px 0 var(--e-ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.wbk-pack:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--e-ink); }
+.wbk-pack.is-chosen { outline: 2px solid var(--e-cobalt); outline-offset: 3px; }
+[data-theme='dark'] .wbk-pack.is-chosen { outline-color: var(--e-lime); }
+.wbk-pack.is-featured { background: var(--e-ink); color: var(--e-paper); box-shadow: 4px 4px 0 var(--e-lime); }
+.wbk-pack.is-featured:hover { box-shadow: 6px 6px 0 var(--e-lime); }
+.wbk-pack-badge {
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  padding: 4px 10px;
+  border: 1.5px solid #101010;
+  border-radius: 999px;
+  background: var(--e-lime);
+  color: #101010;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.wbk-pack-name { margin: 0; font-size: clamp(1.7rem, 2.2vw, 2.1rem); line-height: 1; }
+.wbk-pack-tag { margin: 4px 0 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+.wbk-pack-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; font-family: var(--e-serif); font-size: clamp(1.6rem, 1.65vw, 1.9rem); line-height: 1; }
+.wbk-pack-price small, .wbk-pack-price span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; }
+.wbk-pack-body { margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; opacity: 0.84; }
+.wbk-pack-list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 7px; font-size: 13px; line-height: 1.45; }
+.wbk-pack-list li { display: flex; gap: 8px; align-items: flex-start; }
+.wbk-pack-list svg { flex: none; margin-top: 2px; color: var(--e-cobalt); }
+.wbk-pack.is-featured .wbk-pack-list svg { color: var(--e-lime); }
+.wbk-choose {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--e-ink);
+  border-radius: 999px;
+  background: var(--e-paper-2);
+  color: var(--e-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--e-ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.wbk-choose:hover { background: var(--e-lime); color: #101010; border-color: #101010; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--e-ink); }
+.wbk-pack.is-featured .wbk-choose { background: var(--e-lime); color: #101010; border-color: #101010; box-shadow: 2px 2px 0 var(--e-paper); }
+.wbk-pack.is-featured .wbk-choose:hover { background: var(--e-paper); color: #101010; }
+.wbk-note { margin: 24px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--e-ink-2); max-width: 80ch; }
+
+.wbk-book {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 22px;
+  margin-top: 34px;
+  align-items: start;
+}
+.wbk-summary {
+  border: 1.5px solid #101010;
+  border-radius: 18px;
+  background: #121212;
+  color: #f4efe3;
+  padding: 26px 24px;
+  box-shadow: 5px 5px 0 var(--e-lime);
+}
+.wbk-summary-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #c6f24e; }
+.wbk-summary h3 { margin: 10px 0 2px; font-size: 2.2rem; line-height: 1; color: #f4efe3; }
+.wbk-summary-tag { margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; }
+.wbk-summary-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed rgba(244, 239, 227, 0.28);
+  font-family: var(--e-serif);
+  font-size: 2.3rem;
+  line-height: 1;
+  color: #c6f24e;
+}
+.wbk-summary-price small, .wbk-summary-price span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244, 239, 227, 0.65); }
+.wbk-summary ul { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; font-size: 13px; line-height: 1.5; }
+.wbk-summary li { display: flex; gap: 8px; align-items: flex-start; }
+.wbk-summary li svg { flex: none; margin-top: 2px; color: #c6f24e; }
+.wbk-summary-foot { margin: 0; padding-top: 16px; border-top: 1px dashed rgba(244, 239, 227, 0.28); font-size: 12px; line-height: 1.6; opacity: 0.72; }
+
+.wbk-form-card {
+  border: 1.5px solid var(--e-ink);
+  border-radius: 18px;
+  background: var(--e-ticket);
+  box-shadow: 5px 5px 0 var(--e-ink);
+  padding: 26px 24px;
+  scroll-margin-top: 96px;
+}
+.wbk-form-title { margin: 0 0 16px; font-family: var(--e-serif); font-size: 1.9rem; line-height: 1; }
+.wbk-fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+.wbk-fieldset legend { padding: 0; margin-bottom: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--e-muted); }
+.wbk-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.wbk-pill {
+  padding: 9px 13px;
+  border: 1.5px solid var(--e-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--e-ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.wbk-pill:hover { background: var(--e-lime); color: #101010; border-color: #101010; }
+.wbk-pill.is-on, .wbk-pill.is-on:hover { background: var(--e-ink); color: var(--e-paper); }
+.wbk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.wbk-field { display: grid; gap: 6px; margin-top: 14px; }
+.wbk-field label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--e-muted); }
+.wbk-field label em { font-style: normal; opacity: 0.6; letter-spacing: 0.04em; }
+.wbk-field .input { width: 100%; }
+.wbk-field textarea.input { resize: vertical; min-height: 92px; }
+.wbk-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.wbk-err { margin: 12px 0 0; padding: 10px 12px; border: 1.5px solid #b42335; border-radius: 10px; background: #fdeceb; color: #8a1a26; font-size: 12.5px; line-height: 1.5; }
+.wbk-submit-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 18px; }
+.wbk-submit { min-height: 46px; }
+.wbk-submit:disabled { opacity: 0.65; cursor: progress; }
+.wbk-submit-note { margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--e-muted); }
+
+.wbk-done { display: grid; gap: 10px; }
+.wbk-done-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--e-ink); border-radius: 50%; background: var(--e-lime); color: #101010; }
+.wbk-done h3 { margin: 0; font-size: 2rem; line-height: 1; }
+.wbk-done p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--e-ink-2); }
+.wbk-done-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.wbk-done-small { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--e-muted) !important; }
+
+@media (max-width: 1100px) { .wbk-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .wbk-book { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .wbk-packs { grid-template-columns: 1fr; }
+  .wbk-row { grid-template-columns: 1fr; }
+  .wbk-form-card, .wbk-summary { padding: 20px 18px; }
+}

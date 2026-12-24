@@ -90,7 +90,7 @@ export default function AboutPage() {
             <p>
               Today the company sells six things: website design and development, panel
               hosting, VPS servers, WhatsApp automation, a developer API platform and custom
-              engineering. Websites start at KES 20,000 with two years of maintenance included.
+              engineering. Websites start at KES 25,000 with two years of maintenance included.
               We publish our prices, keep existing integrations working and answer messages
               ourselves.
             </p>
