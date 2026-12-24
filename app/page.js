@@ -21,7 +21,7 @@ async function loadCatalogue() {
   if (!process.env.DATABASE_URL) return empty;
   try {
     const [panels, vps, ep] = await Promise.all([
-      sql`SELECT name, price FROM packages WHERE active = true ORDER BY price ASC LIMIT 3`.catch(() => []),
+      sql`SELECT name, price FROM packages WHERE active = true ORDER BY price ASC LIMIT 12`.catch(() => []),
       sql`SELECT name, price, ram, disk FROM vps_packages WHERE active IS NOT FALSE ORDER BY price ASC LIMIT 3`.catch(() => []),
       sql`SELECT COUNT(*)::int AS n FROM endpoints WHERE is_active = true`.catch(() => [{ n: 0 }]),
     ]);
