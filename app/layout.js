@@ -1,4 +1,6 @@
 import Navbar from '../components/Navbar';
+import PageTransition from '../components/PageTransition';
+import Reveal from '../components/Reveal';
 import BottomNav from '../components/BottomNav';
 import TawkTo from '../components/TawkTo';
 import PwaProvider from '../components/PwaProvider';
@@ -159,8 +161,9 @@ export default function RootLayout({ children }) {
               <a href="#main-content" className="skip-link">Skip to content</a>
               <Navbar />
               <main id="main-content" className="corp-main">
-                {children}
+                <PageTransition>{children}</PageTransition>
               </main>
+              <Reveal />
               <SiteFooter />
               <BottomNav />
               <TawkTo />

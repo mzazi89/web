@@ -9,8 +9,8 @@ export default function manifest() {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#F8FAFD',
-    theme_color: '#2563EB',
+    background_color: '#F4EFE3',
+    theme_color: '#121212',
     categories: ['productivity', 'utilities', 'business'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

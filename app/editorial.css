@@ -1140,3 +1140,99 @@ body:has(.sp-cta) .corp-footer { padding-top: 40px; }
   line-height: 0.98;
 }
 .mkt-sub { margin-top: 10px; font-size: 15.5px; color: var(--e-ink-2); max-width: 56ch; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BRAND MARK + MOTION
+   ───────────────────────────────────────────────────────────────────────────
+   "Signal M" logo lockup, and the site-wide motion layer: page transitions,
+   scroll reveals (driven by components/Reveal.js), drawer/accordion entrances
+   and hover micro-interactions. Everything respects prefers-reduced-motion.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.mz-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.mz-mark { display: block; flex: none; border-radius: 24%; }
+.mz-wordmark { display: inline-flex; align-items: baseline; gap: 0.34em; line-height: 1; white-space: nowrap; }
+.mz-word {
+  font-family: var(--e-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--e-ink);
+}
+.mz-word-sub {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--e-muted);
+}
+
+/* Page transition */
+.page-anim { animation: page-in 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll reveal */
+.anim-reveal { opacity: 0; }
+.anim-reveal.is-in {
+  opacity: 1;
+  animation: reveal-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (scripting: none) { .anim-reveal { opacity: 1 !important; } }
+
+/* Drawer + accordion entrances */
+.corp-drawer { animation: drawer-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes drawer-in {
+  from { transform: translateX(28px); opacity: 0.35; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.corp-drawer-scrim { animation: scrim-in 0.25s ease both; }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+.corp-drawer-acc-panel { animation: acc-in 0.26s ease both; }
+@keyframes acc-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Live dot on the homepage price list */
+.hx-live.is-on i { animation: live-pulse 1.9s ease-in-out infinite; }
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(26, 122, 69, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(26, 122, 69, 0); }
+}
+
+/* Hover micro-interactions */
+.card, .mkt-card, .wp-card, .kpi, .dash-panel { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.card:hover, .mkt-card:hover, .wp-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--e-ink); }
+.kpi:hover, .dash-panel:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--e-ink); }
+.btn:active, .corp-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--e-ink); }
+.btn svg, .corp-btn svg { transition: transform 0.18s ease; }
+.btn:hover svg, .corp-btn:hover svg { transform: translateX(2px); }
+.icon-btn svg, .corp-icon-btn svg { transition: transform 0.35s ease; }
+.icon-btn:hover svg, .corp-icon-btn:hover svg { transform: rotate(24deg); }
+.corp-nav-link:active { transform: scale(0.97); }
+.corp-mega-link span { transition: color 0.15s ease, transform 0.18s ease; }
+.corp-mega-link:hover span { transform: translateX(3px); }
+.corp-footer-links a { transition: color 0.15s ease, padding-left 0.18s ease; }
+.corp-footer-links a:hover { padding-left: 3px; }
+.mz-brand .mz-mark { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.corp-brand:hover .mz-mark, .corp-drawer-head a:hover .mz-mark { transform: rotate(-6deg) scale(1.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-reveal { opacity: 1 !important; }
+  .page-anim { animation: none; }
+}

@@ -1,46 +1,42 @@
-// MZAZI TECH — wordmark.
+// MZAZI TECH — logo.
 //
-// Clean lockup: the M·T monogram tile plus the name. The seasonal holly,
-// garland and trees that used to live inside this component were removed with
-// the redesign — a technology company's logo should not change with the month.
+// "Signal M": an ink tile with a lime M and a cobalt dot — drawn inline as SVG
+// so it stays sharp at any size and follows the theme (the tile outline uses
+// currentColor, so it reads on both the paper and the dark canvas). The
+// wordmark pairs Instrument Serif with a small mono "TECH INC".
 
 export default function Logo({ size = 34, withText = false }) {
-  const wordSize = Math.round(size * 0.6);
-
   return (
-    <span className="mz-brand" style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-      <picture style={{ display: 'inline-flex', flexShrink: 0 }}>
-        <source srcSet="/brand/logo.webp" type="image/webp" />
-        <img
-          src="/brand/logo.png"
-          width={size}
-          height={size}
-          alt="MZAZI TECH"
-          decoding="async"
-          style={{
-            display: 'block',
-            flexShrink: 0,
-            objectFit: 'cover',
-            borderRadius: 6,
-          }}
+    <span className="mz-brand">
+      <svg
+        className="mz-mark"
+        width={size}
+        height={size}
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label="MZAZI TECH"
+        focusable="false"
+      >
+        <rect x="2" y="2" width="60" height="60" rx="15" fill="#121212" stroke="currentColor" strokeWidth="2.4" />
+        <path
+          d="M17 45V19l15 17 15-17v26"
+          fill="none"
+          stroke="#C6F24E"
+          strokeWidth="6.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      </picture>
+        <circle cx="48.5" cy="15.5" r="4" fill="#1F3BFF" />
+      </svg>
 
       {withText && (
-        <span
-          className="mz-wordmark"
-          style={{
-            '--mz-word': `${wordSize}px`,
-            display: 'inline-flex',
-            alignItems: 'baseline',
-            gap: '0.34em',
-            lineHeight: 1,
-            whiteSpace: 'nowrap',
-            fontFamily: 'var(--font-display)',
-          }}
-        >
-          <span style={{ fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--ink)' }}>MZAZI</span>
-          <span style={{ fontWeight: 600, letterSpacing: '0.18em', fontSize: '0.72em', color: 'var(--muted)' }}>TECH</span>
+        <span className="mz-wordmark">
+          <span className="mz-word" style={{ fontSize: Math.round(size * 0.82) }}>
+            Mzazi
+          </span>
+          <span className="mz-word-sub" style={{ fontSize: Math.max(8, Math.round(size * 0.3)) }}>
+            Tech Inc
+          </span>
         </span>
       )}
     </span>
