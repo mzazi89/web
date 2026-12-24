@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icons } from '@/components/ui';
 import sql from '@/lib/database';
 import { PLANS } from '@/lib/pairApi';
+import { panelEntry } from '@/lib/currency';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,7 +118,7 @@ export default async function ServicesPage() {
               <div className="sp-item-foot">
                 <span className="sp-price">
                   {panels.length
-                    ? `Packages from ${kes(Math.min(...panels.map((p) => p.price)))}/month`
+                    ? `Packages from ${kes(panelEntry(panels).price)}/month`
                     : 'Live prices in the catalogue'}
                 </span>
                 <Link href="/products" className="btn btn-primary btn-sm">See packages <Icons.ArrowRight size={14} /></Link>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Icons } from '@/components/ui';
 import { PaymentMarquee } from '@/components/PaymentLogos';
-import { fmtKes } from '@/lib/currency';
+import { fmtKes, panelEntry } from '@/lib/currency';
 import sql from '@/lib/database';
 import './home.css';
 
@@ -113,14 +113,15 @@ const FAQS = [
 
 export default async function HomePage() {
   const { panels, vps, endpoints, reachable } = await loadCatalogue();
-  const cheapestPanel = panels.length ? Math.min(...panels.map((p) => p.price)) : null;
+  const panelFrom = panelEntry(panels);
+  const cheapestPanel = panelFrom ? panelFrom.price : null;
   const cheapestVps = vps.length ? Math.min(...vps.map((v) => v.price)) : null;
 
   const sheetRows = [
     {
       idx: '01',
       name: 'Panel hosting',
-      note: cheapestPanel !== null ? `${panels[0]?.name || 'Starter'} · Pterodactyl panel included` : 'Game & application servers',
+      note: panelFrom ? `${panelFrom.plan?.name || 'Premium'} · Pterodactyl panel included` : 'Game & application servers',
       price: cheapestPanel !== null ? `from ${fmtKes(cheapestPanel)}/mo` : 'See packages',
       href: '/products',
     },
@@ -156,7 +157,7 @@ export default async function HomePage() {
 
   const ticker = [
     'Websites from KES 20,000',
-    'Panel hosting from the wallet',
+    panelFrom ? `Panel hosting from ${fmtKes(panelFrom.price)}/mo` : 'Panel hosting from KES 100/mo',
     'NVMe VPS · root access',
     'WhatsApp bots · KES 100–250 / 30 days',
     endpoints > 0 ? `${endpoints} API endpoints live` : 'Developer API · free tier',
@@ -279,7 +280,7 @@ export default async function HomePage() {
             <span>API endpoints live right now</span>
           </div>
           <div className="hx-fact">
-            <strong>{cheapestPanel !== null ? fmtKes(cheapestPanel) : 'KES 5'}</strong>
+            <strong>{cheapestPanel !== null ? fmtKes(cheapestPanel) : 'KES 100'}</strong>
             <span>Panel hosting, from / month</span>
           </div>
           <div className="hx-fact">
