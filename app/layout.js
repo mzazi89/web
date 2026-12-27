@@ -2,7 +2,7 @@ import Navbar from '../components/Navbar';
 import PageTransition from '../components/PageTransition';
 import Reveal from '../components/Reveal';
 import BottomNav from '../components/BottomNav';
-import TawkTo from '../components/TawkTo';
+import AiChatWidget from '../components/AiChatWidget';
 import PwaProvider from '../components/PwaProvider';
 import AdSenseScript from '../components/AdSenseScript';
 import SiteFooter from '../components/SiteFooter';
@@ -166,7 +166,7 @@ export default function RootLayout({ children }) {
               <Reveal />
               <SiteFooter />
               <BottomNav />
-              <TawkTo />
+              <AiChatWidget />
             </PwaProvider>
           </ToastProvider>
         </ThemeProvider>

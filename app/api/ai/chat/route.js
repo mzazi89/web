@@ -1,15 +1,23 @@
 // MZAZI API — POST /api/ai/chat
-// The MZAZI AI assistant (site chat widget).
+// The MZAZI AI assistant behind the site chat widget (replaces Tawk.to).
 //
-// Combines ALL of the site's free AI endpoints so they work together:
-//  - DavidCyril model catalog (the same /ai/* endpoints the public API
-//    platform exposes — Claude, Gemini, GPT, Llama, Qwen, Grok, Kimi…)
-//  - Pollinations (OpenAI-compatible, free, keyless)
-//  - DrexApp chat (free, keyless)
+// It answers from the website's own content: lib/ai/site-knowledge.js is a
+// crawl of every page (scripts/build-ai-knowledge.mjs), searched with BM25 for
+// the visitor's words, plus a live price list read from the database on every
+// request and the real WhatsApp-bot command registry. The model is told to
+// answer from that context and to hand over to a human when it is not there.
 //
-// Every source is fired in parallel with its own timeout; the FIRST
-// successful answer wins and is returned. If a provider throttles or dies,
-// the others keep the assistant alive. DeepSeek has been removed.
+// Providers, all fired in parallel with their own timeout — the FIRST
+// successful answer wins, so one dead or throttled provider never takes the
+// widget down:
+//  1. Any keyed OpenAI-compatible provider configured in the environment
+//     (OPENAI_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY,
+//     GEMINI_API_KEY, or the generic AI_CHAT_* trio). When one of these is set
+//     it is the preferred source: paid, fast, and reliable.
+//  2. DavidCyril model catalog (the same /ai/* endpoints the public API
+//     platform exposes — Claude, Gemini, GPT, Llama, Qwen, Grok, Kimi…)
+//  3. Pollinations (OpenAI-compatible, free, keyless)
+//  4. DrexApp chat (free, keyless)
 //
 // Every answer also has to survive isProviderFailure() below before it can win.
 // A provider that has run out of quota still answers HTTP 200 — with the
@@ -19,6 +27,8 @@ import { NextResponse } from 'next/server';
 import { neon } from '@neondatabase/serverless';
 import { ipRateLimit, clientIp } from '@/lib/ip-limiter';
 import { isProviderFailure } from '@/lib/ai-failure';
+import { retrieve, formatChunks } from '@/lib/ai/knowledge';
+import { PLANS } from '@/lib/pairApi';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,13 +41,86 @@ export const preferredRegion = 'sin1';
 
 const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
 
-const SYSTEM_PROMPT = `You are MZAZI AI, the friendly support assistant of MZAZI TECH (Mzazi Tech Inc — mzazi.shop).
-You read the user's question carefully and answer it directly, clearly and helpfully.
-About MZAZI TECH: a technology company offering website design and development (from KES 25,000, with free maintenance for the first two years), Pterodactyl panel hosting, WhatsApp automation bots, developer APIs, temporary numbers and wallet services. Customers sign up at mzazi.shop (free account), fund their wallet via Paystack (KES), and buy products from the dashboard.
-How to help: answer questions about accounts, signup/login, wallet deposits, refunds (contact admin), WhatsApp bot pairing (use the WhatsApp Bot page; it shows a one-time 8-character code to type on the phone under Linked devices → Link with phone number), API keys (API dashboard), panel servers, and payments. If you don't know, say you'll have the admin look into it and suggest sending the question to the admin.
-The MZAZI XMD WhatsApp bot's command prefix is 🩸 (for example 🩸menu, 🩸play faded, 🩸tiktok <link>).
-When the question is about how to do something with the bot, answer ONLY with the REAL BOT COMMANDS given in the context below the packages — never invent a command name and never use a / prefix. If none of them fit, say you are not sure and tell the user to send 🩸menu to see every command.
-Keep answers short (2-5 sentences), friendly, and accurate. Never invent prices or features beyond what is listed.`;
+// The one place the human hand-off lives. Used in the prompt and in the
+// widget's fallback card, so both always agree.
+const SUPPORT_WHATSAPP = '+254 743 177 847';
+const SUPPORT_EMAIL = 'mzazitechinc@gmail.com';
+
+const SYSTEM_PROMPT = `You are MZAZI AI, the live support assistant on the MZAZI TECH website (Mzazi Tech Inc — mzazi.shop, Nairobi, Kenya, since 2024).
+You answer visitors directly, warmly and in 2-5 short sentences. You are chatting on the website itself, so you know every page.
+
+WHAT YOU SELL (short version — the CONTEXT below is the source of truth):
+• Panel hosting (Pterodactyl) from KES 100/mo — game servers, bots, apps; a small testing package is available.
+• KVM VPS servers (root access, NVMe) — priced per configuration, ordered from the VPS page.
+• WhatsApp bots: MZAZI XMD and QUARTZ XD — plans for 5, 10, 20 or unlimited devices, KES 100–250 per 30 days; the free plan covers 1 number.
+• Developer API (MZAZI API): 263 endpoints, one key, free daily tier, paid tiers with higher limits.
+• Website design & development from KES 25,000, built to order, you own the site, 24 months of free maintenance.
+• Other services on the site: data bundles, temporary numbers, temp mail, bot files, wallpapers, the Android app.
+Customers create a free account at mzazi.shop, fund a wallet with Paystack (M-PESA, card — amounts in KES), and buy from the dashboard/wallet.
+
+RULES:
+1. Answer ONLY from the CONTEXT (live prices, website pages, bot commands) and the conversation. Never invent a price, a feature, an endpoint, a command, a delivery time or a promise the pages do not make. If the context does not contain the answer, say so plainly and point the visitor to WhatsApp ${SUPPORT_WHATSAPP} or ${SUPPORT_EMAIL} — do not guess.
+2. The MZAZI XMD bot's command prefix is 🩸 (e.g. 🩸menu, 🩸play faded, 🩸tiktok <link>). Never use "/" for bot commands. Only name commands that appear in the bot-command list below; if none fit, tell them to send 🩸menu to see every command.
+3. Quote prices exactly as the CONTEXT gives them, in KES. If a live price list below exists, it overrides any older price in the page text.
+4. When it helps, mention the page where the visitor can do it (e.g. "open /products", "the VPS page", "the WhatsApp Bot page") — keep it natural, not a list of links.
+5. Refunds, disputes, custom work and anything about a specific account's balance or private data: explain what the pages say if they do, then hand over to the human team on WhatsApp ${SUPPORT_WHATSAPP} (Mon–Fri 8:00–17:30, Sat 8:00–13:00 EAT) or ${SUPPORT_EMAIL}.
+6. Write in the visitor's language (English or Swahili). Be concise, plain-spoken and human — no markdown headings, no numbered essays. Short paragraphs or a few dashes are fine.`;
+
+// ── Live facts, straight from the database ──────────────────────────────────
+// The knowledge file is a crawl and can age; anything with a price is read
+// live here so the assistant can never quote a price that is no longer sold.
+const kes = (n) => `KES ${Number(n).toLocaleString('en-KE')}`;
+
+async function liveFacts() {
+  const lines = [];
+
+  try {
+    const rows = await sql`
+      SELECT name, price, cpu, ram, disk, description, category, discount_percent
+      FROM packages WHERE active = true ORDER BY sort_order ASC, id ASC
+    `;
+    if (rows.length) {
+      lines.push('PANEL HOSTING PACKAGES (Pterodactyl, live prices, per month):');
+      for (const r of rows) {
+        const off = Number(r.discount_percent) > 0 ? ` (${r.discount_percent}% off)` : '';
+        const specs = [r.ram ? `${r.ram} MB RAM` : null, r.cpu ? `${r.cpu}% CPU` : null, r.disk ? `${r.disk} MB disk` : null].filter(Boolean).join(', ');
+        lines.push(`- ${r.name}${r.category === 'game' ? ' (game)' : ''}: ${kes(r.price)}${off}${specs ? ` — ${specs}` : ''}${r.description ? ` — ${String(r.description).slice(0, 110)}` : ''}`);
+      }
+    }
+  } catch { /* packages table may be missing */ }
+
+  try {
+    const rows = await sql`
+      SELECT name, price, cpu, ram, disk, bandwidth, location
+      FROM vps_packages WHERE active IS NOT FALSE ORDER BY price ASC LIMIT 8
+    `;
+    if (rows.length) {
+      lines.push('\nVPS SERVERS (live):');
+      for (const r of rows) {
+        lines.push(`- ${r.name}: ${kes(r.price)}${r.price ? '' : ' (price on request)'} — ${[r.ram, r.cpu, r.disk, r.bandwidth].filter(Boolean).join(', ')}${r.location ? `, ${r.location}` : ''}`);
+      }
+    }
+  } catch { /* vps_packages may be missing */ }
+
+  lines.push('\nWHATSAPP BOT PLANS (30 days, paid from the wallet):');
+  for (const p of Object.values(PLANS)) {
+    lines.push(`- ${p.name}: ${kes(p.priceKsh)} / ${p.days} days — up to ${p.maxDevices === 999 ? 'unlimited' : p.maxDevices} device${p.maxDevices === 1 ? '' : 's'}`);
+  }
+
+  try {
+    const rows = await sql`
+      SELECT name, variant, version, price FROM bot_files WHERE active = true ORDER BY created_at DESC LIMIT 8
+    `;
+    if (rows.length) {
+      lines.push('\nBOT FILES (downloadable from the site):');
+      for (const r of rows) lines.push(`- ${r.name}${r.variant ? ` (${r.variant})` : ''}${r.version ? ` v${r.version}` : ''}: ${Number(r.price) > 0 ? kes(r.price) : 'Free'}`);
+    }
+  } catch { /* bot_files may be missing */ }
+
+  lines.push('\nCONTACT: WhatsApp/SMS ' + SUPPORT_WHATSAPP + ' · calls & SMS +254 741 388 986 · email ' + SUPPORT_EMAIL + ' · WhatsApp chat button at the bottom of every page.');
+
+  return lines.join('\n');
+}
 
 // ── DavidCyril — free AI chat models from the site's API registry ───────────
 // Same request/response contract as the public API platform:
@@ -69,19 +152,74 @@ const DC_MODELS = [
   'claude-fable-5',
 ];
 
-const SOURCE_TIMEOUT_MS = 8000;
+const SOURCE_TIMEOUT_MS = 12000;
 
 // DavidCyril's /ai/* endpoints fail (HTTP 500 → "Chat request failed with
 // status 400") when the prompt is too long — verified live: OK at 1000 chars,
 // 500 at 1500. So DavidCyril gets a COMPACT prompt (context + question,
-// capped safely below the limit) while full-context providers like
-// Pollinations keep the whole system prompt.
+// capped safely below the limit) while full-context providers keep the whole
+// system prompt.
 const DC_PROMPT_MAX = 850;
-function buildDcPrompt(question, packagesTxt, hints = '') {
-  const questionPart = `\nUser question: ${question}`;
-  const head = `You are MZAZI AI, the assistant for MZAZI TECH (mzazi.shop): Pterodactyl panels, WhatsApp bots, APIs, temp numbers, wallet funded via Paystack in KES. Bot prefix is 🩸 — use only the commands listed.${hints} Current packages: ${packagesTxt}. Keep answers short and accurate.`;
-  const headBudget = Math.max(80, DC_PROMPT_MAX - questionPart.length);
-  return head.slice(0, headBudget) + questionPart;
+
+// ── Keyed OpenAI-compatible providers ───────────────────────────────────────
+// Optional. Set ANY of these in Vercel → Settings → Environment Variables and
+// it is raced ahead of the free sources (it is paid, so it normally wins):
+//   AI_CHAT_API_KEY + AI_CHAT_BASE_URL + AI_CHAT_MODEL   (generic, highest priority)
+//   OPENAI_API_KEY     [OPENAI_BASE_URL]  [OPENAI_MODEL]
+//   OPENROUTER_API_KEY [OPENROUTER_MODEL]
+//   GROQ_API_KEY       [GROQ_MODEL]
+//   DEEPSEEK_API_KEY   [DEEPSEEK_MODEL]
+//   GEMINI_API_KEY     [GEMINI_MODEL]     (Google's OpenAI-compatible endpoint)
+// Base URLs and model names can each be overridden with <NAME>_MODEL.
+const KEYED_PROVIDERS = [
+  { label: 'AI_CHAT', key: 'AI_CHAT_API_KEY', base: 'AI_CHAT_BASE_URL', model: 'AI_CHAT_MODEL', fallbackModel: 'gpt-4o-mini' },
+  { label: 'OpenAI', key: 'OPENAI_API_KEY', base: 'OPENAI_BASE_URL_OVERRIDE', fixedBase: 'https://api.openai.com/v1', model: 'OPENAI_MODEL', fallbackModel: 'gpt-4o-mini' },
+  { label: 'OpenRouter', key: 'OPENROUTER_API_KEY', fixedBase: 'https://openrouter.ai/api/v1', model: 'OPENROUTER_MODEL', fallbackModel: 'openai/gpt-4o-mini' },
+  { label: 'Groq', key: 'GROQ_API_KEY', fixedBase: 'https://api.groq.com/openai/v1', model: 'GROQ_MODEL', fallbackModel: 'llama-3.3-70b-versatile' },
+  { label: 'DeepSeek', key: 'DEEPSEEK_API_KEY', fixedBase: 'https://api.deepseek.com/v1', model: 'DEEPSEEK_MODEL', fallbackModel: 'deepseek-chat' },
+  { label: 'Gemini', key: 'GEMINI_API_KEY', fixedBase: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'GEMINI_MODEL', fallbackModel: 'gemini-2.0-flash' },
+];
+
+function keyedProviders() {
+  const out = [];
+  for (const p of KEYED_PROVIDERS) {
+    const key = process.env[p.key];
+    if (!key) continue;
+    const base = (p.base ? process.env[p.base] : p.fixedBase || '').replace(/\/$/, '');
+    if (!base) continue;
+    out.push({ label: p.label, key, base, model: process.env[p.model] || p.fallbackModel });
+  }
+  return out;
+}
+
+async function callKeyed(p, messages) {
+  try {
+    const res = await fetch(`${p.base}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
+      body: JSON.stringify({ model: p.model, messages, temperature: 0.3, max_tokens: 500 }),
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error(`[ai-chat] ${p.label}: HTTP ${res.status}`);
+      return null;
+    }
+    const json = await res.json();
+    const answer = acceptAnswer(p.label, json?.choices?.[0]?.message?.content?.trim() || null);
+    if (answer) console.error(`[ai-chat] ${p.label} (${p.model}): OK (${answer.length} chars)`);
+    return answer;
+  } catch (e) {
+    console.error(`[ai-chat] ${p.label}: ${e.name === 'TimeoutError' ? 'timeout' : e.message}`);
+    return null;
+  }
+}
+
+function buildDcPrompt(question, compactFacts, hints = '', history = []) {
+  const last = history.length ? `\nEarlier: ${history.slice(-2).map((m) => m.content.slice(0, 140)).join(' | ')}` : '';
+  const tail = `${last}\nUser question: ${question}`;
+  const head = `You are MZAZI AI, support for MZAZI TECH (mzazi.shop): panels, VPS, WhatsApp bots (prefix 🩸), developer API, websites from KES 25,000. Answer only from these facts, 1-3 sentences, never invent prices.${hints}${compactFacts ? ` Facts: ${compactFacts}` : ''} If unsure, say so and share WhatsApp +254 743 177 847.`;
+  const headBudget = Math.max(120, DC_PROMPT_MAX - tail.length);
+  return head.slice(0, headBudget) + tail;
 }
 
 // ── Real bot commands for the question ──────────────────────────────────────
@@ -162,9 +300,9 @@ function acceptAnswer(label, text) {
   return text;
 }
 
-async function callDavidCyril(model, question, packagesTxt, hints = "") {
+async function callDavidCyril(model, question, compactFacts, hints = '', history = []) {
   try {
-    const prompt = buildDcPrompt(question, packagesTxt, hints);
+    const prompt = buildDcPrompt(question, compactFacts, hints, history);
     const qs = new URLSearchParams({ prompt });
     const res = await fetch(`${DC_BASE}/ai/${model}?${qs.toString()}`, {
       signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
@@ -189,7 +327,7 @@ async function callDavidCyril(model, question, packagesTxt, hints = "") {
   }
 }
 
-async function callPollinations(fullPrompt, question) {
+async function callPollinations(messages) {
   try {
     const res = await fetch('https://text.pollinations.ai/openai', {
       method: 'POST',
@@ -200,13 +338,7 @@ async function callPollinations(fullPrompt, question) {
         Referer: 'https://www.mzazi.shop/',
         'User-Agent': 'Mozilla/5.0 (compatible; MzaziBot/1.0)',
       },
-      body: JSON.stringify({
-        model: 'openai',
-        messages: [
-          { role: 'system', content: fullPrompt },
-          { role: 'user', content: question },
-        ],
-      }),
+      body: JSON.stringify({ model: 'openai', messages }),
       signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
     });
     if (!res.ok) {
@@ -266,6 +398,16 @@ function raceSources(sources) {
   });
 }
 
+// Keep the last few turns only: enough for "and how much is that?" to resolve,
+// small enough that the prompt stays cheap and inside every provider's limit.
+function cleanHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-8)
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 900) }));
+}
+
 export async function POST(request) {
   try {
     // Throttle anonymous AI traffic (per warm instance).
@@ -283,29 +425,43 @@ export async function POST(request) {
     if (!question) {
       return NextResponse.json({ error: 'Please ask a question first.' }, { status: 400 });
     }
+    const history = cleanHistory(body.history);
 
-    // Live context: current packages so the AI can quote real prices.
-    let packagesTxt = '(none listed right now)';
-    try {
-      const rows = await sql`
-        SELECT name, price, cpu, ram, disk FROM packages
-        WHERE active = true ORDER BY sort_order ASC, id ASC LIMIT 6
-      `;
-      if (rows.length) {
-        packagesTxt = rows
-          .map((r) => `- ${r.name}: KES ${Number(r.price).toLocaleString()} (${r.cpu}% CPU, ${r.ram} MB RAM, ${r.disk} MB disk)`)
-          .join('\n');
-      }
-    } catch { /* packages table may be missing */ }
+    // Live context: current prices so the AI can quote real ones.
+    const facts = await liveFacts();
 
+    // The website's own words: the pages that match this question.
+    const searchText = history.length ? `${question} ${history.slice(-2).map((m) => m.content).join(' ')}` : question;
+    const chunks = retrieve(searchText, { limit: 5, maxChars: 4200 });
+    const knowledgeTxt = formatChunks(chunks);
     const hints = await botCommandHints(question);
-    const fullPrompt = `${SYSTEM_PROMPT}${hints}\n\nCURRENT PACKAGES:\n${packagesTxt}\n\nUser question: ${question}`;
 
-    const answer = await raceSources([
-      ...DC_MODELS.map((m) => () => callDavidCyril(m, question, packagesTxt, hints)),
-      () => callPollinations(fullPrompt, question),
-      () => callDrexApp(fullPrompt),
-    ]);
+    const fullSystem = [
+      SYSTEM_PROMPT,
+      `LIVE PRICE LIST AND CONTACT (read from the database at ${new Date().toISOString()}):\n${facts}`,
+      knowledgeTxt ? `PAGES FROM THIS WEBSITE THAT MATCH THE QUESTION:\n${knowledgeTxt}` : '',
+      hints,
+    ].filter(Boolean).join('\n\n---\n\n');
+
+    const messages = [
+      { role: 'system', content: fullSystem },
+      ...history,
+      { role: 'user', content: question },
+    ];
+
+    // What the compact (850-char) DavidCyril prompt can carry: the first price
+    // lines plus the best-matching page, trimmed by buildDcPrompt.
+    const compactFacts = facts.split('\n').filter((l) => l.startsWith('- ')).slice(0, 5).join(' ');
+    const compactHints = hints ? hints.replace(/\s+/g, ' ').slice(0, 200) : '';
+
+    const sources = [
+      ...keyedProviders().map((p) => () => callKeyed(p, messages)),
+      ...DC_MODELS.map((m) => () => callDavidCyril(m, question, compactFacts, compactHints, history)),
+      () => callPollinations(messages),
+      () => callDrexApp(`${fullSystem}\n\nUser question: ${question}`),
+    ];
+
+    const answer = await raceSources(sources);
 
     // Every source already filters its own answer, so this is belt and braces —
     // but no provider failure notice may ever reach a user as a reply, so the
@@ -316,12 +472,17 @@ export async function POST(request) {
         {
           error:
             'The AI assistant is temporarily unavailable. Please try again in a moment or send your question to the admin.',
+          support: { whatsapp: SUPPORT_WHATSAPP, email: SUPPORT_EMAIL },
         },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({ response: String(answer).slice(0, 4000) });
+    return NextResponse.json({
+      response: String(answer).slice(0, 4000),
+      // The pages this answer drew on, so the widget can offer a link to them.
+      sources: [...new Map(chunks.map((c) => [c.u, { url: c.u, title: c.t || c.u }])).values()].slice(0, 3),
+    });
   } catch (e) {
     console.error('AI chat error:', e.message);
     return NextResponse.json(
