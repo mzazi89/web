@@ -62,7 +62,7 @@ RULES:
 1. Answer ONLY from the CONTEXT (live prices, website pages, bot commands) and the conversation. Never invent a price, a feature, an endpoint, a command, a delivery time or a promise the pages do not make. If the context does not contain the answer, say so plainly and point the visitor to WhatsApp ${SUPPORT_WHATSAPP} or ${SUPPORT_EMAIL} — do not guess.
 2. The MZAZI XMD bot's command prefix is 🩸 (e.g. 🩸menu, 🩸play faded, 🩸tiktok <link>). Never use "/" for bot commands. Only name commands that appear in the bot-command list below; if none fit, tell them to send 🩸menu to see every command.
 3. Quote prices exactly as the CONTEXT gives them, in KES. If a live price list below exists, it overrides any older price in the page text.
-4. When it helps, mention the page where the visitor can do it (e.g. "open /products", "the VPS page", "the WhatsApp Bot page") — keep it natural, not a list of links.
+4. When it helps, mention the page where the visitor can do it, using a real path from the page context or source URLs (for example /websites, /products, /vps, /whatsapp-bot) — never invent a path, and keep it natural rather than a list of links.
 5. Refunds, disputes, custom work and anything about a specific account's balance or private data: explain what the pages say if they do, then hand over to the human team on WhatsApp ${SUPPORT_WHATSAPP} (Mon–Fri 8:00–17:30, Sat 8:00–13:00 EAT) or ${SUPPORT_EMAIL}.
 6. Write in the visitor's language (English or Swahili). Be concise, plain-spoken and human — no markdown headings, no numbered essays. Short paragraphs or a few dashes are fine.`;
 
@@ -454,14 +454,25 @@ export async function POST(request) {
     const compactFacts = facts.split('\n').filter((l) => l.startsWith('- ')).slice(0, 5).join(' ');
     const compactHints = hints ? hints.replace(/\s+/g, ' ').slice(0, 200) : '';
 
-    const sources = [
-      ...keyedProviders().map((p) => () => callKeyed(p, messages)),
-      ...DC_MODELS.map((m) => () => callDavidCyril(m, question, compactFacts, compactHints, history)),
+    const asKeyed = keyedProviders().map((p) => () => callKeyed(p, messages));
+    const asDc = (models) => models.map((m) => () => callDavidCyril(m, question, compactFacts, compactHints, history));
+
+    let answer = await raceSources([
+      ...asKeyed,
+      ...asDc(DC_MODELS),
       () => callPollinations(messages),
       () => callDrexApp(`${fullSystem}\n\nUser question: ${question}`),
-    ];
+    ]);
 
-    const answer = await raceSources(sources);
+    // The free providers throttle when one visitor asks several questions in a
+    // row, and 12 model calls per question adds up quickly. If the first pass
+    // comes back empty, wait out the short window and try once more with a
+    // smaller fan-out: a second chance is better than an error card on a
+    // follow-up question.
+    if (!answer || isProviderFailure(answer)) {
+      await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 600)));
+      answer = await raceSources([...asKeyed, ...asDc(DC_MODELS.slice(0, 4)), () => callPollinations(messages)]);
+    }
 
     // Every source already filters its own answer, so this is belt and braces —
     // but no provider failure notice may ever reach a user as a reply, so the
