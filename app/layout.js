@@ -9,6 +9,7 @@ import SiteFooter from '../components/SiteFooter';
 import { fontClassNames } from './fonts';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from '../components/ui/ThemeProvider';
 import { ToastProvider } from '../components/ui/Toast';
+import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import './corporate.css';
 import './editorial.css';
@@ -155,6 +156,7 @@ export default function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="corp-body">
+        <ClerkProvider>
         <ThemeProvider>
           <ToastProvider>
             <PwaProvider>
@@ -170,6 +172,7 @@ export default function RootLayout({ children }) {
             </PwaProvider>
           </ToastProvider>
         </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   );
