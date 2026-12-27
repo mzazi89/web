@@ -1,11 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  experimental: {
-    // web-push is CommonJS; loading it from node_modules at runtime instead of
-    // letting the bundler inline it keeps its default-export interop intact.
-    serverComponentsExternalPackages: ['web-push', 'yt-search', '@distube/ytdl-core'],
-  },
+  // web-push is CommonJS; loading it from node_modules at runtime instead of
+  // letting the bundler inline it keeps its default-export interop intact.
+  serverExternalPackages: ['web-push', 'yt-search', '@distube/ytdl-core'],
   async headers() {
     return [
       {
