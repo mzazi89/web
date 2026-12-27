@@ -1,7 +1,27 @@
 'use client';
 
-// Global error boundary — professional error state instead of a white screen
+import { useEffect } from 'react';
+
+// Global error boundary — professional error state instead of a white screen.
+// While the dashboard fault is being diagnosed, the message is also posted to
+// /api/diag-report so it can be read server-side. Remove that effect together
+// with that route once the cause is fixed.
 export default function GlobalError({ error, reset }) {
+  useEffect(() => {
+    try {
+      fetch('/api/diag-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: error?.message || String(error),
+          digest: error?.digest || '',
+          stack: error?.stack || '',
+          url: typeof window !== 'undefined' ? window.location.href : '',
+        }),
+      }).catch(() => {});
+    } catch {}
+  }, [error]);
+
   return (
     <div className="container-site py-6 sm:py-36 text-center" style={{ minHeight: '70vh' }}>
       <p className="mono text-[11px] uppercase tracking-[0.2em] mb-4" style={{ color: 'var(--bad)' }}>

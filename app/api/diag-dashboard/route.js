@@ -62,5 +62,18 @@ export async function GET() {
     await run('getOverview()', async () => getOverview(Number(userId)));
   }
 
+
+  // --- last client-side error captured ---
+  try {
+    const rows = await sql`SELECT message, digest, url, created_at FROM diag_errors ORDER BY id DESC LIMIT 3`;
+    steps.push({
+      step: 'client-errors',
+      ok: true,
+      note: rows.length === 0 ? 'none recorded' : rows.map((r) => `${r.message} | digest=${r.digest} | ${r.url}`).join(' || ').slice(0, 1200),
+    });
+  } catch (e) {
+    steps.push({ step: 'client-errors', ok: false, error: String(e && e.message) });
+  }
+
   return NextResponse.json({ steps });
 }
