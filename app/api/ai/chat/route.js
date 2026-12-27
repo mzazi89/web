@@ -457,9 +457,15 @@ export async function POST(request) {
     const asKeyed = keyedProviders().map((p) => () => callKeyed(p, messages));
     const asDc = (models) => models.map((m) => () => callDavidCyril(m, question, compactFacts, compactHints, history));
 
+    // Only a handful of DavidCyril models per question: the endpoint is free
+    // and rate-limits per minute, so firing all twelve on every message made
+    // the SECOND question from the same visitor fail. Five is enough to race
+    // and leaves headroom for follow-ups.
+    const DC_FIRST = DC_MODELS.slice(0, 5);
+
     let answer = await raceSources([
       ...asKeyed,
-      ...asDc(DC_MODELS),
+      ...asDc(DC_FIRST),
       () => callPollinations(messages),
       () => callDrexApp(`${fullSystem}\n\nUser question: ${question}`),
     ]);
@@ -470,8 +476,8 @@ export async function POST(request) {
     // smaller fan-out: a second chance is better than an error card on a
     // follow-up question.
     if (!answer || isProviderFailure(answer)) {
-      await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 600)));
-      answer = await raceSources([...asKeyed, ...asDc(DC_MODELS.slice(0, 4)), () => callPollinations(messages)]);
+      await new Promise((r) => setTimeout(r, 1400 + Math.floor(Math.random() * 600)));
+      answer = await raceSources([...asKeyed, ...asDc(DC_MODELS.slice(5, 8)), () => callPollinations(messages)]);
     }
 
     // Every source already filters its own answer, so this is belt and braces —
