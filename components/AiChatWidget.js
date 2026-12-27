@@ -161,12 +161,23 @@ export default function AiChatWidget() {
       .map((m) => ({ role: m.role, content: m.content }));
 
     try {
-      const res = await fetch('/api/ai/chat', {
+      const send = () => fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ question, history }),
-      });
-      const data = await res.json().catch(() => ({}));
+      }).then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+
+      let res = await send();
+      // The route answers 502 when every free AI provider is throttling — this
+      // happens if a visitor asks several things within a few seconds. The
+      // window is short, so wait it out once, quietly, while the typing dots
+      // stay up, instead of showing an error for a question that is about to
+      // work.
+      if (!res.ok && res.status === 502) {
+        await new Promise((r) => setTimeout(r, 4500));
+        res = await send();
+      }
+      const data = res.data;
       if (!res.ok) throw new Error(data.error || 'The assistant could not answer just now.');
 
       setMessages((prev) => [
