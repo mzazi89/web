@@ -25,6 +25,11 @@ const PAIR_PAGES = [
     name: 'MZAZI XMD',
     desc: 'Advanced automation — workflows, scheduled tasks and multi-group broadcast.',
   },
+  {
+    href: '/pair/lucifer',
+    name: 'LUCIFER X CRASHER',
+    desc: 'Owner-grade tooling — session tools, downloaders, image makers and 120+ commands.',
+  },
 ];
 
 const BOTS = [

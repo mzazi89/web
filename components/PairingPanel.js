@@ -36,6 +36,7 @@ const WIZARD_STEPS = ['Enter number', 'Get pairing code', 'On your phone', 'Ente
 const BOTS = {
   quartz: { name: 'QUARTZ XD', ids: ['quartz', 'main'], match: 'QUARTZ' },
   mzazi: { name: 'MZAZI XMD', ids: ['xmd'], match: 'MZAZI' },
+  lucifer: { name: 'LUCIFER X CRASHER', ids: ['lucifer'], match: 'LUCIFER' },
 };
 
 function PairStatus({ phase, connected }) {

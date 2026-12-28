@@ -31,6 +31,14 @@ const BOTS = [
     points: ['Everything in QUARTZ XD', 'Scheduled & automated tasks', 'Multi-group broadcast'],
     accent: false,
   },
+  {
+    href: '/pair/lucifer',
+    name: 'LUCIFER X CRASHER',
+    tagline: 'Owner-grade session tooling.',
+    desc: 'The owner build. Session tools, downloaders, image makers, group admin and a browsable command menu — pair it and pick a category from .menu.',
+    points: ['Session & owner tools', 'Downloaders and makers', 'Category menu on WhatsApp'],
+    accent: false,
+  },
 ];
 
 export default function PairIndexPage() {

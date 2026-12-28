@@ -24,6 +24,13 @@ const META = {
     title: 'Pair MZAZI XMD',
     description: 'Connect a WhatsApp number to MZAZI XMD — enter the number, get an 8-character pairing code and link it from your phone.',
   },
+  lucifer: {
+    name: 'LUCIFER X CRASHER',
+    other: 'quartz',
+    otherName: 'QUARTZ XD',
+    title: 'Pair LUCIFER X CRASHER',
+    description: 'Connect a WhatsApp number to LUCIFER X CRASHER — enter the number, get an 8-character pairing code and link it from your phone.',
+  },
 };
 
 export default function PairScreen({ kind = 'quartz' }) {
