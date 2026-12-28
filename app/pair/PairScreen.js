@@ -26,8 +26,6 @@ const META = {
   },
   lucifer: {
     name: 'LUCIFER X CRASHER',
-    other: 'quartz',
-    otherName: 'QUARTZ XD',
     title: 'Pair LUCIFER X CRASHER',
     description: 'Connect a WhatsApp number to LUCIFER X CRASHER — enter the number, get an 8-character pairing code and link it from your phone.',
   },
@@ -95,7 +93,8 @@ export default function PairScreen({ kind = 'quartz' }) {
           </div>
         </div>
 
-        {/* ── What this bot is for ── */}
+        {/* ── What this bot is for (only when a sibling bot exists) ── */}
+        {m.other ? (
         <div
           className="card anim-fade-up d1"
           style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: 16 }}
@@ -113,6 +112,7 @@ export default function PairScreen({ kind = 'quartz' }) {
             Pair {m.otherName}
           </Button>
         </div>
+        ) : null}
       </div>
     </AppBackground>
   );
