@@ -573,7 +573,9 @@ export default function PairingPanel({ kind = 'quartz' }) {
         )}
       </Card>
 
-      {/* ── Plan + allowance ── */}
+      {/* ── Plan + allowance — LUCIFER sells its own plans, so this legacy
+             block is hidden there and shown for XMD / QUARTZ ── */}
+      {kind !== 'lucifer' && (
       <Card className="anim-fade-up d1">
         <CardHeader
           title="Your plan"
@@ -626,6 +628,7 @@ export default function PairingPanel({ kind = 'quartz' }) {
           <Link className="link" href="/wallet">Deposit now</Link>
         </p>
       </Card>
+      )}
 
       {/* ── Linked devices ── */}
       <Card className="anim-fade-up d2">
