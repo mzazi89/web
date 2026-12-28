@@ -46,12 +46,13 @@ export async function POST(request) {
 
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
-      await recordLogin({
+      // Audit write is not worth a slower reply — fire and forget.
+      recordLogin({
         userId: user.id,
         ip: clientIp(request),
         userAgent: request.headers.get('user-agent'),
         status: 'failed',
-      });
+      }).catch(() => {});
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
 
@@ -70,12 +71,12 @@ export async function POST(request) {
       path: '/',
     });
 
-    await recordLogin({
+    recordLogin({
       userId: user.id,
       ip: clientIp(request),
       userAgent: request.headers.get('user-agent'),
       status: 'success',
-    });
+    }).catch(() => {});
 
     return NextResponse.json({
       message: 'Login successful',

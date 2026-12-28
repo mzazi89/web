@@ -1,18 +1,14 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 
-// Clerk owns identity, not routing.
+// Clerk owns identity on two routes only — the sign-in bridge and logout.
 //
-// Every page keeps the access rules it already had (dashboard, wallet, account,
-// admin), so this middleware does not gate anything on its own. Its job is to
-// make `auth()` / `currentUser()` available to route handlers and server
-// components, which is what the /api/auth/clerk-sync bridge needs.
+// Every other page authenticates with the site's own `token` cookie, so running
+// Clerk's middleware there bought nothing and cost a handshake on each request.
+// Scoping the matcher to the routes that actually call Clerk's `auth()` keeps
+// `auth()`/`currentUser()` working where they are used and removes the overhead
+// everywhere else (dashboard navigations included).
 export default clerkMiddleware();
 
 export const config = {
-  matcher: [
-    // Everything except Next internals and static assets
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run on API routes
-    '/(api|trpc)(.*)',
-  ],
+  matcher: ['/api/auth/clerk-sync', '/api/auth/logout'],
 };
