@@ -1,4 +1,5 @@
 import PairScreen from '../PairScreen';
+import BotPlans from '@/components/BotPlans';
 
 // MZAZI TECH — /pair/lucifer. Pairs LUCIFER X CRASHER only.
 
@@ -10,5 +11,12 @@ export const metadata = {
 };
 
 export default function PairLuciferPage() {
-  return <PairScreen kind="lucifer" />;
+  return (
+    <>
+      <PairScreen kind="lucifer" />
+      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '0 18px 60px' }}>
+        <BotPlans bot="lucifer" botName="LUCIFER X CRASHER" />
+      </div>
+    </>
+  );
 }

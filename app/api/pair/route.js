@@ -12,6 +12,7 @@ import { cookies } from 'next/headers';
 import { neon } from '@neondatabase/serverless';
 import { ensureDatabase } from '@/lib/database';
 import { resolveBot, statusFor } from '@/lib/bots';
+import { canPairNumber, registerDevice } from '@/lib/bots/plans';
 
 export const dynamic = 'force-dynamic';
 const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
@@ -70,6 +71,31 @@ export async function POST(request) {
       );
     }
 
+    // Paid plans: LUCIFER X CRASHER is sold per plan, and each plan caps how many
+    // numbers an account may run. Checked before anything is queued so an
+    // over-limit request never reaches the bot.
+    const BILLED_BOTS = ['lucifer'];
+    if (BILLED_BOTS.includes(bot.id)) {
+      const gate = await canPairNumber(user.userId, bot.id, number);
+      if (!gate.ok) {
+        if (gate.reason === 'no-plan') {
+          return NextResponse.json(
+            { error: `${bot.name} needs an active plan before you can pair a number.`, code: 'no_plan' },
+            { status: 402 }
+          );
+        }
+        return NextResponse.json(
+          {
+            error: `Your plan allows ${gate.entitlement.devicesLimit} device(s); ${gate.entitlement.devicesUsed} already linked. Remove one or upgrade to unlimited.`,
+            code: 'device_limit',
+            devicesLimit: gate.entitlement.devicesLimit,
+            devicesUsed: gate.entitlement.devicesUsed,
+          },
+          { status: 402 }
+        );
+      }
+    }
+
     // One pairing request at a time per account — but only while it is still
     // plausible that it is going somewhere. This used to match any pending or
     // claimed row forever: a request the bot never picked up (it was down, or it
@@ -114,6 +140,9 @@ export async function POST(request) {
       VALUES ('pair', ${JSON.stringify({ number, accountId: user.userId })}::jsonb, 'pending', ${resolved.named ? bot.id : ''})
       RETURNING id
     `;
+    if (BILLED_BOTS.includes(bot.id)) {
+      await registerDevice(user.userId, bot.id, number);
+    }
     return NextResponse.json({ requestId: rows[0].id, number, bot: bot.id, botName: bot.name });
   } catch (e) {
     console.error('Pair POST error:', e.message);
