@@ -6,6 +6,7 @@ import { neon } from '@neondatabase/serverless';
 import { ensureDatabase } from '@/lib/database';
 import { auth, normalizeNumber, getAccount } from '@/lib/pairApi';
 import { resolveBotForNumber } from '@/lib/bots';
+import { removeDevice } from '@/lib/bots/plans';
 
 export const dynamic = 'force-dynamic';
 const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
@@ -117,6 +118,15 @@ export async function POST(request) {
       } catch (e) {
         console.warn('[pair][unlink] could not clear the session row:', e.message);
       }
+    }
+
+    // Free the plan slot immediately: the device is on its way out, and leaving
+    // it counted would keep the account at its device cap until someone edited
+    // the database by hand.
+    try {
+      await removeDevice(user.userId, bot.id, number);
+    } catch (e) {
+      console.warn('[pair][unlink] could not release the plan slot:', e.message);
     }
 
     return NextResponse.json({ requestId: rows[0].id, number, action, bot: bot.id, cleared });
