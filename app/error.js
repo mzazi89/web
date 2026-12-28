@@ -8,6 +8,27 @@ import { useEffect } from 'react';
 // with that route once the cause is fixed.
 export default function GlobalError({ error, reset }) {
   useEffect(() => {
+    // A deploy replaces every hashed chunk. A tab still running the previous
+    // build asks for files that no longer exist, the dynamic import rejects and
+    // the whole route falls into this boundary. Reloading once pulls the new
+    // build and clears it, which is what the visitor would do anyway.
+    try {
+      const text = `${error?.message || ''} ${error?.stack || ''}`.toLowerCase();
+      const staleChunk =
+        error?.name === 'ChunkLoadError' ||
+        text.includes('loading chunk') ||
+        text.includes('failed to fetch dynamically imported module') ||
+        text.includes('importing a module script failed') ||
+        text.includes('error loading dynamically imported module');
+      const KEY = 'mzazi-chunk-reload';
+      if (staleChunk && !sessionStorage.getItem(KEY)) {
+        sessionStorage.setItem(KEY, '1');
+        window.location.reload();
+        return;
+      }
+      if (!staleChunk) sessionStorage.removeItem(KEY);
+    } catch {}
+
     try {
       fetch('/api/diag-report', {
         method: 'POST',
