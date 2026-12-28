@@ -23,6 +23,20 @@ const VARIANTS = {
 export default async function Page({ searchParams }) {
   const key = String(searchParams?.v || 'plain');
   let dbInfo = null;
+  let caught = null;
+  if (key === 'dbcatch' || key === 'db1s') {
+    try {
+      const rows = key === 'db1s'
+        ? await sql`SELECT 1 AS one`
+        : await sql`SELECT COUNT(*)::int AS n FROM packages`;
+      caught = 'OK ' + JSON.stringify(rows).slice(0, 120);
+    } catch (e) {
+      caught = 'ERR name=' + (e && e.name) + ' msg=' + String((e && e.message) || e) +
+        ' cause=' + String((e && e.cause && (e.cause.message || e.cause)) || '-') +
+        ' code=' + String((e && e.code) || '-');
+    }
+    return <div id="diag">{caught.slice(0, 900)}</div>;
+  }
   if (key === 'db1' || key === 'db3') {
     const rows = key === 'db1'
       ? await sql`SELECT COUNT(*)::int AS n FROM packages`
