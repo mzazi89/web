@@ -33,6 +33,16 @@ export async function onRequestError(error, request, context) {
     const message = `[${context?.routerKind || 'server'}:${context?.routePath || request?.path || '?'}] ${detail?.message || String(error)}`;
     const stack = JSON.stringify(detail, null, 1).slice(0, 4000);
     const url = String(request?.path || context?.routePath || '').slice(0, 500);
+    const ctx = JSON.stringify({
+      routerKind: context?.routerKind,
+      routePath: context?.routePath,
+      routeType: context?.routeType,
+      renderSource: context?.renderSource,
+      revalidateReason: context?.revalidateReason,
+      method: request?.method,
+      nextUrl: request?.headers?.['next-url'],
+      secFetchMode: request?.headers?.['sec-fetch-mode'],
+    }).slice(0, 700);
     const headers = request?.headers || {};
     const flags = [
       headers['rsc'] ? 'rsc' : '',
@@ -42,7 +52,7 @@ export async function onRequestError(error, request, context) {
     ].filter(Boolean).join(',');
     await client`
       INSERT INTO diag_errors (message, digest, stack, url)
-      VALUES (${`${message} {${flags}}`.slice(0, 1000)}, ${String((error && error.digest) || '').slice(0, 100)}, ${stack}, ${url})
+      VALUES (${`${message} {${flags}} ${ctx}`.slice(0, 1000)}, ${String((error && error.digest) || '').slice(0, 100)}, ${stack}, ${url})
     `;
   } catch { /* diagnostics must never break a request */ }
 }
