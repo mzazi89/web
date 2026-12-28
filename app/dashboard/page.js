@@ -18,9 +18,16 @@ export default async function OverviewPage() {
   let overview;
   try {
     overview = await getOverview(viewer.id);
-  } catch (error) {
-    await reportServerError('/dashboard getOverview', error);
-    throw error;
+  } catch (first) {
+    // A suspended Neon compute or a dropped connection shows up as a failed
+    // query; one retry turns that into a normal render instead of the fault page.
+    try {
+      await new Promise((r) => setTimeout(r, 350));
+      overview = await getOverview(viewer.id);
+    } catch (error) {
+      await reportServerError('/dashboard getOverview', error);
+      throw error;
+    }
   }
   const { wallet, bot, usage, services, panels, vps, keys } = overview;
   const recent = wallet.transactions.slice(0, 5);

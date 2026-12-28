@@ -22,9 +22,14 @@ export default async function DashboardLayout({ children }) {
   let viewer = null;
   try {
     viewer = await getViewer();
-  } catch (error) {
-    await reportServerError('/dashboard layout getViewer', error);
-    throw error;
+  } catch (first) {
+    try {
+      await new Promise((r) => setTimeout(r, 350));
+      viewer = await getViewer();
+    } catch (error) {
+      await reportServerError('/dashboard layout getViewer', error);
+      throw error;
+    }
   }
 
   if (!viewer) {
