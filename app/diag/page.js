@@ -7,6 +7,12 @@ import AiChatWidget from '@/components/AiChatWidget';
 import Reveal from '@/components/Reveal';
 import PageTransition from '@/components/PageTransition';
 import sql from '@/lib/database';
+import { neon } from '@neondatabase/serverless';
+
+// imported on purpose, never executed: tells us whether merely pulling the DB
+// module into a dynamic render breaks the flight payload.
+const UNUSED = typeof sql;
+const UNUSED2 = typeof neon;
 
 export const dynamic = 'force-dynamic';
 
@@ -48,5 +54,6 @@ export default async function Page({ searchParams }) {
     dbInfo = JSON.stringify(rows).slice(0, 200);
   }
   if (dbInfo) return <div id="diag">{dbInfo}</div>;
+  if (key === 'importonly') return <div id="diag">{UNUSED}-{UNUSED2}</div>;
   return <div id="diag">{VARIANTS[key] || <span>unknown {key}</span>}</div>;
 }
