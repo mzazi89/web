@@ -17,6 +17,12 @@ export default function PasswordLoginPage() {
   const [next, setNext] = useState('/dashboard');
   const router = useRouter();
 
+  // Start the dashboard payload while the visitor is still typing: the RSC fetch
+  // is what makes the post-login wait feel long, and it is known up front.
+  useEffect(() => {
+    router.prefetch('/dashboard');
+  }, [router]);
+
   useEffect(() => {
     const n = new URLSearchParams(window.location.search).get('next');
     if (n && n.startsWith('/') && !n.startsWith('//')) setNext(n);
