@@ -43,9 +43,13 @@ export default function PairScreen({ kind = 'quartz' }) {
           icon={<Icons.Bot size={20} />}
           actions={
             <>
-              <Button href={`/pair/${m.other}`} variant="ghost" icon={<Icons.ArrowRight size={16} />}>
-                Pair {m.otherName}
-              </Button>
+              {/* Rendered only for a bot that actually has a sibling page — without
+                  this guard LUCIFER's header linked to /pair/undefined. */}
+              {m.other && (
+                <Button href={`/pair/${m.other}`} variant="ghost" icon={<Icons.ArrowRight size={16} />}>
+                  Pair {m.otherName}
+                </Button>
+              )}
               <Button href="/devices" icon={<Icons.Phone size={16} />}>My devices</Button>
             </>
           }

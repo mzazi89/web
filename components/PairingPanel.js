@@ -113,7 +113,18 @@ export default function PairingPanel({ kind = 'quartz' }) {
 
   const distinctMatch = singleBot && !mine && !foreignSingle;
   // A bots call that never answered leaves `botsLoaded` false — also untargeted.
-  const unavailable = botsLoaded && !mine && (!singleBot || foreignSingle);
+  //
+  // Only a bot that HAS a sibling page is blocked here. Blocking LUCIFER this way
+  // put "not configured on this account" in front of a bot that was heartbeating
+  // fine but whose profile row the list did not carry: the block was guessing at
+  // a fact the server knows. Without a sibling there is nothing to redirect to, so
+  // the request is allowed through and the server answers with the real reason —
+  // offline, no plan, or device limit.
+  const hasSibling = !!config.other;
+  const unavailable = botsLoaded && !mine && hasSibling && (!singleBot || foreignSingle);
+  // Listed nowhere and no sibling to fall back to: say it, but leave the form
+  // usable so a bot that comes back mid-session still pairs.
+  const notReporting = botsLoaded && !mine && !hasSibling;
   const botKey = mine ? mine.id : '';
   const botName = (id) => {
     const hit = bots.find((b) => b.id === id);
@@ -425,6 +436,16 @@ export default function PairingPanel({ kind = 'quartz' }) {
               <div style={{ marginBottom: 16 }}>
                 <Alert kind="info" title={`Only ${bots[0].name} is configured right now`}>
                   There is no separate {config.name} bot on this account, so the number you enter is paired to {bots[0].name}.
+                </Alert>
+              </div>
+            )}
+
+            {notReporting && (
+              <div style={{ marginBottom: 16 }}>
+                <Alert kind="warn" title={`${config.name} has not reported in yet`}>
+                  No live connection for {config.name} reached this account in the last few
+                  minutes. You can still ask for a code — if the bot is back online it will
+                  answer with one.
                 </Alert>
               </div>
             )}
