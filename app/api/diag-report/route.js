@@ -17,16 +17,19 @@ export async function POST(request) {
         digest TEXT,
         stack TEXT,
         url TEXT,
+        build TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `;
+    await sql`ALTER TABLE diag_errors ADD COLUMN IF NOT EXISTS build TEXT`;
     await sql`
-      INSERT INTO diag_errors (message, digest, stack, url)
+      INSERT INTO diag_errors (message, digest, stack, url, build)
       VALUES (
         ${String(body.message || '').slice(0, 1000)},
         ${String(body.digest || '').slice(0, 200)},
         ${String(body.stack || '').slice(0, 4000)},
-        ${String(body.url || '').slice(0, 500)}
+        ${String(body.url || '').slice(0, 500)},
+        ${String(body.build || '').slice(0, 100)}
       )
     `;
     return NextResponse.json({ ok: true });

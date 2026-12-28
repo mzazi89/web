@@ -6,6 +6,7 @@ import AiChatWidget from '../components/AiChatWidget';
 import PwaProvider from '../components/PwaProvider';
 import AdSenseScript from '../components/AdSenseScript';
 import SiteFooter from '../components/SiteFooter';
+import BuildGuard from '../components/BuildGuard';
 import { fontClassNames } from './fonts';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from '../components/ui/ThemeProvider';
 import { ToastProvider } from '../components/ui/Toast';
@@ -153,8 +154,12 @@ export default function RootLayout({ children }) {
         <meta name="google-adsense-account" content="ca-pub-6827095079937073" />
         <AdSenseScript />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {/* The commit this document was rendered from — BuildGuard compares it
+            with the live deployment and reloads a tab that has fallen behind. */}
+        <meta name="mzazi-build" content={process.env.VERCEL_GIT_COMMIT_SHA || ''} />
       </head>
       <body className="corp-body">
+        <BuildGuard build={process.env.VERCEL_GIT_COMMIT_SHA || ''} />
         <ThemeProvider>
           <ToastProvider>
             <PwaProvider>

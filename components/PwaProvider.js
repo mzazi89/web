@@ -47,7 +47,21 @@ export default function PwaProvider({ children }) {
     window.addEventListener('appinstalled', onInstalled);
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      // A worker that was already in charge means this tab may be running an
+      // older build than the one the server is serving. When the new worker takes
+      // over, reload once so chunks and flight payloads belong to the same build.
+      const hadWorker = Boolean(navigator.serviceWorker.controller);
+      let reloading = false;
+      const onControllerChange = () => {
+        if (!hadWorker || reloading) return;
+        reloading = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     }
 
     // iOS: no beforeinstallprompt exists — show the Add-to-Home-Screen hint

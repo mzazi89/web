@@ -1,14 +1,39 @@
 // MZAZI TECH — service worker
 // Minimal PWA worker: caches static build assets for offline-capable installs.
-const CACHE = 'mzazi-v2';
+const CACHE = 'mzazi-v4';
+const OFFLINE_KEY = '/__offline-shell';
+
+// Only immutable, content-hashed build output is worth keeping. Everything the
+// router asks for — documents, RSC payloads, prefetches — goes straight to the
+// network and is never stored.
+//
+// This used to cache every same-origin GET. A cached RSC payload outlives the
+// build that produced it, and once the router replayed one it marked the route
+// broken: every page then rendered the error boundary with "An error occurred in
+// the Server Components render", the same digest, and survived redeploys because
+// the poisoned copy never left the phone's cache.
+const IMMUTABLE = [/^\/_next\/static\//, /^\/icons\//];
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    try {
+      // One snapshot for offline use, stored under its own key so it can never
+      // be served in place of a live page.
+      const res = await fetch('/', { cache: 'reload' });
+      if (res && res.ok) {
+        const c = await caches.open(CACHE);
+        await c.put(OFFLINE_KEY, res.clone());
+      }
+    } catch { /* offline at install time is fine */ }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -17,39 +42,50 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Only handle same-origin GET requests; skip API calls and non-static assets
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname === '/sw.js') return;
 
-  // Network-first for pages (always fresh), cache-first for static assets
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/icon.png' || url.pathname === '/apple-icon.png') {
+  // Never touch a router request. The Cache API is keyed by URL, and a flight
+  // payload stored under a page's URL is what broke rendering in the first place.
+  if (
+    request.headers.get('rsc') === '1' ||
+    request.headers.get('next-router-prefetch') ||
+    request.headers.get('next-router-state-tree') ||
+    request.headers.get('next-router-segment-prefetch')
+  ) return;
+
+  // Documents: live copy only; the offline snapshot is the last resort.
+  if (request.mode === 'navigate') {
     e.respondWith(
-      caches.match(request).then(cached => {
-        const network = fetch(request)
-          .then(res => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE).then(c => c.put(request, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || network;
+      fetch(request).catch(async () => {
+        const snap = await caches.match(OFFLINE_KEY);
+        return snap || Response.error();
       })
     );
-  } else {
-    e.respondWith(
-      fetch(request)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(request).then(cached => cached || caches.match('/')))
-    );
+    return;
   }
+
+  const cacheable =
+    IMMUTABLE.some((re) => re.test(url.pathname)) ||
+    url.pathname === '/icon.png' ||
+    url.pathname === '/apple-icon.png';
+  if (!cacheable) return;
+
+  e.respondWith((async () => {
+    const hit = await caches.match(request);
+    if (hit) return hit;
+    try {
+      const res = await fetch(request);
+      if (res && res.ok) {
+        const c = await caches.open(CACHE);
+        c.put(request, res.clone());
+      }
+      return res;
+    } catch (err) {
+      return Response.error();
+    }
+  })());
 });
 
 // ─── Push notifications ──────────────────────────────────────────────────────
