@@ -36,6 +36,9 @@ async function auth() {
 export async function POST(request) {
   const user = await auth();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  // The session cookie carries `userId`; falling back to `id` keeps this working
+  // if the payload shape ever changes.
+  const accountId = user.userId ?? user.id;
 
   let body;
   try {
@@ -54,11 +57,11 @@ export async function POST(request) {
   if (method === 'wallet') {
     const [debited] = await sql`
       UPDATE wallet SET balance = balance - ${plan.price}
-      WHERE user_id = ${user.id} AND balance >= ${plan.price}
+      WHERE user_id = ${accountId} AND balance >= ${plan.price}
       RETURNING balance
     `;
     if (!debited) {
-      const [row] = await sql`SELECT balance FROM wallet WHERE user_id = ${user.id}`;
+      const [row] = await sql`SELECT balance FROM wallet WHERE user_id = ${accountId}`;
       const balance = Number(row?.balance || 0);
       return NextResponse.json(
         {
@@ -73,9 +76,9 @@ export async function POST(request) {
 
     await sql`
       INSERT INTO wallet_transactions (user_id, type, amount, reference, description, status, payment_method, paid_at)
-      VALUES (${user.id}, 'bot_plan', ${-plan.price}, ${`bot_${Date.now()}`}, ${`${plan.name} — ${botId}`}, 'completed', 'wallet', NOW())
+      VALUES (${accountId}, 'bot_plan', ${-plan.price}, ${`bot_${Date.now()}`}, ${`${plan.name} — ${botId}`}, 'completed', 'wallet', NOW())
     `;
-    const activated = await activatePlan({ accountId: user.id, botId, planId: plan.id, reference: 'wallet' });
+    const activated = await activatePlan({ accountId, botId, planId: plan.id, reference: 'wallet' });
     return NextResponse.json({
       ok: true,
       method,
@@ -103,7 +106,7 @@ export async function POST(request) {
   const reference = `BP${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 900 + 100)}`;
   await sql`
     INSERT INTO bot_orders (account_id, bot_id, plan_id, amount, reference, status)
-    VALUES (${user.id}, ${botId}, ${plan.id}, ${plan.price}, ${reference}, 'pending')
+    VALUES (${accountId}, ${botId}, ${plan.id}, ${plan.price}, ${reference}, 'pending')
   `;
 
   try {

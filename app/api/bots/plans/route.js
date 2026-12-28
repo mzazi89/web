@@ -32,6 +32,9 @@ async function auth() {
 export async function GET(request) {
   const user = await auth();
   if (!user) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  // The session cookie carries `userId`; falling back to `id` keeps this working
+  // if the payload shape ever changes.
+  const accountId = user.userId ?? user.id;
 
   const url = new URL(request.url);
   const botId = (url.searchParams.get('bot') || 'lucifer').toLowerCase();
@@ -47,7 +50,7 @@ export async function GET(request) {
     const [order] = await sql`
       SELECT id, account_id, plan_id, amount, status FROM bot_orders WHERE reference = ${orderRef} LIMIT 1
     `;
-    if (order && order.account_id === user.id && order.status === 'pending') {
+    if (order && order.account_id === accountId && order.status === 'pending') {
       const [paid] = await sql`
         SELECT id FROM wallet_transactions
         WHERE reference = ${orderRef} AND status IN ('completed', 'success', 'paid')
@@ -56,15 +59,15 @@ export async function GET(request) {
       if (paid) {
         const [debited] = await sql`
           UPDATE wallet SET balance = balance - ${order.amount}
-          WHERE user_id = ${user.id} AND balance >= ${order.amount}
+          WHERE user_id = ${accountId} AND balance >= ${order.amount}
           RETURNING balance
         `;
         if (debited) {
           await sql`
             INSERT INTO wallet_transactions (user_id, type, amount, reference, description, status, payment_method, provider, paid_at)
-            VALUES (${user.id}, 'bot_plan', ${-order.amount}, ${orderRef}, ${`Bot plan ${order.plan_id}`}, 'completed', 'mpesa', 'mpesa', NOW())
+            VALUES (${accountId}, 'bot_plan', ${-order.amount}, ${orderRef}, ${`Bot plan ${order.plan_id}`}, 'completed', 'mpesa', 'mpesa', NOW())
           `;
-          await activatePlan({ accountId: user.id, botId, planId: order.plan_id, reference: orderRef });
+          await activatePlan({ accountId, botId, planId: order.plan_id, reference: orderRef });
           await sql`UPDATE bot_orders SET status = 'paid', paid_at = NOW() WHERE id = ${order.id}`;
           settled = order.plan_id;
         }
@@ -72,8 +75,8 @@ export async function GET(request) {
     }
   }
 
-  const entitlement = await getEntitlement(user.id, botId);
-  const [walletRow] = await sql`SELECT balance FROM wallet WHERE user_id = ${user.id}`;
+  const entitlement = await getEntitlement(accountId, botId);
+  const [walletRow] = await sql`SELECT balance FROM wallet WHERE user_id = ${accountId}`;
 
   return NextResponse.json({
     bot: botId,
