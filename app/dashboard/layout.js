@@ -3,6 +3,7 @@ import { AppBackground } from '@/components/ui';
 import Sidebar from '@/components/dashboard/Sidebar';
 import { getViewer } from '@/lib/dashboard/session';
 import { getBot, getNotifications } from '@/lib/dashboard/data';
+import { reportServerError } from '@/lib/diagServer';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,13 @@ export const metadata = {
 // query by it. RBAC is therefore structural — there is no code path that can
 // read a row belonging to somebody else, admin or not.
 export default async function DashboardLayout({ children }) {
-  const viewer = await getViewer();
+  let viewer = null;
+  try {
+    viewer = await getViewer();
+  } catch (error) {
+    await reportServerError('/dashboard layout getViewer', error);
+    throw error;
+  }
 
   if (!viewer) {
     return (

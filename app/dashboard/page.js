@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icons } from '@/components/ui';
 import { getViewer, displayName } from '@/lib/dashboard/session';
 import { getOverview, money, shortDate } from '@/lib/dashboard/data';
+import { reportServerError } from '@/lib/diagServer';
 import { PageHead, Kpi, Panel, Empty, Status, Line } from '@/components/dashboard/Parts';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,14 @@ export default async function OverviewPage() {
   const viewer = await getViewer();
   if (!viewer) return null;
 
-  const { wallet, bot, usage, services, panels, vps, keys } = await getOverview(viewer.id);
+  let overview;
+  try {
+    overview = await getOverview(viewer.id);
+  } catch (error) {
+    await reportServerError('/dashboard getOverview', error);
+    throw error;
+  }
+  const { wallet, bot, usage, services, panels, vps, keys } = overview;
   const recent = wallet.transactions.slice(0, 5);
 
   return (
