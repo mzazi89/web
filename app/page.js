@@ -3,13 +3,16 @@ import { Icons } from '@/components/ui';
 import { PaymentMarquee } from '@/components/PaymentLogos';
 import { fmtKes, panelEntry } from '@/lib/currency';
 import sql from '@/lib/database';
+import { unstable_cache } from 'next/cache';
 import './home.css';
 
-// Rendered once and refreshed in the background rather than rebuilt on every
-// request: the shelf changes when an admin edits a price, not per visitor, and a
-// per-request render of this page is the path that was landing on the error
-// boundary. Thirty seconds is short enough that a price edit shows up by the time
-// the buyer has picked a package.
+// MITIGATION, not a fix. A per-request render of this page is the path landing on
+// the error boundary with an unread digest; prerendering sidesteps it without
+// explaining it. The underlying render exception is still open.
+//
+// The shelf is read through its own cache entry rather than during the render,
+// because the driver's uncached fetch is what forced this route to be dynamic.
+// Prices are at most 30 seconds old.
 export const revalidate = 30;
 
 export const metadata = {
@@ -19,9 +22,9 @@ export const metadata = {
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
-// Read the real shelf on each request. If the database is unreachable we show
-// the static lines without prices rather than pretending a price is current.
-async function loadCatalogue() {
+// Read the real shelf behind a cache entry. If the database is unreachable we
+// show the static lines without prices rather than pretending a price is current.
+const loadCatalogue = unstable_cache(async () => {
   const empty = { panels: [], vps: [], endpoints: 0, reachable: false };
   if (!process.env.DATABASE_URL) return empty;
   try {
@@ -39,7 +42,7 @@ async function loadCatalogue() {
   } catch {
     return empty;
   }
-}
+}, ['home-catalogue-v1'], { revalidate: 30, tags: ['home-catalogue'] });
 
 const SERVICES = [
   {
