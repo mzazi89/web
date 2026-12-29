@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { neon } from '@neondatabase/serverless';
-import { unstable_noStore as noStore } from 'next/cache';
 
-export const dynamic = 'force-dynamic';
+// MITIGATION, not a fix: prerendering keeps visitors off the render path that is
+// failing with an unread digest. The exception itself is still open.
+// fetchCache lets the driver's uncached fetch stay inside a prerendered render.
+export const revalidate = 120;
+export const fetchCache = 'force-cache';
 
 const CATEGORY_LABELS = {
   DOWNLOAD: 'Download',
@@ -65,7 +68,6 @@ export const metadata = {
 };
 
 export default async function ApiExplorer() {
-  noStore();
   const categories = await getCategories();
   const totalActive = categories.reduce((a, c) => a + c.active, 0);
 

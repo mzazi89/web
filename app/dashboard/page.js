@@ -2,10 +2,22 @@ import Link from 'next/link';
 import { Icons } from '@/components/ui';
 import { getViewer, displayName } from '@/lib/dashboard/session';
 import { getOverview, money, shortDate } from '@/lib/dashboard/data';
+import { unstable_cache } from 'next/cache';
 import { reportServerError } from '@/lib/diagServer';
 import { PageHead, Kpi, Panel, Empty, Status, Line } from '@/components/dashboard/Parts';
 
 export const dynamic = 'force-dynamic';
+
+// MITIGATION, not a fix. The dashboard cannot be prerendered — it renders the
+// signed-in account's own wallet, devices and keys — so the render still runs per
+// request and the unread render exception is still reachable here. What this does
+// remove is the burst of uncached queries from inside the render: the overview is
+// read once per account and reused for 15 seconds. The cache key includes the
+// viewer id, so one account can never read another's figures.
+const getOverviewCached = unstable_cache(getOverview, ['dashboard-overview'], {
+  revalidate: 15,
+  tags: ['dashboard'],
+});
 
 // MZAZI TECH — dashboard overview.
 // Everything on this page is read with `viewer.id`; there is no query here that
@@ -17,13 +29,13 @@ export default async function OverviewPage() {
 
   let overview;
   try {
-    overview = await getOverview(viewer.id);
+    overview = await getOverviewCached(viewer.id);
   } catch (first) {
     // A suspended Neon compute or a dropped connection shows up as a failed
     // query; one retry turns that into a normal render instead of the fault page.
     try {
       await new Promise((r) => setTimeout(r, 350));
-      overview = await getOverview(viewer.id);
+      overview = await getOverviewCached(viewer.id);
     } catch (error) {
       await reportServerError('/dashboard getOverview', error);
       throw error;
