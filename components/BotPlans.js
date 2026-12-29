@@ -4,13 +4,14 @@
 // Wallet purchase is instant; M-PESA sends an STK prompt and the page polls
 // until the payment lands and the plan switches on.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import MpesaCheckout from './MpesaCheckout';
 
 const money = (n) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
 
 export default function BotPlans({ bot = 'lucifer', botName = 'LUCIFER X CRASHER' }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState('');
-  const [phone, setPhone] = useState('');
+  const [checkout, setCheckout] = useState(null);
   const [notice, setNotice] = useState(null);
   const [pending, setPending] = useState(null);
   const pollRef = useRef(null);
@@ -51,7 +52,7 @@ export default function BotPlans({ bot = 'lucifer', botName = 'LUCIFER X CRASHER
       const res = await fetch('/api/bots/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: plan.id, method, bot, phone }),
+        body: JSON.stringify({ planId: plan.id, method, bot }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -119,24 +120,13 @@ export default function BotPlans({ bot = 'lucifer', botName = 'LUCIFER X CRASHER
               type="button"
               style={styles.secondary}
               disabled={Boolean(busy)}
-              onClick={() => buy(plan, 'mpesa')}
+              onClick={() => setCheckout(plan)}
             >
-              {busy === `${plan.id}:mpesa` ? 'Sending…' : 'Pay with M-PESA'}
+              Pay with M-PESA
             </button>
           </article>
         ))}
       </div>
-
-      <label style={styles.field}>
-        <span>M-PESA number (only needed for direct payment)</span>
-        <input
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="254712345678"
-          inputMode="numeric"
-          style={styles.input}
-        />
-      </label>
 
       {data ? (
         <p style={styles.dim}>
@@ -149,6 +139,18 @@ export default function BotPlans({ bot = 'lucifer', botName = 'LUCIFER X CRASHER
           {notice.text}
         </p>
       ) : null}
+
+      <MpesaCheckout
+        open={Boolean(checkout)}
+        plan={checkout}
+        bot={bot}
+        botName={botName}
+        onClose={() => setCheckout(null)}
+        onSettled={() => {
+          load();
+          setNotice({ kind: 'ok', text: 'Payment received — your plan is active.' });
+        }}
+      />
 
       {pending ? (
         <p style={styles.dim}>Waiting for M-PESA confirmation for {pending.plan}… this page updates itself.</p>
