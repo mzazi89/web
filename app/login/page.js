@@ -2,14 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import {
+  AuthShell,
+  Field,
+  TextInput,
+  PasswordInput,
+  AuthError,
+  AuthButton,
+  AuthLink,
+} from '@/components/AuthShell';
+import '../auth.css';
 
-// MZAZI TECH — default sign-in: email + password.
+// MZAZI TECH — sign in.
 //
-// One POST to /api/auth/login, one cookie, straight to the dashboard — no
-// third-party SDK, no handshake, no bridge roundtrip. Clerk stays available at
-// /login/clerk for accounts that use it (passkeys, social, email codes).
-export default function PasswordLoginPage() {
+// One POST to /api/auth/login, one cookie, straight to the dashboard. No SDK, no
+// handshake. Clerk remains at /login/clerk for accounts that prefer it.
+export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,124 +25,95 @@ export default function PasswordLoginPage() {
   const [next, setNext] = useState('/dashboard');
   const router = useRouter();
 
-  // Start the dashboard payload while the visitor is still typing: the RSC fetch
-  // is what makes the post-login wait feel long, and it is known up front.
+  // Warm the dashboard payload while the visitor is still typing; the RSC fetch is
+  // most of the wait after sign-in and the destination is known up front.
   useEffect(() => {
     router.prefetch('/dashboard');
   }, [router]);
 
   useEffect(() => {
-    const n = new URLSearchParams(window.location.search).get('next');
+    const params = new URLSearchParams(window.location.search);
+    const n = params.get('next');
     if (n && n.startsWith('/') && !n.startsWith('//')) setNext(n);
   }, []);
 
   async function submit(e) {
     e.preventDefault();
+    if (loading) return;
     setError('');
     setLoading(true);
+
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        setError(data.error || 'Sign in failed');
+        setError(data.error || 'That email and password did not match. Try again.');
         setLoading(false);
         return;
       }
+
       router.replace(next);
     } catch {
-      setError('Network error — please try again.');
+      setError('Could not reach the server. Check your connection and try again.');
       setLoading(false);
     }
   }
 
-  const field = {
-    width: '100%',
-    padding: '12px 14px',
-    borderRadius: 10,
-    border: '1px solid #d4d4d8',
-    fontSize: 15,
-    background: '#fff',
-    color: '#111',
-  };
-
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '40px 16px',
-      }}
+    <AuthShell
+      eyebrow="MZAZI TECH"
+      title="Welcome back"
+      subtitle="Sign in for your wallet, hosting, bots and API keys."
+      footer={
+        <>
+          <span>New here?</span>
+          <AuthLink href="/signup" strong>
+            Create an account
+          </AuthLink>
+        </>
+      }
     >
-      <form
-        onSubmit={submit}
-        style={{
-          width: '100%',
-          maxWidth: 380,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
-          padding: 24,
-          borderRadius: 16,
-          border: '1px solid #e4e4e7',
-          background: '#fafafa',
-        }}
-      >
-        <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>Sign in</h1>
-        <p style={{ fontSize: 13, opacity: 0.7, margin: 0 }}>
-          For accounts created before Clerk.
-        </p>
+      <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Field label="Email" id="email">
+          <TextInput
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
 
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={field}
-        />
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={field}
-        />
+        <Field label="Password" id="password">
+          <PasswordInput
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
+        </Field>
 
-        {error ? (
-          <p style={{ color: '#dc2626', fontSize: 13, margin: 0 }}>{error}</p>
-        ) : null}
+        <div className="auth-aside">
+          <AuthLink href="/forgot-password">Forgot password?</AuthLink>
+          <AuthLink href="/login/clerk">Use Clerk</AuthLink>
+        </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: '12px 14px',
-            borderRadius: 10,
-            border: 0,
-            background: '#2563EB',
-            color: '#fff',
-            fontSize: 15,
-            fontWeight: 600,
-            opacity: loading ? 0.6 : 1,
-            cursor: loading ? 'default' : 'pointer',
-          }}
-        >
-          {loading ? 'Signing in…' : 'Sign in'}
-        </button>
+        <AuthError>{error}</AuthError>
 
-        <Link href="/login/clerk" style={{ fontSize: 13, color: '#3B82F6', textAlign: 'center' }}>
-          Sign in with Clerk instead
-        </Link>
+        <AuthButton loading={loading} busyLabel="Signing in…">
+          Sign in
+        </AuthButton>
       </form>
-    </div>
+    </AuthShell>
   );
 }
