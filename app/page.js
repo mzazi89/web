@@ -5,7 +5,12 @@ import { fmtKes, panelEntry } from '@/lib/currency';
 import sql from '@/lib/database';
 import './home.css';
 
-export const dynamic = 'force-dynamic';
+// Rendered once and refreshed in the background rather than rebuilt on every
+// request: the shelf changes when an admin edits a price, not per visitor, and a
+// per-request render of this page is the path that was landing on the error
+// boundary. Thirty seconds is short enough that a price edit shows up by the time
+// the buyer has picked a package.
+export const revalidate = 30;
 
 export const metadata = {
   title: 'MZAZI TECH INC — Websites, servers & WhatsApp bots from Nairobi',
