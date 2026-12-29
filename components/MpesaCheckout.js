@@ -7,6 +7,7 @@
 // after the tab was closed still lands in the wallet and switches the plan on.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const money = (n) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
 
@@ -39,6 +40,9 @@ export default function MpesaCheckout({ open, plan, bot, botName, onClose, onSet
   const [againAt, setAgainAt] = useState(0);
   const pollRef = useRef(null);
   const tickRef = useRef(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   const stop = useCallback(() => {
     if (pollRef.current) clearInterval(pollRef.current);
@@ -173,12 +177,12 @@ export default function MpesaCheckout({ open, plan, bot, botName, onClose, onSet
     }
   }
 
-  if (!open || !plan) return null;
+  if (!open || !plan || !mounted) return null;
 
   const pct = Math.max(0, Math.min(100, (left / 90) * 100));
   const busy = step === 'sending';
 
-  return (
+  return createPortal(
     <div style={S.backdrop} role="dialog" aria-modal="true" aria-label="Pay with M-PESA" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div style={S.sheet}>
         <div style={S.grab} />
@@ -303,7 +307,8 @@ export default function MpesaCheckout({ open, plan, bot, botName, onClose, onSet
           {step === 'waiting' ? 'Close and finish later' : 'Cancel'}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -311,7 +316,7 @@ const S = {
   backdrop: {
     position: 'fixed',
     inset: 0,
-    zIndex: 90,
+    zIndex: 1000,
     display: 'flex',
     alignItems: 'flex-end',
     justifyContent: 'center',
@@ -329,7 +334,7 @@ const S = {
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     border: '1px solid rgba(255,255,255,0.1)',
-    padding: '10px 20px 22px',
+    padding: '10px 20px calc(22px + env(safe-area-inset-bottom))',
     display: 'flex',
     flexDirection: 'column',
     gap: 12,

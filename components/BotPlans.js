@@ -160,25 +160,28 @@ export default function BotPlans({ bot = 'lucifer', botName = 'LUCIFER X CRASHER
 }
 
 const styles = {
-  wrap: { marginTop: 28, padding: 22, border: '1px solid rgba(255,255,255,0.09)', borderRadius: 18, background: 'rgba(255,255,255,0.02)' },
+  // A self-contained dark panel. The cards previously leaned on the page for their
+  // contrast, so in the light theme white text sat on a pale surface and the
+  // prices vanished. Owning the background keeps it legible in every theme.
+  wrap: { marginTop: 28, padding: 22, border: '1px solid rgba(255,255,255,0.12)', borderRadius: 18, background: '#0e120e', color: '#fff' },
   head: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' },
   kicker: { margin: 0, fontSize: 11, letterSpacing: '0.18em', color: '#9ef01a' },
   title: { margin: '6px 0 0', fontSize: 22, color: '#fff' },
   statusOn: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, fontSize: 13, color: '#9ef01a' },
-  statusOff: { fontSize: 13, color: '#ff8080' },
+  statusOff: { fontSize: 13, color: '#ff9d9d' },
   grid: { marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 },
-  card: { position: 'relative', padding: 16, borderRadius: 14, border: '1px solid rgba(255,255,255,0.09)', background: 'rgba(255,255,255,0.03)', display: 'flex', flexDirection: 'column', gap: 8 },
+  card: { position: 'relative', padding: 16, borderRadius: 14, border: '1px solid rgba(255,255,255,0.14)', background: '#161c16', display: 'flex', flexDirection: 'column', gap: 8 },
   cardPopular: { borderColor: '#9ef01a', boxShadow: '0 0 0 1px rgba(158,240,26,0.35)' },
   badge: { position: 'absolute', top: -9, right: 12, padding: '2px 8px', borderRadius: 999, background: '#9ef01a', color: '#10130b', fontSize: 10, fontWeight: 700, letterSpacing: '0.08em' },
   cardTitle: { margin: 0, fontSize: 14, color: '#fff' },
   price: { margin: 0, fontSize: 22, fontWeight: 700, color: '#fff' },
-  list: { margin: 0, paddingLeft: 16, color: 'rgba(255,255,255,0.65)', fontSize: 12, lineHeight: 1.6 },
-  primary: { marginTop: 4, padding: '9px 12px', borderRadius: 10, border: 0, background: '#9ef01a', color: '#10130b', fontWeight: 700, cursor: 'pointer' },
-  secondary: { padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'transparent', color: '#fff', cursor: 'pointer' },
-  field: { display: 'flex', flexDirection: 'column', gap: 6, marginTop: 18, fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  input: { padding: '11px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(0,0,0,0.35)', color: '#fff', fontSize: 14 },
-  dim: { marginTop: 14, fontSize: 12, color: 'rgba(255,255,255,0.55)' },
-  notice: { marginTop: 14, padding: '10px 12px', borderRadius: 10, fontSize: 13, background: 'rgba(255,255,255,0.06)', color: '#fff' },
-  noticeError: { background: 'rgba(255,80,80,0.12)', color: '#ffb4b4' },
-  noticeOk: { background: 'rgba(158,240,26,0.12)', color: '#c7ff7a' },
+  list: { margin: 0, paddingLeft: 16, color: 'rgba(255,255,255,0.78)', fontSize: 12, lineHeight: 1.6 },
+  primary: { marginTop: 4, padding: '10px 12px', borderRadius: 10, border: 0, background: '#9ef01a', color: '#10130b', fontWeight: 700, fontSize: 13.5, cursor: 'pointer' },
+  secondary: { padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.06)', color: '#fff', fontSize: 13.5, cursor: 'pointer' },
+  field: { display: 'flex', flexDirection: 'column', gap: 6, marginTop: 18, fontSize: 12, color: 'rgba(255,255,255,0.7)' },
+  input: { padding: '11px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.18)', background: '#0a0d0a', color: '#fff', fontSize: 14 },
+  dim: { marginTop: 14, fontSize: 12, color: 'rgba(255,255,255,0.66)' },
+  notice: { marginTop: 14, padding: '10px 12px', borderRadius: 10, fontSize: 13, background: 'rgba(255,255,255,0.08)', color: '#fff' },
+  noticeError: { background: 'rgba(255,80,80,0.16)', color: '#ffc9c9' },
+  noticeOk: { background: 'rgba(158,240,26,0.14)', color: '#d4ff96' },
 };
