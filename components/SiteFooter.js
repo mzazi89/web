@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import GuestOnly from './GuestOnly';
 
 // MZAZI TECH — site footer (corporate).
 //
@@ -75,7 +76,15 @@ export default function SiteFooter() {
             </h2>
           </div>
           <div className="corp-footer-cta-actions">
-            <Link href="/signup" className="corp-btn corp-btn-solid">Create an account</Link>
+            <GuestOnly
+              placeholder={
+                <span aria-hidden="true" className="corp-btn corp-btn-solid" style={{ visibility: 'hidden' }}>
+                  Create an account
+                </span>
+              }
+            >
+              <Link href="/signup" className="corp-btn corp-btn-solid">Create an account</Link>
+            </GuestOnly>
             <a
               href={`https://wa.me/${CONTACT.whatsapp}`}
               target="_blank"

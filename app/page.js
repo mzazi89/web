@@ -4,6 +4,7 @@ import { PaymentMarquee } from '@/components/PaymentLogos';
 import { fmtKes, panelEntry } from '@/lib/currency';
 import sql from '@/lib/database';
 import { unstable_cache } from 'next/cache';
+import GuestOnly from '../components/GuestOnly';
 import './home.css';
 
 // MITIGATION, not a fix. A per-request render of this page is the path landing on
@@ -211,9 +212,11 @@ export default async function HomePage() {
               laptop, and runs a developer API that saves you a few days of work.
             </p>
             <div className="hx-hero-cta">
-              <Link href="/signup" className="hx-btn hx-btn-ink">
-                Create an account <Icons.ArrowRight size={16} />
-              </Link>
+              <GuestOnly placeholder={<span aria-hidden="true" className="hx-btn hx-btn-ink" style={{ visibility: 'hidden' }}>Create an account <Icons.ArrowRight size={16} /></span>}>
+                <Link href="/signup" className="hx-btn hx-btn-ink">
+                  Create an account <Icons.ArrowRight size={16} />
+                </Link>
+              </GuestOnly>
               <Link href="/products" className="hx-btn hx-btn-line">
                 See products &amp; prices
               </Link>

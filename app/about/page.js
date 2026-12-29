@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import GuestOnly from '../../components/GuestOnly';
 import { Icons } from '@/components/ui';
 import { CONTACT } from '@/components/SiteFooter';
 import PaymentLogos from '@/components/PaymentLogos';
@@ -183,7 +184,9 @@ export default function AboutPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <GuestOnly placeholder={<span aria-hidden="true" className="btn btn-primary" style={{ visibility: 'hidden' }}>Create an account</span>}>
             <Link href="/signup" className="btn btn-primary">Create an account</Link>
+          </GuestOnly>
             <Link href="/contact" className="btn btn-ghost">
               <Icons.WhatsApp size={15} /> Talk to us
             </Link>
