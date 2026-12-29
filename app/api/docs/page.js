@@ -1,15 +1,13 @@
 import { neon } from '@neondatabase/serverless';
+import { unstable_noStore as noStore } from 'next/cache';
 import DocsApp from '@/components/api/DocsApp';
 
-// MITIGATION, not a fix: prerendering keeps visitors off the render path that is
-// failing with an unread digest. The exception itself is still open.
-// fetchCache lets the driver's uncached fetch stay inside a prerendered render.
-export const revalidate = 120;
-export const fetchCache = 'force-cache';
+export const dynamic = 'force-dynamic';
 
 // Registry-driven documentation — every endpoint below comes from the database
 async function getEndpoints() {
   // disable request-level caching so registry changes are always reflected
+  noStore();
   try {
     const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: 'no-store' } });
     const [rows, prov] = await Promise.all([

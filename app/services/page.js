@@ -4,11 +4,7 @@ import sql from '@/lib/database';
 import { PLANS } from '@/lib/pairApi';
 import { panelEntry } from '@/lib/currency';
 
-// MITIGATION, not a fix: prerendering keeps visitors off the render path that is
-// failing with an unread digest. The exception itself is still open.
-// fetchCache lets the driver's uncached fetch stay inside a prerendered render.
-export const revalidate = 30;
-export const fetchCache = 'force-cache';
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Services',
