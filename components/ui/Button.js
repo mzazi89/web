@@ -1,60 +1,63 @@
-'use client';
-
-// MZAZI TECH — Button.
-//
-// One component for every action so touch size, focus ring, disabled and
-// loading behaviour stay identical across the whole product.
-// Renders <a> when `href` is supplied, otherwise <button>.
-
 import Link from 'next/link';
-import { Loader } from './Feedback';
 
-const VARIANTS = {
-  primary: 'btn btn-primary',
-  blue: 'btn btn-blue',
-  ghost: 'btn btn-ghost',
-  dark: 'btn btn-dark',
-  danger: 'btn btn-danger',
-};
+// MZAZI TECH INC — the one button.
+//
+// Server-safe: no hooks, so it renders in server components and inside client
+// ones alike. Loading is driven by the caller's own state, which keeps the
+// spinner tied to a real request instead of a timer that lies.
+//
+//   <Button href="/products" variant="primary">Explore products</Button>
+//   <Button variant="success" loading={submitting}>Confirm payment</Button>
+//
+// A button with neither `href` nor `onClick` still renders — but see the note at
+// the bottom: the styleguide flags it, because a control that looks clickable and
+// does nothing is worse than a missing one.
 
-const SIZES = { sm: 'btn-sm', md: '', lg: 'btn-lg' };
+const VARIANTS = ['primary', 'secondary', 'success', 'danger', 'ghost'];
+const SIZES = ['sm', 'md', 'lg'];
 
 export default function Button({
   children,
   variant = 'primary',
   size = 'md',
-  href,
-  icon = null,
-  iconRight = null,
   loading = false,
-  loadingText,
   disabled = false,
   block = false,
+  icon = null,
+  iconRight = null,
+  href,
   type = 'button',
   className = '',
-  style,
+  title,
   ...rest
 }) {
-  const cls = [
-    VARIANTS[variant] || VARIANTS.primary,
-    SIZES[size] ?? '',
-    block ? 'btn-block' : '',
+  const safeVariant = VARIANTS.includes(variant) ? variant : 'primary';
+  const safeSize = SIZES.includes(size) ? size : 'md';
+
+  const classes = [
+    'mz-btn',
+    `mz-btn--${safeVariant}`,
+    safeSize !== 'md' ? `mz-btn--${safeSize}` : '',
+    block ? 'mz-btn--block' : '',
+    !children && icon ? 'mz-btn--icon' : '',
     className,
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-  const isDisabled = disabled || loading;
-  const content = (
-    <>
-      {loading ? <Loader size={16} /> : icon}
-      <span>{loading && loadingText ? loadingText : children}</span>
-      {!loading && iconRight}
-    </>
-  );
+  const shared = {
+    className: classes,
+    'aria-disabled': disabled || loading ? 'true' : undefined,
+    'data-loading': loading ? 'true' : undefined,
+    title: title || (!children && typeof icon !== 'undefined' ? title : title),
+  };
 
-  if (href && !isDisabled) {
+  if (href && !disabled && !loading) {
     return (
-      <Link href={href} className={cls} style={style} {...rest}>
-        {content}
+      <Link href={href} {...shared} {...rest}>
+        {icon}
+        {children ? <span>{children}</span> : null}
+        {iconRight}
       </Link>
     );
   }
@@ -62,13 +65,13 @@ export default function Button({
   return (
     <button
       type={type}
-      className={cls}
-      disabled={isDisabled}
-      aria-busy={loading || undefined}
-      style={style}
+      disabled={disabled || loading}
+      {...shared}
       {...rest}
     >
-      {content}
+      {icon}
+      {children ? <span>{children}</span> : null}
+      {iconRight}
     </button>
   );
 }

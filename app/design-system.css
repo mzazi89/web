@@ -1,0 +1,298 @@
+/* MZAZI TECH INC — design system layer.
+ *
+ * Additive on purpose. The site already carries four stylesheets (globals,
+ * corporate, editorial, home) with their own tokens; rewriting those in one go is
+ * how working pages break. Everything here is namespaced `mz-` and reads `--mz-*`,
+ * so it can be adopted page by page and removed page by page.
+ */
+
+:root {
+  /* Surfaces */
+  --mz-bg: #080d18;
+  --mz-bg-deep: #05080f;
+  --mz-surface: #0d1524;
+  --mz-surface-2: #101827;
+
+  /* Brand */
+  --mz-primary: #2563eb;
+  --mz-primary-bright: #3b82f6;
+  --mz-primary-light: #60a5fa;
+  --mz-primary-tint: rgba(37, 99, 235, 0.14);
+
+  /* Text */
+  --mz-text: #ffffff;
+  --mz-text-2: #94a3b8;
+  --mz-muted: #64748b;
+
+  /* Lines */
+  --mz-border: #263449;
+  --mz-border-soft: rgba(148, 163, 184, 0.16);
+
+  /* Status */
+  --mz-success: #22c55e;
+  --mz-warning: #f59e0b;
+  --mz-danger: #ef4444;
+
+  /* Metrics */
+  --mz-radius: 12px;
+  --mz-radius-sm: 10px;
+  --mz-radius-pill: 999px;
+  --mz-control-h: 44px;
+  --mz-control-h-sm: 36px;
+  --mz-control-h-lg: 52px;
+
+  /* Text that sits on a surface — flips in light mode */
+  --mz-on-surface: #ffffff;
+  --mz-focus-ring: #60a5fa;
+}
+
+[data-theme='light'] {
+  --mz-on-surface: #0f172a;
+  --mz-border: #cbd5e1;
+  --mz-border-soft: rgba(15, 23, 42, 0.14);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.mz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--mz-control-h);
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--mz-radius-sm);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease,
+    color 140ms ease, transform 80ms ease, box-shadow 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mz-btn:focus-visible {
+  outline: 2px solid var(--mz-focus-ring);
+  outline-offset: 2px;
+}
+
+.mz-btn:active:not([aria-disabled='true']):not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mz-btn[aria-disabled='true'],
+.mz-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+/* primary */
+.mz-btn--primary {
+  background: var(--mz-primary);
+  border-color: var(--mz-primary);
+  color: #fff;
+}
+.mz-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--mz-primary-bright);
+  border-color: var(--mz-primary-bright);
+}
+
+/* secondary */
+.mz-btn--secondary {
+  background: transparent;
+  border-color: var(--mz-primary);
+  color: var(--mz-primary-light);
+}
+.mz-btn--secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--mz-primary-tint);
+  border-color: var(--mz-primary-bright);
+}
+
+/* success */
+.mz-btn--success {
+  background: var(--mz-success);
+  border-color: var(--mz-success);
+  color: #04210f;
+}
+.mz-btn--success:hover:not(:disabled):not([aria-disabled='true']) {
+  filter: brightness(1.08);
+}
+
+/* danger */
+.mz-btn--danger {
+  background: var(--mz-danger);
+  border-color: var(--mz-danger);
+  color: #fff;
+}
+.mz-btn--danger:hover:not(:disabled):not([aria-disabled='true']) {
+  filter: brightness(1.08);
+}
+
+/* ghost */
+.mz-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mz-on-surface);
+}
+.mz-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--mz-border-soft);
+}
+
+/* sizes */
+.mz-btn--sm {
+  min-height: var(--mz-control-h-sm);
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+.mz-btn--lg {
+  min-height: var(--mz-control-h-lg);
+  padding: 0 24px;
+  font-size: 1rem;
+}
+.mz-btn--block {
+  width: 100%;
+}
+
+/* icon-only */
+.mz-btn--icon {
+  width: var(--mz-control-h);
+  padding: 0;
+}
+.mz-btn--icon.mz-btn--sm {
+  width: var(--mz-control-h-sm);
+}
+
+/* loading: keeps its width so the label does not collapse mid-submit */
+.mz-btn[data-loading='true'] {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+.mz-btn[data-loading='true'] > * {
+  visibility: hidden;
+}
+.mz-btn[data-loading='true']::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: mz-spin 0.7s linear infinite;
+}
+.mz-btn--secondary[data-loading='true']::after,
+.mz-btn--ghost[data-loading='true']::after {
+  border-color: rgba(96, 165, 250, 0.35);
+  border-top-color: var(--mz-primary-light);
+}
+
+@keyframes mz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-btn {
+    transition: none;
+  }
+  .mz-btn[data-loading='true']::after {
+    animation-duration: 1.6s;
+  }
+}
+
+/* ── Surfaces ────────────────────────────────────────────────────────────── */
+
+.mz-card {
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+  padding: 20px;
+}
+
+.mz-card--raised {
+  background: var(--mz-surface-2);
+}
+
+.mz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--mz-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--mz-border-soft);
+  color: var(--mz-text-2);
+}
+.mz-badge--success {
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.1);
+}
+.mz-badge--warning {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+}
+.mz-badge--danger {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+}
+.mz-badge--info {
+  color: var(--mz-primary-light);
+  border-color: rgba(37, 99, 235, 0.35);
+  background: var(--mz-primary-tint);
+}
+
+/* ── Forms ───────────────────────────────────────────────────────────────── */
+
+.mz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mz-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mz-text-2);
+}
+.mz-input {
+  min-height: var(--mz-control-h);
+  padding: 0 14px;
+  border-radius: var(--mz-radius-sm);
+  border: 1px solid var(--mz-border);
+  background: var(--mz-bg-deep);
+  color: var(--mz-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.mz-input::placeholder {
+  color: var(--mz-muted);
+}
+.mz-input:focus {
+  outline: none;
+  border-color: var(--mz-primary-bright);
+  box-shadow: 0 0 0 3px var(--mz-primary-tint);
+}
+.mz-input[aria-invalid='true'] {
+  border-color: var(--mz-danger);
+}
+.mz-hint {
+  font-size: 0.75rem;
+  color: var(--mz-muted);
+}
+.mz-error {
+  font-size: 0.75rem;
+  color: #f87171;
+}
