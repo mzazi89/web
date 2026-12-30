@@ -1,0 +1,210 @@
+/* MZAZI TECH INC — compatibility layer for the pages not yet rebuilt.
+ *
+ * The site's inner pages were written by different hands over months and each
+ * brought its own card, heading and button rules (mkt-, corp-, wb-, ab-, tm-).
+ * Rewriting 46 files at once would break things nobody asked me to touch, so this
+ * sheet does the opposite: it reaches into those existing class names and forces
+ * the shared visual language on them — same surfaces, same radius, same type ramp,
+ * same button metrics.
+ *
+ * Loaded after brand.css. Value-level only: no page markup changes, and any rule
+ * here can be deleted once that page is rebuilt properly.
+ */
+
+/* ── Type ramp ─────────────────────────────────────────────────────────────
+ * The editorial pages set serif display type and very large mobile sizes; the
+ * marketing pages used a different scale again. One ramp from here on.
+ */
+
+[class*='mkt-'] h1,
+[class*='corp-'] h1,
+[class*='wb-'] h1,
+main[class*='ab-'] h1 {
+  font-family: var(--font-body);
+  font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+[class*='mkt-'] h2,
+[class*='corp-'] h2,
+[class*='wb-'] h2 {
+  font-family: var(--font-body);
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+[class*='mkt-'] h3,
+[class*='corp-'] h3,
+[class*='wb-'] h3 {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+/* Editorial pages mixed a serif inside body copy; drop it everywhere in main. */
+main [class*='mkt-'] *,
+main [class*='wb-'] * {
+  font-family: inherit;
+}
+main [class*='mkt-'] h1,
+main [class*='mkt-'] h2,
+main [class*='mkt-'] h3,
+main [class*='wb-'] h1,
+main [class*='wb-'] h2,
+main [class*='wb-'] h3 {
+  font-family: var(--font-body);
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────
+ * Every card family converges on the same surface, border and radius, so a
+ * product card on /products matches a plan card on /vps.
+ */
+
+main [class*='-card']:not([class*='-card-icon']):not([class*='card-']) {
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+}
+
+/* Keep the hover lift, but from the brand not each page's own shadow. */
+main [class*='-card']:hover {
+  border-color: var(--mz-primary);
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────────
+ * One shape, one height, one weight. Solid variants take the brand blue; the
+ * outline family keeps its border and picks up the brand colour.
+ */
+
+main [class*='-btn'],
+main [class*='btn-'] {
+  border-radius: var(--mz-radius-sm);
+  min-height: var(--mz-control-h);
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: -0.005em;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+main [class*='-btn-primary'],
+main [class*='-btn-solid'],
+main [class*='btn-primary'] {
+  background: var(--mz-primary);
+  border-color: var(--mz-primary);
+  color: #fff;
+}
+
+main [class*='-btn-primary']:hover,
+main [class*='-btn-solid']:hover,
+main [class*='btn-primary']:hover {
+  background: var(--mz-primary-bright);
+  border-color: var(--mz-primary-bright);
+}
+
+main [class*='-btn-outline'],
+main [class*='-btn-ghost'],
+main [class*='btn-secondary'] {
+  background: transparent;
+  border: 1px solid var(--mz-primary);
+  color: var(--mz-primary-light);
+}
+
+main [class*='-btn-outline']:hover,
+main [class*='-btn-ghost']:hover,
+main [class*='btn-secondary']:hover {
+  background: var(--mz-primary-tint);
+}
+
+/* ── Forms ─────────────────────────────────────────────────────────────────
+ * Inputs on /contact, /login, /api/explorer and the dashboards were three
+ * different shapes.
+ */
+
+main input:not([type='checkbox']):not([type='radio']):not([type='range']),
+main select,
+main textarea {
+  border-radius: var(--mz-radius-sm);
+  border: 1px solid var(--mz-border);
+  background: var(--mz-bg-deep);
+  color: var(--mz-text);
+  font-family: inherit;
+  min-height: var(--mz-control-h);
+}
+
+main input:focus,
+main select:focus,
+main textarea:focus {
+  outline: none;
+  border-color: var(--mz-primary-bright);
+  box-shadow: 0 0 0 3px var(--mz-primary-tint);
+}
+
+main input::placeholder,
+main textarea::placeholder {
+  color: var(--mz-muted);
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────────
+ * Dashboard, usage and admin tables: readable hairlines, no zebra stripes.
+ */
+
+main table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+main th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mz-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--mz-border);
+}
+
+main td {
+  padding: 12px;
+  border-bottom: 1px solid var(--mz-border);
+  font-size: 0.875rem;
+  color: var(--mz-text-2);
+}
+
+main tr:last-child td { border-bottom: 0; }
+
+/* ── Editorial decorations that fight the corporate look ───────────────────
+ * Ticket notches, dashed receipt rules and hard offset shadows belong to the
+ * paper identity; they read as artefacts on a dark surface.
+ */
+
+main [class*='ticket-notch'],
+main [class*='hx-notch'],
+main [class*='receipt-holes'] {
+  display: none;
+}
+
+main [class*='offset-shadow'] {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Section rhythm ────────────────────────────────────────────────────────
+ * Pages had 24px on one and 96px on the next; this holds the vertical beat.
+ */
+
+main > section,
+main [class*='-section'] {
+  scroll-margin-top: 84px;
+}
+
+@media (max-width: 560px) {
+  main [class*='-btn'] {
+    min-height: 42px;
+  }
+}
