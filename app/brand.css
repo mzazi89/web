@@ -39,6 +39,41 @@
   --line-soft: rgba(148, 163, 184, 0.16);
 }
 
+/* ── Light theme, re-skinned ────────────────────────────────────────────────
+ * This is the block that mattered. Only the dark theme was overridden at first,
+ * so every visitor browsing in light mode kept the cream-and-ink palette and saw
+ * no change at all. Light now means cool white with the same blue brand, not
+ * warm paper.
+ */
+
+[data-theme='light'] {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --dim: #64748b;
+  --line: #d7dee9;
+  --line-soft: rgba(15, 23, 42, 0.1);
+
+  --brand: #2563eb;
+  --brand-bright: #3b82f6;
+  --brand-deep: #1d4ed8;
+  --brand-soft: #bfdbfe;
+  --brand-tint: rgba(37, 99, 235, 0.08);
+  --shadow-brand: 0 10px 30px rgba(37, 99, 235, 0.18);
+
+  /* Editorial sheets carry their own paper tokens */
+  --e-paper: #ffffff;
+  --e-ink: #0f172a;
+  --e-muted: #475569;
+  --e-ticket: #f8fafc;
+  --e-lime: #2563eb;
+  --e-cobalt: #2563eb;
+  --e-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  --e-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
 /* ── Homepage: paper & signal → dark corporate ─────────────────────────────
  * The .hx block owns its own variables; overriding them here is what re-skins
  * the homepage without editing a single one of its rules.
