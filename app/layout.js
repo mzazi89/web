@@ -13,6 +13,8 @@ import { ToastProvider } from '../components/ui/Toast';
 import './globals.css';
 import './corporate.css';
 import './editorial.css';
+// Brand layer last: it overrides values only, and must win over the sheets above.
+import './brand.css';
 
 export const metadata = {
   metadataBase: new URL('https://www.mzazi.shop'),

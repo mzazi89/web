@@ -1,0 +1,95 @@
+/* MZAZI TECH INC — brand layer.
+ *
+ * Loaded last, after globals / corporate / editorial / home, so it wins on equal
+ * specificity. It changes *values*, never structure: the paper-and-signal homepage
+ * keeps its layout and typographic scale, the corporate pages keep their grid. Only
+ * the palette and the accent move to the new identity.
+ *
+ * Two things it deliberately does:
+ *   1. Makes the dark corporate theme the default look (the brief's #080D18).
+ *   2. Replaces the lime accent with the blue primary (#2563EB) and drops the
+ *      serif display face in favour of the body sans, so the site reads as one
+ *      company rather than an editorial magazine next to a hosting company.
+ */
+
+:root {
+  /* Align the corporate token set with the brand palette */
+  --brand: #2563eb;
+  --brand-bright: #3b82f6;
+  --brand-deep: #1d4ed8;
+  --brand-soft: #bfdbfe;
+  --brand-tint: rgba(37, 99, 235, 0.14);
+  --shadow-brand: 0 10px 30px rgba(37, 99, 235, 0.28);
+
+  --good: #22c55e;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+}
+
+/* ── Hosting / dashboard surfaces ─────────────────────────────────────────── */
+
+[data-theme='dark'] {
+  --bg: #080d18;
+  --surface: #0d1524;
+  --surface-solid: #101827;
+  --ink: #ffffff;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --line: #263449;
+  --line-soft: rgba(148, 163, 184, 0.16);
+}
+
+/* ── Homepage: paper & signal → dark corporate ─────────────────────────────
+ * The .hx block owns its own variables; overriding them here is what re-skins
+ * the homepage without editing a single one of its rules.
+ */
+
+.hx,
+[data-theme='light'] .hx,
+[data-theme='dark'] .hx {
+  --p: #080d18;
+  --p-2: #0d1524;
+  --k: #ffffff;
+  --k-2: #cbd5e1;
+  --m: #94a3b8;
+  --lime: #2563eb;
+  --cobalt: #60a5fa;
+  --ticket: #101827;
+
+  /* The dark band flips to blue, the diagnostic band everyone sees */
+  --band-bg: #2563eb;
+  --band-fg: #ffffff;
+  --band-accent: #ffffff;
+
+  /* Sans display: a technology company, not a magazine */
+  --font-serif-stack: var(--font-display);
+  background: var(--p);
+  color: var(--k);
+}
+
+/* Lime used to sit behind dark ink; on blue the ink has to be white. */
+.hx .hx-btn-lime,
+.hx .hx-btn--lime {
+  background: var(--lime);
+  color: #ffffff;
+}
+
+/* The offset "hard shadow" was tuned for paper. On a dark surface it reads as a
+   smear, so it becomes a soft lift instead. */
+.hx [class*='hx-card'],
+.hx .hx-ticket {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Borders carry the separation on dark; keep them visible but quiet. */
+.hx hr,
+.hx .hx-rule {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+/* Mono labels were readable at 10px on cream; lift them slightly on #080D18. */
+.hx .hx-eyebrow,
+.hx .hx-kicker,
+.hx .hx-mono {
+  color: #94a3b8;
+}
