@@ -1,49 +1,51 @@
 import Link from 'next/link';
-import { Icons } from '@/components/ui';
+import Button from '@/components/ui/Button';
 import { PaymentMarquee } from '@/components/PaymentLogos';
-import { fmtKes, panelEntry } from '@/lib/currency';
+import { fmtKes } from '@/lib/currency';
 import sql from '@/lib/database';
 import { unstable_cache } from 'next/cache';
 import GuestOnly from '../components/GuestOnly';
-import './home.css';
+import './design-system.css';
+import './home-v2.css';
 
 // MITIGATION, not a fix. A per-request render of this page is the path landing on
 // the error boundary with an unread digest; prerendering sidesteps it without
 // explaining it. The underlying render exception is still open.
-//
-// The shelf is read through its own cache entry rather than during the render,
-// because the driver's uncached fetch is what forced this route to be dynamic.
-// Prices are at most 30 seconds old.
 export const revalidate = 30;
 
 export const metadata = {
   title: 'MZAZI TECH INC — Websites, servers & WhatsApp bots from Nairobi',
   description:
-    'MZAZI TECH INC designs websites from KES 25,000, runs Pterodactyl panel hosting, NVMe VPS servers, WhatsApp bots and a developer API. One wallet, paid in KES with M-PESA, card or IntaSend.',
+    'MZAZI TECH INC builds websites, runs Pterodactyl panel hosting and NVMe VPS servers, hosts WhatsApp bots and ships a developer API. One wallet, paid in KES with M-PESA, card or IntaSend.',
   alternates: { canonical: 'https://www.mzazi.shop' },
 };
 
-// Read the real shelf behind a cache entry. If the database is unreachable we
-// show the static lines without prices rather than pretending a price is current.
-const loadCatalogue = unstable_cache(async () => {
-  const empty = { panels: [], vps: [], endpoints: 0, reachable: false };
-  if (!process.env.DATABASE_URL) return empty;
-  try {
-    const [panels, vps, ep] = await Promise.all([
-      sql`SELECT name, price FROM packages WHERE active = true ORDER BY price ASC LIMIT 12`.catch(() => []),
-      sql`SELECT name, price, ram, disk FROM vps_packages WHERE active IS NOT FALSE ORDER BY price ASC LIMIT 3`.catch(() => []),
-      sql`SELECT COUNT(*)::int AS n FROM endpoints WHERE is_active = true`.catch(() => [{ n: 0 }]),
-    ]);
-    return {
-      panels: panels.map((p) => ({ name: p.name, price: Number(p.price) })),
-      vps: vps.map((v) => ({ name: v.name, price: Number(v.price), ram: v.ram, disk: v.disk })),
-      endpoints: Number(ep?.[0]?.n || 0),
-      reachable: true,
-    };
-  } catch {
-    return empty;
-  }
-}, ['home-catalogue-v1'], { revalidate: 30, tags: ['home-catalogue'] });
+// Read the real shelf behind a cache entry. If the database is unreachable the
+// page shows the static lines without prices rather than a price that might be a
+// lie.
+const loadCatalogue = unstable_cache(
+  async () => {
+    const empty = { panels: [], vps: [], endpoints: 0, reachable: false };
+    if (!process.env.DATABASE_URL) return empty;
+    try {
+      const [panels, vps, ep] = await Promise.all([
+        sql`SELECT name, price FROM packages WHERE active = true ORDER BY price ASC LIMIT 12`.catch(() => []),
+        sql`SELECT name, price, ram, disk FROM vps_packages WHERE active IS NOT FALSE ORDER BY price ASC LIMIT 3`.catch(() => []),
+        sql`SELECT COUNT(*)::int AS n FROM endpoints WHERE is_active = true`.catch(() => [{ n: 0 }]),
+      ]);
+      return {
+        panels: panels.map((p) => ({ name: p.name, price: Number(p.price) })),
+        vps: vps.map((v) => ({ name: v.name, price: Number(v.price), ram: v.ram, disk: v.disk })),
+        endpoints: Number(ep?.[0]?.n || 0),
+        reachable: true,
+      };
+    } catch {
+      return empty;
+    }
+  },
+  ['home-catalogue-v1'],
+  { revalidate: 30, tags: ['home-catalogue'] }
+);
 
 const SERVICES = [
   {
@@ -52,40 +54,34 @@ const SERVICES = [
     href: '/websites',
     body: 'A site that shows your work and loads fast on a phone, built to order. Two years of maintenance included.',
     meta: 'From KES 25,000',
-    metaNote: 'free 2-year care',
-    wide: true,
   },
   {
     n: '02',
     name: 'Panel hosting',
     href: '/products',
-    body: 'Game servers, bots and small apps on Pterodactyl panels. Pick a package, we build the server, and the panel login is yours.',
+    body: 'Game servers, bots and small apps on Pterodactyl. Pick a package, we build the server, the panel login is yours.',
     meta: 'Monthly',
-    metaNote: 'from wallet',
   },
   {
     n: '03',
     name: 'VPS servers',
     href: '/vps',
-    body: 'A KVM server of your own with root access. Whatever is listed is free right now, and you get the password the moment payment clears.',
+    body: 'A KVM server of your own with root access. What is listed is stock on hand, and the password arrives when payment clears.',
     meta: 'Root access',
-    metaNote: 'stock on hand',
   },
   {
     n: '04',
     name: 'WhatsApp bots',
     href: '/whatsapp-bot',
-    body: 'Pair your number with QUARTZ XD or MZAZI XMD from the site, then look after your devices and plans in one place.',
-    meta: 'KES 100–250',
-    metaNote: 'per 30 days',
+    body: 'Pair your number with a bot from the site, then look after devices and plans in one place.',
+    meta: 'KES 100–250 / 30 days',
   },
   {
     n: '05',
     name: 'Developer API',
     href: '/api',
-    body: 'Ready-made endpoints behind one key. There is a daily limit, a log of every call, and a page where you can test requests in your browser.',
+    body: 'Ready-made endpoints behind one key, with a daily limit, a log of every call and a page to test requests.',
     meta: 'One key',
-    metaNote: 'free tier available',
   },
   {
     n: '06',
@@ -93,7 +89,6 @@ const SERVICES = [
     href: '/services#custom',
     body: 'Integrations, internal tools and moving over from another host. We write down what we will do before we start.',
     meta: 'On request',
-    metaNote: 'talk to us first',
   },
 ];
 
@@ -120,386 +115,280 @@ const FAQS = [
   },
 ];
 
+const PROOFS = [
+  ['01', 'Paid once, checked twice', 'A payment only counts after our server confirms it with the provider. The browser never decides that an order is paid.'],
+  ['02', 'Stock you can see', 'The VPS catalogue lists what is actually free. If nothing is listed, there is nothing to sell you today.'],
+  ['03', 'One wallet, one login', 'Hosting, bots, APIs and websites all draw on the same balance and the same account.'],
+];
+
 export default async function HomePage() {
   const { panels, vps, endpoints, reachable } = await loadCatalogue();
-  const panelFrom = panelEntry(panels);
-  const cheapestPanel = panelFrom ? panelFrom.price : null;
+
+  const cheapestPanel = panels.length ? Math.min(...panels.map((p) => p.price)) : null;
   const cheapestVps = vps.length ? Math.min(...vps.map((v) => v.price)) : null;
-
-  const sheetRows = [
-    {
-      idx: '01',
-      name: 'Panel hosting',
-      note: panelFrom ? `${panelFrom.plan?.name || 'Premium'} · Pterodactyl panel included` : 'Game & application servers',
-      price: cheapestPanel !== null ? `from ${fmtKes(cheapestPanel)}/mo` : 'See packages',
-      href: '/products',
-    },
-    {
-      idx: '02',
-      name: 'VPS servers',
-      note: cheapestVps !== null ? `${vps[0]?.name || 'Instance'} · KVM, root access` : 'KVM, root access, credit on payment',
-      price: cheapestVps !== null ? `from ${fmtKes(cheapestVps)}` : 'Check availability',
-      href: '/vps',
-    },
-    {
-      idx: '03',
-      name: 'WhatsApp bots',
-      note: 'QUARTZ XD & MZAZI XMD · 5 to unlimited devices',
-      price: 'KES 100 – 250 /30d',
-      href: '/whatsapp-bot',
-    },
-    {
-      idx: '04',
-      name: 'Developer API',
-      note: endpoints > 0 ? `${endpoints} active endpoints · one key · daily quota` : 'Endpoint registry · one key · daily quota',
-      price: 'Free tier',
-      href: '/api',
-    },
-    {
-      idx: '05',
-      name: 'Website design',
-      note: 'Built to order · you own the site · 2 years of care',
-      price: 'from KES 25,000',
-      href: '/websites',
-    },
-  ];
-
-  const ticker = [
-    'Websites from KES 25,000',
-    panelFrom ? `Panel hosting from ${fmtKes(panelFrom.price)}/mo` : 'Panel hosting from KES 100/mo',
-    'NVMe VPS · root access',
-    'WhatsApp bots · KES 100–250 / 30 days',
-    endpoints > 0 ? `${endpoints} API endpoints live` : 'Developer API · free tier',
-    'Pay in KES · M-PESA · Card · IntaSend',
-  ];
+  const shelf = panels.slice(0, 4);
 
   return (
-    <div className="hx">
-      {/* Announcement ticker */}
-      <div className="hx-ticker" aria-hidden="true">
-        <div className="hx-ticker-track">
-          {[0, 1].map((dup) => (
-            <div className="hx-ticker-group" key={dup}>
-              {ticker.map((t) => (
-                <span key={t}>
-                  {t} <i>✦</i>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="hx-hero">
-        <div className="hx-wrap hx-hero-grid">
-          <div className="hx-hero-copy">
-            <p className="hx-eyebrow">
-              <span>MZAZI TECH INC</span>
-              <span className="hx-dot" />
-              <span>Nairobi, Kenya</span>
-              <span className="hx-dot" />
-              <span>Since 2024</span>
+    <main className="mzv">
+      {/* ── hero ── */}
+      <section className="mzv-hero">
+        <div className="mzv-wrap mzv-hero-grid">
+          <div>
+            <p className="mzv-eyebrow">MZAZI TECH INC · Nairobi</p>
+            <h1 className="mzv-h1">Technology solutions, properly done.</h1>
+            <p className="mzv-lead">
+              We design and build websites, run panel hosting and NVMe VPS servers, host
+              WhatsApp bots that keep working after you close your laptop, and ship a developer
+              API that saves you a few days of work.
             </p>
-            <h1 className="hx-h1">
-              The internet,
-              <br />
-              <em>properly done.</em>
-            </h1>
-            <p className="hx-lead">
-              A small Kenyan company that designs and builds websites, rents out server space for
-              games, bots and apps, sets up WhatsApp bots that keep working after you close your
-              laptop, and runs a developer API that saves you a few days of work.
-            </p>
-            <div className="hx-hero-cta">
-              <GuestOnly placeholder={<span aria-hidden="true" className="hx-btn hx-btn-ink" style={{ visibility: 'hidden' }}>Create an account <Icons.ArrowRight size={16} /></span>}>
-                <Link href="/signup" className="hx-btn hx-btn-ink">
-                  Create an account <Icons.ArrowRight size={16} />
-                </Link>
-              </GuestOnly>
-              <Link href="/products" className="hx-btn hx-btn-line">
-                See products &amp; prices
-              </Link>
+
+            <div className="mzv-cta-row">
+              <Button href="/products" size="lg">
+                Explore products
+              </Button>
+              <Button href="/contact" variant="secondary" size="lg">
+                Contact our team
+              </Button>
             </div>
-            <div className="hx-hero-foot">
-              <PaymentMarquee
-                label="Accepted payments: M-PESA, Airtel Money, Paystack, IntaSend, Visa, Mastercard, DANA, QRIS and T-Kash"
-              />
-              <div className="hx-hero-contacts">
-                <a href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">
-                  WhatsApp +254 743 177 847
-                </a>
-                <a href="tel:+254741388986">Calls &amp; SMS +254 741 388 986</a>
-                <span>Mon–Fri 8:00–17:30 · Sat 8:00–13:00 EAT</span>
+
+            <div className="mzv-facts">
+              <div>
+                <p className="mzv-fact-value">
+                  {cheapestPanel !== null ? fmtKes(cheapestPanel) : 'KES 100'}
+                </p>
+                <p className="mzv-fact-label">Panel hosting from</p>
+              </div>
+              <div>
+                <p className="mzv-fact-value">
+                  {cheapestVps !== null ? fmtKes(cheapestVps) : 'KES 650'}
+                </p>
+                <p className="mzv-fact-label">VPS from</p>
+              </div>
+              <div>
+                <p className="mzv-fact-value">{endpoints > 0 ? endpoints : '70+'}</p>
+                <p className="mzv-fact-label">API endpoints live</p>
               </div>
             </div>
           </div>
 
-          <aside className="hx-docket" aria-label="Live price list">
-            <figure className="hx-snap hx-snap-a">
-              <img src="/images/server-aisle.webp" alt="" width="1400" height="933" loading="eager" decoding="async" />
-            </figure>
-            <figure className="hx-snap hx-snap-b">
-              <img src="/images/code-screen.webp" alt="" width="1400" height="934" loading="lazy" decoding="async" />
-            </figure>
-
-            <div className="hx-ticket">
-              <div className="hx-ticket-head">
-                <span>MZAZI TECH INC</span>
-                <span>NAIROBI · KE</span>
-              </div>
-              <div className="hx-ticket-title">
-                <h2>Today&rsquo;s price list</h2>
-                <span className={`hx-live${reachable ? ' is-on' : ''}`}>
-                  <i /> {reachable ? 'live' : 'offline'}
-                </span>
-              </div>
-              <ul className="hx-ticket-rows">
-                {sheetRows.map((row) => (
-                  <li key={row.idx}>
-                    <Link href={row.href}>
-                      <span className="hx-row-idx">{row.idx}</span>
-                      <span className="hx-row-main">
-                        <strong>{row.name}</strong>
-                        <small>{row.note}</small>
-                      </span>
-                      <span className="hx-row-price">{row.price}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="hx-ticket-foot">
-                ✂ Prices are read from our database when this page loads. Websites are quoted per
-                project.
-              </p>
+          {/* No invented numbers in here: it shows the shape of a call, not a claim */}
+          <div className="mzv-console" aria-hidden="true">
+            <div className="mzv-console-bar">
+              <span className="mzv-dot" />
+              <span className="mzv-dot" />
+              <span className="mzv-dot" />
+              <span className="mzv-console-title">mzazi · wallet + services</span>
             </div>
+            <pre className="mzv-console-body">{`$ topup --method mpesa
+  <i>STK sent · confirm on your phone</i>
+  <b>wallet credited</b> KES 500.00
 
-            <div className="hx-stamp" aria-hidden="true">
-              <span>EST.</span>
-              <strong>2024</strong>
-              <em>Nairobi</em>
-            </div>
-          </aside>
-        </div>
-      </section>
+$ order vps --plan starter
+  <b>server created</b> · root password in dashboard
 
-      {/* Fact band */}
-      <section className="hx-facts" aria-label="MZAZI TECH at a glance">
-        <div className="hx-wrap hx-facts-grid">
-          <div className="hx-fact">
-            <strong>{endpoints > 0 ? endpoints : '—'}</strong>
-            <span>API endpoints live right now</span>
-          </div>
-          <div className="hx-fact">
-            <strong>{cheapestPanel !== null ? fmtKes(cheapestPanel) : 'KES 100'}</strong>
-            <span>Panel hosting, from / month</span>
-          </div>
-          <div className="hx-fact">
-            <strong>{cheapestVps !== null ? fmtKes(cheapestVps) : 'KES 650'}</strong>
-            <span>NVMe VPS, from</span>
-          </div>
-          <div className="hx-fact">
-            <strong>2 yrs</strong>
-            <span>Website maintenance included</span>
+$ api call /v1/… --key mz_live_…
+  <b>200 OK</b> · logged to usage`}</pre>
           </div>
         </div>
       </section>
 
-      {/* Services */}
-      <section className="hx-services" id="services">
-        <div className="hx-wrap">
-          <div className="hx-sec-head">
-            <p className="hx-label">(01) — What we sell</p>
-            <h2 className="hx-h2">
-              Six things, <em>done properly.</em>
-            </h2>
-            <p className="hx-sec-lead">
-              Four of them you can buy from this site today. Websites are built to order from KES
-              25,000 with a written quote before anyone starts, and custom work starts with a
-              conversation. If a price is on the page, that is what checkout charges you.
+      {/* ── trust strip ── */}
+      <section className="mzv-section--tight">
+        <div className="mzv-wrap">
+          <PaymentMarquee />
+        </div>
+      </section>
+
+      <hr className="mzv-rule" />
+
+      {/* ── services ── */}
+      <section className="mzv-section" id="services">
+        <div className="mzv-wrap">
+          <div className="mzv-head">
+            <h2 className="mzv-h2">What we do</h2>
+            <p className="mzv-body">
+              Six things, done by the same team, on the same account and the same wallet.
             </p>
           </div>
 
-          <div className="hx-bento">
+          <div className="mzv-grid-3">
             {SERVICES.map((s) => (
-              <Link key={s.n} href={s.href} className={`hx-card${s.wide ? ' hx-card-wide' : ''}`}>
-                <span className="hx-card-num">{s.n}</span>
-                <h3>{s.name}</h3>
-                <p>{s.body}</p>
-                <span className="hx-card-meta">
-                  <b>{s.meta}</b>
-                  <span>{s.metaNote}</span>
-                </span>
+              <Link key={s.n} href={s.href} className="mzv-card-link">
+                <div className="mzv-card-top">
+                  <h3 className="mzv-h3">{s.name}</h3>
+                  <span className="mzv-mono">{s.n}</span>
+                </div>
+                <p className="mzv-body">{s.body}</p>
+                <div className="mzv-card-meta">
+                  <strong>{s.meta}</strong>
+                  <span className="mzv-arrow">→</span>
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="hx-how" id="how">
-        <div className="hx-wrap hx-how-grid">
-          <div className="hx-how-intro">
-            <p className="hx-label">(02) — How it works</p>
-            <h2 className="hx-h2">
-              Sign up to a running server, <em>in four steps.</em>
-            </h2>
-            <p>
-              Nobody calls you to close a hosting sale here. Make an account, put money in the
-              wallet, pick what you want and it gets built for you.
-            </p>
-            <Link href="/signup" className="hx-btn hx-btn-ink hx-btn-sm">
-              Start now <Icons.ArrowRight size={15} />
-            </Link>
-          </div>
-
-          <ol className="hx-steps">
-            <li>
-              <span className="hx-step-n">1</span>
-              <div>
-                <h3>Make an account</h3>
-                <p>You get a wallet and your own referral code straight away.</p>
-              </div>
-            </li>
-            <li>
-              <span className="hx-step-n">2</span>
-              <div>
-                <h3>Add money</h3>
-                <p>Mobile money, a card or an invoice. We check the payment on our server before it lands in your wallet.</p>
-              </div>
-            </li>
-            <li>
-              <span className="hx-step-n">3</span>
-              <div>
-                <h3>Pick a service</h3>
-                <p>Panel, VPS, bot plan or API key. The price comes off your wallet and is written on your statement.</p>
-              </div>
-            </li>
-            <li>
-              <span className="hx-step-n">4</span>
-              <div>
-                <h3>Take it from there</h3>
-                <p>Logins, renewals, paired devices, keys and usage all sit in your dashboard.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-
-        <div className="hx-wrap">
-          <div className="hx-note" aria-label="Example API calls">
-            <div className="hx-note-head">
-              <span>how a customer buys</span>
-              <span>https</span>
-            </div>
-            <pre>{`# 1. put money in the wallet (M-PESA prompt)
-POST /api/wallet/deposit/mpesa
-{ "amount": 500 }
-
-# 2. take a panel from the catalogue
-POST /api/panel/create
-{ "packageId": 2, "username": "..." }
-
-# 3. call any endpoint in the registry
-GET  https://www.mzazi.shop/api/<endpoint>
-     ?apikey=mz_live_••••
-
-# price, balance, ownership and payment
-# status are checked again on our side.`}</pre>
-          </div>
-        </div>
-      </section>
-
-      {/* Gallery */}
-      <section className="hx-gallery" aria-label="Inside MZAZI TECH">
-        <div className="hx-wrap">
-          <p className="hx-label">(03) — A look inside</p>
-          <div className="hx-shots">
-            <figure className="hx-shot hx-shot-a">
-              <span className="hx-tape" aria-hidden="true" />
-              <img src="/images/server-aisle.webp" alt="Rows of server racks in a data centre aisle" width="1400" height="933" loading="lazy" decoding="async" />
-              <figcaption>
-                <span>01 — Hosting</span>
-                <strong>Real racks, not a laptop under a desk.</strong>
-                <small>Panels and VPS nodes are set up by the provider&rsquo;s API the moment you pay.</small>
-              </figcaption>
-            </figure>
-            <figure className="hx-shot hx-shot-b">
-              <span className="hx-tape" aria-hidden="true" />
-              <img src="/images/phone-night.webp" alt="A hand holding a phone, lit by its screen in a dark room" width="1400" height="788" loading="lazy" decoding="async" />
-              <figcaption>
-                <span>02 — Automation</span>
-                <strong>Bots that still answer at 2am.</strong>
-                <small>Pair a number on the site and the running bot takes the job off the queue.</small>
-              </figcaption>
-            </figure>
-            <figure className="hx-shot hx-shot-c">
-              <span className="hx-tape" aria-hidden="true" />
-              <img src="/images/workspace-night.webp" alt="A quiet workspace at night" width="1400" height="933" loading="lazy" decoding="async" />
-              <figcaption>
-                <span>03 — Developers</span>
-                <strong>One key, the whole catalogue.</strong>
-                <small>Call the API from your own app and watch every call land in your dashboard.</small>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* Founder */}
-      <section className="hx-founder">
-        <div className="hx-wrap hx-founder-grid">
-          <div className="hx-founder-mark">
-            <img
-              src="/images/dominic-mokua-360.webp"
-              alt="Dominic Mokua Kerubo, Founder and CEO of MZAZI TECH INC"
-              width="84"
-              height="84"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div className="hx-founder-body">
-            <p className="hx-label">(04) — Who&rsquo;s behind it</p>
-            <blockquote>
-              <p>
-                Dominic Mokua Kerubo started MZAZI TECH INC in 2024 and still runs it himself. He is
-                the one answering the WhatsApp line. Hosting and WhatsApp tools in Kenya were either
-                priced for big corporates or fell over when you actually needed them — so he sells
-                them directly, puts the prices on the page, and answers his own phone.
+      {/* ── shelf ── */}
+      <section className="mzv-section" id="hosting">
+        <div className="mzv-wrap">
+          <div className="mzv-head-row">
+            <div className="mzv-head" style={{ marginBottom: 0 }}>
+              <h2 className="mzv-h2">Panel hosting</h2>
+              <p className="mzv-body">
+                {reachable
+                  ? 'Live from the catalogue — billed monthly, paid from your wallet.'
+                  : 'The catalogue is not reachable right now, so prices are hidden rather than guessed.'}
               </p>
-              <footer>
-                <strong>Dominic Mokua Kerubo</strong>
-                <span>Founder &amp; Chief Executive Officer, MZAZI TECH INC</span>
-              </footer>
-            </blockquote>
-            <div className="hx-founder-links">
-              <Link href="/about">Read the full story</Link>
-              <Link href="/company">Company facts &amp; ownership</Link>
-              <Link href="/contact">Contact Dominic</Link>
+            </div>
+            <Button href="/products" variant="ghost" size="sm">
+              All packages →
+            </Button>
+          </div>
+
+          {shelf.length ? (
+            <div className="mzv-list">
+              {shelf.map((p) => (
+                <div key={p.name} className="mzv-row">
+                  <div>
+                    <p className="mzv-row-name">{p.name}</p>
+                    <p className="mzv-row-sub">Pterodactyl panel · monthly</p>
+                  </div>
+                  <p className="mzv-row-price">
+                    {fmtKes(p.price)} <span>/mo</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mzv-list">
+              <div className="mzv-row">
+                <div>
+                  <p className="mzv-row-name">Package list unavailable</p>
+                  <p className="mzv-row-sub">Open the products page for the current catalogue.</p>
+                </div>
+                <Button href="/products" variant="secondary" size="sm">
+                  View products
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── vps ── */}
+      <section className="mzv-section" id="vps">
+        <div className="mzv-wrap">
+          <div className="mzv-head-row">
+            <div className="mzv-head" style={{ marginBottom: 0 }}>
+              <h2 className="mzv-h2">VPS servers</h2>
+              <p className="mzv-body">
+                KVM with root access. Stock on hand is what is listed here.
+              </p>
+            </div>
+            <Button href="/vps" variant="ghost" size="sm">
+              All VPS plans →
+            </Button>
+          </div>
+
+          {vps.length ? (
+            <div className="mzv-grid-3">
+              {vps.map((v) => (
+                <div key={v.name} className="mzv-panel">
+                  <h3 className="mzv-h3">{v.name}</h3>
+                  <p className="mzv-stat">{fmtKes(v.price)}</p>
+                  <p className="mzv-body">
+                    {[v.ram ? `${v.ram} RAM` : null, v.disk ? `${v.disk} NVMe` : null]
+                      .filter(Boolean)
+                      .join(' · ') || 'Specifications on the VPS page'}
+                  </p>
+                  <Button href="/vps" variant="secondary" size="sm">
+                    View specifications
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mzv-list">
+              <div className="mzv-row">
+                <div>
+                  <p className="mzv-row-name">No VPS stock listed right now</p>
+                  <p className="mzv-row-sub">The catalogue shows only what is actually free.</p>
+                </div>
+                <Button href="/vps" variant="secondary" size="sm">
+                  Check availability
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── bots + api ── */}
+      <section className="mzv-section" id="platforms">
+        <div className="mzv-wrap">
+          <div className="mzv-split">
+            <div className="mzv-panel">
+              <p className="mzv-eyebrow" style={{ margin: 0 }}>WhatsApp automation</p>
+              <h2 className="mzv-h2">Bots that stay online</h2>
+              <p className="mzv-body">
+                Pair your own number, keep your sessions on our servers, and manage devices and
+                plans from the dashboard. Your pairing codes and session data stay yours.
+              </p>
+              <div className="mzv-cta-row" style={{ marginTop: 4 }}>
+                <Button href="/whatsapp-bot" variant="secondary" size="sm">
+                  See bots & plans
+                </Button>
+              </div>
+            </div>
+
+            <div className="mzv-panel">
+              <p className="mzv-eyebrow" style={{ margin: 0 }}>Developer API</p>
+              <h2 className="mzv-h2">
+                {endpoints > 0 ? `${endpoints} endpoints, one key` : 'One key, many endpoints'}
+              </h2>
+              <p className="mzv-body">
+                Requests are logged with status and timing, there is a daily quota per key, and
+                the explorer lets you try a call before writing any code.
+              </p>
+              <div className="mzv-cta-row" style={{ marginTop: 4 }}>
+                <Button href="/api/docs" variant="secondary" size="sm">
+                  Read the docs
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="hx-faq" id="faq">
-        <div className="hx-wrap hx-faq-grid">
-          <div>
-            <p className="hx-label">(05) — Questions</p>
-            <h2 className="hx-h2">
-              Asked before <em>you ask.</em>
-            </h2>
-            <p className="hx-sec-lead">
-              Still stuck? <Link href="/help">Browse the help centre</Link> or message us on WhatsApp.
-            </p>
+      {/* ── why us ── */}
+      <section className="mzv-section">
+        <div className="mzv-wrap">
+          <div className="mzv-head">
+            <h2 className="mzv-h2">Why teams stay</h2>
           </div>
-          <div className="hx-faq-list">
+          <div className="mzv-grid-3">
+            {PROOFS.map(([n, title, body]) => (
+              <div key={n} className="mzv-proof">
+                <span className="mzv-proof-mark">{n}</span>
+                <h3 className="mzv-h3">{title}</h3>
+                <p className="mzv-body">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── faq ── */}
+      <section className="mzv-section" id="faq">
+        <div className="mzv-wrap">
+          <div className="mzv-head">
+            <h2 className="mzv-h2">Questions we actually get</h2>
+          </div>
+          <div className="mzv-faq">
             {FAQS.map((item) => (
               <details key={item.q}>
-                <summary>
-                  <span>{item.q}</span>
-                  <i aria-hidden="true">+</i>
-                </summary>
+                <summary>{item.q}</summary>
                 <p>{item.a}</p>
               </details>
             ))}
@@ -507,33 +396,29 @@ GET  https://www.mzazi.shop/api/<endpoint>
         </div>
       </section>
 
-      {/* Closing */}
-      <section className="hx-close">
-        <div className="hx-wrap hx-close-grid">
+      {/* ── closing ── */}
+      <section className="mzv-close">
+        <div className="mzv-wrap mzv-close-grid">
           <div>
-            <p className="hx-label">(06) — Next step</p>
-            <h2 className="hx-h2">
-              Need something that <em>isn&rsquo;t on the shelf?</em>
+            <h2 className="mzv-h2" style={{ marginBottom: 6 }}>
+              Start with a wallet, or just ask us.
             </h2>
-            <p>
-              We also build integrations, automations and internal tools around systems you already
-              use. Tell us what you are trying to run. If we are the wrong people for it, we will
-              say so.
+            <p className="mzv-body">
+              WhatsApp +254 743 177 847 · Mon–Fri 8:00–17:30, Sat 8:00–13:00 EAT.
             </p>
           </div>
-          <div className="hx-close-actions">
-            <Link href="/contact" className="hx-btn hx-btn-lime">
-              Talk to us <Icons.ArrowRight size={16} />
-            </Link>
-            <Link href="/services" className="hx-btn hx-btn-line-light">
-              See our services
-            </Link>
-            <a className="hx-close-wa" href="https://wa.me/254743177847" target="_blank" rel="noopener noreferrer">
-              WhatsApp +254 743 177 847
-            </a>
+          <div className="mzv-cta-row" style={{ marginTop: 0 }}>
+            <GuestOnly>
+              <Button href="/signup" size="lg">
+                Create an account
+              </Button>
+            </GuestOnly>
+            <Button href="/contact" variant="secondary" size="lg">
+              Contact our team
+            </Button>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

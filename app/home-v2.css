@@ -1,0 +1,317 @@
+/* MZAZI TECH INC — homepage, corporate layout.
+ * Replaces the paper-and-signal editorial sheet. Everything reads --mz-* tokens,
+ * so the page follows the brand layer instead of owning a second palette. */
+
+.mzv {
+  background: var(--mz-bg);
+  color: var(--mz-text);
+  font-family: var(--font-body);
+  isolation: isolate;
+}
+
+.mzv-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mzv-section { padding: 64px 0; }
+.mzv-section--tight { padding: 40px 0; }
+.mzv-rule { height: 1px; background: var(--mz-border); border: 0; margin: 0; }
+
+/* ── type ──────────────────────────────────────────────────────────────── */
+
+.mzv-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mz-primary-light);
+  margin: 0 0 14px;
+}
+
+.mzv-h1 {
+  font-size: clamp(2rem, 5.2vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin: 0 0 18px;
+  max-width: 18ch;
+}
+
+.mzv-h2 {
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.mzv-h3 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.mzv-lead {
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--mz-text-2);
+  margin: 0;
+  max-width: 62ch;
+}
+
+.mzv-body { color: var(--mz-text-2); line-height: 1.6; margin: 0; font-size: 0.9375rem; }
+.mzv-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--mz-muted);
+}
+
+.mzv-head { display: grid; gap: 6px; margin-bottom: 28px; max-width: 60ch; }
+.mzv-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+/* ── hero ──────────────────────────────────────────────────────────────── */
+
+.mzv-hero {
+  position: relative;
+  padding: 72px 0 56px;
+  border-bottom: 1px solid var(--mz-border);
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(37, 99, 235, 0.28), transparent 70%),
+    radial-gradient(700px 380px at 92% 0%, rgba(59, 130, 246, 0.14), transparent 72%);
+}
+
+.mzv-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.mzv-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.mzv-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--mz-border);
+}
+.mzv-fact-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 2px;
+}
+.mzv-fact-label { font-size: 0.75rem; color: var(--mz-muted); margin: 0; }
+
+/* terminal-ish panel, purely structural — no fabricated data inside */
+.mzv-console {
+  background: var(--mz-bg-deep);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+  overflow: hidden;
+}
+.mzv-console-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--mz-border);
+  background: var(--mz-surface);
+}
+.mzv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mz-border); }
+.mzv-console-title { margin-left: 6px; font-size: 0.75rem; color: var(--mz-muted); }
+.mzv-console-body {
+  margin: 0;
+  padding: 16px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--mz-text-2);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.mzv-console-body b { color: var(--mz-text); font-weight: 600; }
+.mzv-console-body i { color: var(--mz-primary-light); font-style: normal; }
+
+/* ── grids ─────────────────────────────────────────────────────────────── */
+
+.mzv-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.mzv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* service card */
+.mzv-card-link {
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.mzv-card-link:hover {
+  border-color: var(--mz-primary);
+  background: var(--mz-surface-2);
+  transform: translateY(-2px);
+}
+.mzv-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mzv-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mz-border);
+  font-size: 0.8125rem;
+  color: var(--mz-text-2);
+}
+.mzv-card-meta strong { color: var(--mz-text); font-weight: 600; }
+.mzv-arrow { color: var(--mz-primary-light); transition: transform 160ms ease; }
+.mzv-card-link:hover .mzv-arrow { transform: translateX(3px); }
+
+/* price rows */
+.mzv-list { display: grid; gap: 10px; }
+.mzv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius-sm);
+}
+.mzv-row-name { font-size: 0.9375rem; font-weight: 600; margin: 0; }
+.mzv-row-sub { font-size: 0.75rem; color: var(--mz-muted); margin: 2px 0 0; }
+.mzv-row-price { font-size: 0.9375rem; font-weight: 700; white-space: nowrap; }
+.mzv-row-price span { font-weight: 500; color: var(--mz-muted); font-size: 0.75rem; }
+
+/* split band */
+.mzv-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.mzv-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 26px;
+  background: linear-gradient(180deg, var(--mz-surface-2), var(--mz-surface));
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+}
+.mzv-stat {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+/* proofs */
+.mzv-proof { display: grid; gap: 6px; padding: 20px 0; }
+.mzv-proof-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--mz-primary-tint);
+  color: var(--mz-primary-light);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  margin-bottom: 6px;
+}
+
+/* faq */
+.mzv-faq { display: grid; gap: 10px; }
+.mzv-faq details {
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius-sm);
+  padding: 0 18px;
+}
+.mzv-faq details[open] { border-color: var(--mz-primary); }
+.mzv-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mzv-faq summary::-webkit-details-marker { display: none; }
+.mzv-faq summary::after {
+  content: '+';
+  color: var(--mz-primary-light);
+  font-weight: 400;
+}
+.mzv-faq details[open] summary::after { content: '−'; }
+.mzv-faq p {
+  margin: 0 0 16px;
+  color: var(--mz-text-2);
+  line-height: 1.65;
+  font-size: 0.9375rem;
+}
+
+/* closing band */
+.mzv-close {
+  margin: 0;
+  padding: 56px 0;
+  border-top: 1px solid var(--mz-border);
+  background: var(--mz-bg-deep);
+}
+.mzv-close-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+/* ── responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .mzv-hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .mzv-hero { padding: 48px 0 40px; }
+  .mzv-section { padding: 48px 0; }
+  .mzv-h1 { max-width: none; }
+}
+
+@media (max-width: 560px) {
+  .mzv-wrap { padding: 0 16px; }
+  .mzv-facts { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+  .mzv-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .mzv-close-grid { align-items: flex-start; }
+}
