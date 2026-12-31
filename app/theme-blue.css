@@ -1,0 +1,660 @@
+/* MZAZI TECH INC — blue identity layer.
+ *
+ * Loaded after every other sheet, so it wins on equal specificity. It changes
+ * values and surfaces, never markup: the grids, routes and data wiring are
+ * untouched, but the site now reads blue rather than navy-and-white.
+ *
+ * The important detail is the light theme. The boot script defaults visitors to
+ * light, so a blue theme that only re-skins dark mode is invisible to almost
+ * everyone — light gets the full treatment here, not a tint.
+ *
+ * Palette
+ *   canvas   #eaf2ff → #f7fbff   (light, faint blue mesh)
+ *   canvas   #030b1a → #061a38   (dark, deep sea)
+ *   accent   #0b6bff  azure
+ *   accent-2 #22d3ee  cyan
+ *   ink      #0a1f3d / #e8f1ff
+ */
+
+:root {
+  --blue: #0b6bff;
+  --blue-2: #22d3ee;
+  --blue-deep: #0547b8;
+  --blue-ink: #0a1f3d;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+  --ring: 0 0 0 3px rgba(11, 107, 255, 0.28);
+
+  /* Brand tokens every layer reads */
+  --brand: #0b6bff;
+  --brand-bright: #3d8bff;
+  --brand-deep: #0547b8;
+  --brand-soft: #cfe3ff;
+  --brand-tint: rgba(11, 107, 255, 0.12);
+  --shadow-brand: 0 14px 34px rgba(11, 107, 255, 0.3);
+
+  --mz-primary: #0b6bff;
+  --mz-primary-bright: #3d8bff;
+
+  --mz-primary-light: #6aa9ff;
+  --mz-bg: #eaf2ff;
+  --mz-surface: #ffffff;
+  --mz-border: #cfe0f7;
+  --mz-text: #0a1f3d;
+  --mz-muted: #4a6b91;
+}
+
+/* ── Light canvas ─────────────────────────────────────────────────────────
+ * The default look. Pale blue wash with two soft orbs, so the page reads as
+ * one lit surface instead of stacked white boxes on grey.
+ */
+
+[data-theme='light'] {
+  --bg: #eaf2ff;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --ink: #0a1f3d;
+  --muted: #4a6b91;
+  --dim: #6b87a8;
+  --line: #cfe0f7;
+  --line-soft: rgba(11, 107, 255, 0.12);
+
+  --brand: #0b6bff;
+  --brand-bright: #3d8bff;
+  --brand-deep: #0547b8;
+  --brand-soft: #dbe9ff;
+  --brand-tint: rgba(11, 107, 255, 0.1);
+  --shadow-brand: 0 12px 28px rgba(11, 107, 255, 0.22);
+
+  /* Editorial sheets carried their own paper; make them blue paper */
+  --e-paper: #f7fbff;
+  --e-ink: #0a1f3d;
+  --e-muted: #4a6b91;
+  --e-ticket: #ffffff;
+  --e-lime: #0b6bff;
+  --e-cobalt: #0b6bff;
+  --e-shadow: 0 20px 44px rgba(9, 45, 96, 0.14);
+  --e-shadow-sm: 0 2px 10px rgba(9, 45, 96, 0.08);
+}
+
+/* ── Dark canvas ───────────────────────────────────────────────────────── */
+
+[data-theme='dark'] {
+  --bg: #030b1a;
+  --surface: #061a38;
+  --surface-solid: #082146;
+  --ink: #e8f1ff;
+  --muted: #9db8d8;
+  --dim: #6f8bad;
+  --line: #10365f;
+  --line-soft: rgba(120, 170, 255, 0.16);
+
+  --brand: #3d8bff;
+  --brand-bright: #6aa9ff;
+  --brand-deep: #0b6bff;
+  --brand-soft: #0a2f5e;
+  --brand-tint: rgba(61, 139, 255, 0.16);
+  --shadow-brand: 0 14px 34px rgba(11, 107, 255, 0.4);
+
+  --e-paper: #061a38;
+  --e-ink: #e8f1ff;
+  --e-muted: #9db8d8;
+  --e-ticket: #082146;
+  --e-lime: #3d8bff;
+  --e-cobalt: #6aa9ff;
+}
+
+/* ── Page canvas ────────────────────────────────────────────────────────── */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 620px at 8% -6%, rgba(11, 107, 255, 0.16), transparent 62%),
+    radial-gradient(900px 520px at 96% 4%, rgba(34, 211, 238, 0.14), transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+[data-theme='dark'] body {
+  background-image:
+    radial-gradient(1000px 560px at 6% -8%, rgba(11, 107, 255, 0.34), transparent 60%),
+    radial-gradient(820px 480px at 98% 2%, rgba(34, 211, 238, 0.16), transparent 58%);
+}
+
+main {
+  background: transparent;
+}
+
+/* ── Header, utility strip, mobile bar ───────────────────────────────────
+ * The single biggest "this is a different site" cue: the chrome becomes blue
+ * in both themes, not a white bar that changes with the palette.
+ */
+
+.corp-utility {
+  background: linear-gradient(90deg, #032a63 0%, #0547b8 55%, #0b6bff 100%) !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.corp-utility a,
+.corp-utility .corp-utility-links a,
+.corp-utility-note,
+.corp-utility-hours {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.corp-header {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: 0 8px 30px rgba(9, 45, 96, 0.08);
+}
+
+[data-theme='dark'] .corp-header {
+  background: rgba(4, 18, 40, 0.86) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.corp-brand,
+.corp-brand a {
+  color: var(--ink) !important;
+  letter-spacing: 0.14em;
+}
+
+.corp-nav a,
+.corp-nav button {
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  color: var(--muted) !important;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.corp-nav a:hover,
+.corp-nav button:hover,
+.corp-nav a[aria-current='page'] {
+  background: var(--brand-tint) !important;
+  color: var(--brand-deep) !important;
+}
+
+[data-theme='dark'] .corp-nav a:hover,
+[data-theme='dark'] .corp-nav a[aria-current='page'] {
+  color: #ffffff !important;
+}
+
+.corp-mega {
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.corp-mobbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-top: 1px solid var(--line) !important;
+  backdrop-filter: blur(14px);
+}
+
+[data-theme='dark'] .corp-mobbar {
+  background: rgba(4, 18, 40, 0.94) !important;
+}
+
+.corp-mobbar a,
+.corp-mobbar button {
+  color: var(--muted) !important;
+}
+
+.corp-mobbar a[aria-current='page'] {
+  color: var(--brand) !important;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+
+h1, h2, h3, h4,
+.corp-h1, .corp-h2, .corp-h3,
+.mkt-h1, .mkt-h2,
+.mzv-h1, .mzv-h2, .mzv-hero-title {
+  color: var(--ink);
+  letter-spacing: -0.022em;
+}
+
+h1, .corp-h1, .mkt-h1, .mzv-hero-title {
+  letter-spacing: -0.032em;
+}
+
+/* Accent rule under section heads — a small, consistent signature */
+.corp-section-head,
+.mkt-section-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+
+[class*='-eyebrow'],
+[class*='-kicker'],
+.corp-eyebrow {
+  color: var(--brand-deep) !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  font-weight: 800 !important;
+}
+
+[data-theme='dark'] [class*='-eyebrow'],
+[data-theme='dark'] [class*='-kicker'] {
+  color: var(--brand-bright) !important;
+}
+
+/* ── Cards and panels ───────────────────────────────────────────────────
+ * One treatment across every legacy family: blue-bordered glass with a lit
+ * top edge, so the page stops looking like a collection of white rectangles.
+ */
+
+[class*='-card'],
+[class*='-panel'],
+[class*='-tile'],
+.corp-surface,
+.mz-card {
+  border-radius: var(--radius-card) !important;
+  border: 1px solid var(--line) !important;
+  background-image: linear-gradient(180deg, rgba(11, 107, 255, 0.05), transparent 120px);
+  box-shadow: 0 14px 34px rgba(9, 45, 96, 0.07);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+[data-theme='dark'] [class*='-card'],
+[data-theme='dark'] [class*='-panel'],
+[data-theme='dark'] [class*='-tile'] {
+  background-image: linear-gradient(180deg, rgba(61, 139, 255, 0.1), transparent 140px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+[class*='-card']:hover,
+[class*='-tile']:hover {
+  border-color: var(--brand-bright) !important;
+  box-shadow: 0 20px 46px rgba(11, 107, 255, 0.18);
+}
+
+/* Cards that are really wrappers shouldn't lift */
+[class*='-card-wrap']:hover,
+[class*='-card-grid']:hover,
+[class*='-card-list']:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────
+ * Pill geometry and a blue→cyan gradient. This is the change you feel on
+ * every page, because there is a button on nearly every page.
+ */
+
+[class*='-btn'],
+.corp-btn,
+.mz-btn,
+button.mz-button,
+a.mz-button {
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  min-height: 44px;
+  padding: 12px 22px !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+[class*='-btn-primary'],
+[class*='-btn--primary'],
+.corp-btn-primary,
+.mz-btn-primary,
+.mz-button--primary {
+  background: linear-gradient(135deg, #0b6bff 0%, #2f8bff 55%, #22d3ee 130%) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 10px 26px rgba(11, 107, 255, 0.32) !important;
+}
+
+[class*='-btn-primary']:hover,
+.corp-btn-primary:hover,
+.mz-btn-primary:hover,
+.mz-button--primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(11, 107, 255, 0.4) !important;
+}
+
+[class*='-btn-secondary'],
+[class*='-btn-outline'],
+[class*='-btn-ghost'],
+.corp-btn-secondary,
+.mz-btn-secondary {
+  background: transparent !important;
+  color: var(--brand-deep) !important;
+  border: 1.5px solid var(--brand) !important;
+}
+
+[data-theme='dark'] [class*='-btn-secondary'],
+[data-theme='dark'] [class*='-btn-outline'],
+[data-theme='dark'] [class*='-btn-ghost'] {
+  color: var(--brand-bright) !important;
+  border-color: var(--brand-bright) !important;
+}
+
+[class*='-btn']:focus-visible,
+.corp-btn:focus-visible,
+.mz-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring) !important;
+}
+
+/* ── Forms ──────────────────────────────────────────────────────────────── */
+
+input, select, textarea,
+[class*='-input'],
+[class*='-field'] input,
+[class*='-field'] select,
+[class*='-field'] textarea {
+  border-radius: 14px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  padding: 12px 14px !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input:focus, select:focus, textarea:focus,
+[class*='-input']:focus {
+  outline: none;
+  border-color: var(--brand) !important;
+  box-shadow: var(--ring) !important;
+}
+
+::placeholder {
+  color: var(--dim) !important;
+}
+
+label,
+[class*='-label'] {
+  color: var(--muted) !important;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+thead th {
+  background: var(--brand-tint) !important;
+  color: var(--brand-deep) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+[data-theme='dark'] thead th {
+  color: var(--brand-bright) !important;
+}
+
+tbody tr:hover {
+  background: var(--brand-tint) !important;
+}
+
+td, th {
+  border-color: var(--line-soft) !important;
+}
+
+/* ── Badges, chips, pills ───────────────────────────────────────────────── */
+
+[class*='-badge'],
+[class*='-chip'],
+[class*='-tag'],
+[class*='-pill'] {
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid rgba(11, 107, 255, 0.28) !important;
+  background: var(--brand-tint) !important;
+  color: var(--brand-deep) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+
+[data-theme='dark'] [class*='-badge'],
+[data-theme='dark'] [class*='-chip'],
+[data-theme='dark'] [class*='-tag'] {
+  color: var(--brand-bright) !important;
+  border-color: rgba(61, 139, 255, 0.4) !important;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+footer,
+.corp-footer,
+[class*='-footer'] {
+  background: linear-gradient(180deg, transparent, rgba(11, 107, 255, 0.06)) !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+[data-theme='dark'] footer,
+[data-theme='dark'] .corp-footer {
+  background: linear-gradient(180deg, transparent, rgba(11, 107, 255, 0.14)) !important;
+}
+
+/* ── Links, rules, misc ─────────────────────────────────────────────────── */
+
+main a:not([class*='btn']):not([class*='button']) {
+  color: var(--brand-deep);
+  text-underline-offset: 3px;
+}
+
+[data-theme='dark'] main a:not([class*='btn']):not([class*='button']) {
+  color: var(--brand-bright);
+}
+
+main a:not([class*='btn']):not([class*='button']):hover {
+  color: var(--blue-2);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--line) !important;
+}
+
+code, kbd, pre, samp {
+  border-radius: 10px;
+  background: var(--brand-tint) !important;
+  color: var(--brand-deep) !important;
+  border: 1px solid rgba(11, 107, 255, 0.18);
+}
+
+[data-theme='dark'] code,
+[data-theme='dark'] pre {
+  color: var(--brand-bright) !important;
+}
+
+::selection {
+  background: rgba(11, 107, 255, 0.24);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 107, 255, 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(11, 107, 255, 0.55); background-clip: content-box; }
+
+/* ── Homepage hero ──────────────────────────────────────────────────────
+ * The .mzv page sets its own variables, so the tokens are redefined here and
+ * the hero gets a lit blue field with a glowing console rather than a flat
+ * panel. Layout rules stay exactly as home-v2.css wrote them.
+ */
+
+.mzv,
+[data-theme='light'] .mzv,
+[data-theme='dark'] .mzv {
+  --p: var(--bg);
+  --p-2: var(--surface);
+  --k: var(--ink);
+  --k-2: var(--muted);
+  --m: var(--dim);
+  --lime: #0b6bff;
+  --cobalt: #22d3ee;
+  --ticket: var(--surface);
+
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(11, 107, 255, 0.22), transparent 60%),
+    radial-gradient(900px 520px at 92% 0%, rgba(34, 211, 238, 0.18), transparent 58%);
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.mzv-hero {
+  border-bottom: 1px solid var(--line);
+}
+
+.mzv-hero-grid {
+  align-items: center;
+}
+
+.mzv-h1 {
+  font-size: clamp(2.2rem, 5.6vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+/* One highlighted phrase inside the headline, no markup change needed:
+   the last line of the hero heading carries the gradient. */
+.mzv-h1 em,
+.mzv-h1 strong {
+  background: linear-gradient(100deg, #0b6bff 0%, #22d3ee 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: normal;
+}
+
+.mzv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(11, 107, 255, 0.3);
+  background: var(--brand-tint);
+  color: var(--brand-deep) !important;
+}
+
+[data-theme='dark'] .mzv-eyebrow {
+  color: var(--brand-bright) !important;
+  border-color: rgba(61, 139, 255, 0.42);
+}
+
+/* The console panel becomes a lit terminal */
+.mzv-console {
+  border-radius: 20px !important;
+  border: 1px solid rgba(11, 107, 255, 0.4) !important;
+  background: linear-gradient(160deg, #061a38 0%, #032a63 100%) !important;
+  box-shadow:
+    0 30px 70px rgba(3, 20, 45, 0.45),
+    0 0 0 1px rgba(34, 211, 238, 0.12) inset;
+  overflow: hidden;
+}
+
+.mzv-console-bar {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.mzv-console-body,
+.mzv-console-title {
+  color: #d8e9ff !important;
+}
+
+.mzv-dot {
+  box-shadow: 0 0 10px currentColor;
+}
+
+.mzv-facts {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 18px 20px;
+}
+
+.mzv-fact-value {
+  color: var(--brand-deep);
+  font-weight: 800;
+}
+
+[data-theme='dark'] .mzv-fact-value {
+  color: var(--brand-bright);
+}
+
+.mzv-card-link {
+  border-radius: var(--radius-card) !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+}
+
+.mzv-card-link:hover {
+  border-color: var(--brand-bright) !important;
+  transform: translateY(-2px);
+}
+
+.mzv-faq details,
+.mzv-faq > * {
+  border-radius: 14px;
+}
+
+/* ── Legacy editorial homepage, still reachable on a few routes ─────────── */
+
+.hx,
+[data-theme='light'] .hx,
+[data-theme='dark'] .hx {
+  --p: var(--bg);
+  --p-2: var(--surface);
+  --k: var(--ink);
+  --k-2: var(--muted);
+  --m: var(--dim);
+  --lime: #0b6bff;
+  --cobalt: #22d3ee;
+  --ticket: var(--surface);
+  --band-bg: linear-gradient(100deg, #0547b8, #0b6bff 60%, #22d3ee 130%);
+  --band-fg: #ffffff;
+  --band-accent: #ffffff;
+  --font-serif-stack: var(--font-display);
+}
+
+/* ── Motion preferences ─────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='-card'],
+  [class*='-btn'],
+  .mzv-card-link {
+    transition: none !important;
+  }
+  [class*='-btn']:hover,
+  [class*='-card']:hover {
+    transform: none !important;
+  }
+}
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  :root { --radius-card: 16px; }
+
+  body {
+    background-image:
+      radial-gradient(620px 380px at 0% -4%, rgba(11, 107, 255, 0.18), transparent 62%),
+      radial-gradient(520px 320px at 100% 2%, rgba(34, 211, 238, 0.14), transparent 60%);
+  }
+
+  [class*='-btn'] { padding: 12px 18px !important; }
+}

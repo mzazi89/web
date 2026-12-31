@@ -17,6 +17,8 @@ import './editorial.css';
 import './brand.css';
 // Compat layer: forces the shared visual language onto pages not yet rebuilt.
 import './compat.css';
+// Blue identity layer last: it restyles every page and must win over all above.
+import './theme-blue.css';
 
 export const metadata = {
   metadataBase: new URL('https://www.mzazi.shop'),
