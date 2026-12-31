@@ -528,15 +528,23 @@ code, kbd, pre, samp {
   letter-spacing: -0.035em;
 }
 
-/* One highlighted phrase inside the headline, no markup change needed:
-   the last line of the hero heading carries the gradient. */
-.mzv-h1 em,
-.mzv-h1 strong {
-  background: linear-gradient(100deg, #0b6bff 0%, #22d3ee 70%);
+/* The hero headline itself carries the gradient. It is plain text in the
+   markup — no <em> to hook onto — so the colour goes on the h1 and stays deep
+   enough to read on the pale canvas. */
+.mzv-h1 {
+  background: linear-gradient(96deg, #0547b8 0%, #0b6bff 52%, #0891b2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-style: normal;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme='dark'] .mzv-h1 {
+  background: linear-gradient(96deg, #6aa9ff 0%, #3d8bff 48%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .mzv-eyebrow {
