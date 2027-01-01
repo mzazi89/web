@@ -19,6 +19,8 @@ import './brand.css';
 import './compat.css';
 // Blue identity layer last: it restyles every page and must win over all above.
 import './theme-blue.css';
+// Clarity and fit layer last: backgrounds, type scale, phone/desktop fit.
+import './polish.css';
 
 export const metadata = {
   metadataBase: new URL('https://www.mzazi.shop'),
